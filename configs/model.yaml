@@ -1,0 +1,4 @@
+detector:
+  weights: data/weights/taco_yolov8n.pt  # YOLOv8n fine-tuned on TACO (see experiments/taco_detection_metrics.json for evaluation)
+  conf_threshold: 0.25
+  device: auto  # resolved to cuda if available, else cpu

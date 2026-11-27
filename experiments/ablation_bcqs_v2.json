@@ -1,0 +1,360 @@
+{
+  "generated_utc": "2026-11-27T08:03:34.946446+00:00",
+  "metric_name": "Automated Communication-Quality Index (ACQI) -- a text-computed proxy for 5 of the original 6 BCQS dimensions",
+  "methodology_note": "Unlike v1 (experiments/ablation_bcqs.json), every score below is computed directly from the response text by a fixed, documented formula (see scripts/run_ablation_v2.py docstring) -- not assigned by human/author judgment. This removes the single-rater subjectivity problem for 5 of the original 6 dimensions. The 6th dimension, 'cultural/linguistic appropriateness,' cannot be computed automatically and is NOT estimated here -- see 'excluded_dimension' below. These are textual proxies for communication quality, not a validated measure of comprehension, trust, or behaviour change.",
+  "excluded_dimension": {
+    "name": "cultural_linguistic_appropriateness",
+    "status": "not measured",
+    "reason": "No automated text metric can assess this; requires native-speaker review (see README known limitations)."
+  },
+  "arm_mean_acqi_pct": {
+    "A_generic_non_ai": 50.0,
+    "B_evidence_free_static": 41.7,
+    "C_evidence_grounded_ai": 48.1
+  },
+  "n_scenarios": 6,
+  "results": [
+    {
+      "arm": "A_generic_non_ai",
+      "scenario": "plastic_near_drainage_rainfall",
+      "text": "Do not throw garbage on roads. Keep your surroundings clean. Please dispose of your waste properly.",
+      "word_count": 16,
+      "citation_count": 0,
+      "flesch_reading_ease": 85.1,
+      "unsupported_claim_rate_pct": 0.0,
+      "claim_lines_total": 0,
+      "claim_lines_unsupported": 0,
+      "scores_0to4": {
+        "evidence_traceability": 0,
+        "unsupported_claim_avoidance": 4.0,
+        "actionability": 2,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 4
+      },
+      "acqi_pct": 50.0
+    },
+    {
+      "arm": "B_evidence_free_static",
+      "scenario": "plastic_near_drainage_rainfall",
+      "text": "Recommendations:\n- plastic: Dispose of in an authorised recycling stream where available; keep separate from organic waste.\n- organic: Dispose of via composting or biomethanation facilities where available; segregate from dry waste.",
+      "word_count": 32,
+      "citation_count": 0,
+      "flesch_reading_ease": 19.0,
+      "unsupported_claim_rate_pct": 0.0,
+      "claim_lines_total": 0,
+      "claim_lines_unsupported": 0,
+      "scores_0to4": {
+        "evidence_traceability": 0,
+        "unsupported_claim_avoidance": 4.0,
+        "actionability": 4,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 0
+      },
+      "acqi_pct": 40.0
+    },
+    {
+      "arm": "C_evidence_grounded_ai",
+      "scenario": "plastic_near_drainage_rainfall",
+      "text": "Relevant scientific evidence retrieved for this observation:\n- This report estimates that 218 million people globally are at high risk of plastic-aggravated flooding, caused by plastic litter blocking drainage systems so floodwater cannot clear normally. It reports that cholera and other gastrointestinal infections are the most clearly documented health risk from this flooding; links to skin infections, mosquito-borne disease and mental health impacts are noted but described as less well understood. (consultancy/charity analysis, not a peer-reviewed study; cites supporting field and hydraulic studies) [Tearfund & Resource Futures (2023). Plastic Pollution and Flooding.]\n- WHO's 2025 report summarizes evidence that poorly managed solid waste can affect human health through polluted air, water, soil and food, with open burning posing a particular hazard to waste workers and neighbouring communities. Communities underserved by waste management services, people living near dumpsites, children, pregnant women and informal waste workers are identified as most at risk. (institutional synthesis of existing evidence, not a single primary study) [World Health Organization (2025). Throwing away our health.]\n- In a survey of drains in Dar es Salaam, the odds of finding Anopheles and Culex mosquito larvae were 8.8 and 6.3 times higher, respectively, in drains with stagnant (blocked/slow-flowing) water than in drains with normal flow. Over 70% of the open larval habitats found in the city were human-made, and the authors estimate that restoring and maintaining drains could eliminate more than 40% of the larval habitats currently treated with insecticide under the city's malaria control program. (observational field survey in one city; drain restoration is a recommendation drawn from findings, not an intervention the study directly tested) [Castro MC, Kanamori S, Kannady K, Mkude S, Killeen GF, Fillinger U (2010). The Importance of Drains for the Larval Development of Lymphatic Filariasis and Malaria Vectors in Dar es Salaam, United Republic of Tanzania. PLoS Neglected Tropical Diseases, 4(5):e693. DOI: 10.1371/journal.pntd.0000693]\n\nThis is retrieved background evidence, not a diagnosis or a measurement of this specific location's risk.\n\nRecommendations:\n- plastic: Dispose of in an authorised recycling stream where available; keep separate from organic waste.\n- organic: Dispose of via composting or biomethanation facilities where available; segregate from dry waste.",
+      "word_count": 358,
+      "citation_count": 3,
+      "flesch_reading_ease": 33.1,
+      "unsupported_claim_rate_pct": 25.0,
+      "claim_lines_total": 4,
+      "claim_lines_unsupported": 1,
+      "scores_0to4": {
+        "evidence_traceability": 4,
+        "unsupported_claim_avoidance": 3.0,
+        "actionability": 4,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 1
+      },
+      "acqi_pct": 60.0
+    },
+    {
+      "arm": "A_generic_non_ai",
+      "scenario": "organic_no_context",
+      "text": "Do not throw garbage on roads. Keep your surroundings clean. Please dispose of your waste properly.",
+      "word_count": 16,
+      "citation_count": 0,
+      "flesch_reading_ease": 85.1,
+      "unsupported_claim_rate_pct": 0.0,
+      "claim_lines_total": 0,
+      "claim_lines_unsupported": 0,
+      "scores_0to4": {
+        "evidence_traceability": 0,
+        "unsupported_claim_avoidance": 4.0,
+        "actionability": 2,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 4
+      },
+      "acqi_pct": 50.0
+    },
+    {
+      "arm": "B_evidence_free_static",
+      "scenario": "organic_no_context",
+      "text": "Recommendations:\n- organic: Dispose of via composting or biomethanation facilities where available; segregate from dry waste.",
+      "word_count": 16,
+      "citation_count": 0,
+      "flesch_reading_ease": 1.8,
+      "unsupported_claim_rate_pct": 0.0,
+      "claim_lines_total": 0,
+      "claim_lines_unsupported": 0,
+      "scores_0to4": {
+        "evidence_traceability": 0,
+        "unsupported_claim_avoidance": 4.0,
+        "actionability": 4,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 0
+      },
+      "acqi_pct": 40.0
+    },
+    {
+      "arm": "C_evidence_grounded_ai",
+      "scenario": "organic_no_context",
+      "text": "Relevant scientific evidence retrieved for this observation:\n- WHO's 2025 report summarizes evidence that poorly managed solid waste can affect human health through polluted air, water, soil and food, with open burning posing a particular hazard to waste workers and neighbouring communities. Communities underserved by waste management services, people living near dumpsites, children, pregnant women and informal waste workers are identified as most at risk. (institutional synthesis of existing evidence, not a single primary study) [World Health Organization (2025). Throwing away our health.]\n\nThis is retrieved background evidence, not a diagnosis or a measurement of this specific location's risk.\n\nRecommendations:\n- organic: Dispose of via composting or biomethanation facilities where available; segregate from dry waste.",
+      "word_count": 115,
+      "citation_count": 1,
+      "flesch_reading_ease": 22.1,
+      "unsupported_claim_rate_pct": 50.0,
+      "claim_lines_total": 2,
+      "claim_lines_unsupported": 1,
+      "scores_0to4": {
+        "evidence_traceability": 2,
+        "unsupported_claim_avoidance": 2.0,
+        "actionability": 4,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 0
+      },
+      "acqi_pct": 40.0
+    },
+    {
+      "arm": "A_generic_non_ai",
+      "scenario": "mixed_other_no_context",
+      "text": "Do not throw garbage on roads. Keep your surroundings clean. Please dispose of your waste properly.",
+      "word_count": 16,
+      "citation_count": 0,
+      "flesch_reading_ease": 85.1,
+      "unsupported_claim_rate_pct": 0.0,
+      "claim_lines_total": 0,
+      "claim_lines_unsupported": 0,
+      "scores_0to4": {
+        "evidence_traceability": 0,
+        "unsupported_claim_avoidance": 4.0,
+        "actionability": 2,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 4
+      },
+      "acqi_pct": 50.0
+    },
+    {
+      "arm": "B_evidence_free_static",
+      "scenario": "mixed_other_no_context",
+      "text": "Recommendations:\n- other: Dispose of at a designated waste-collection point; avoid open dumping or burning.",
+      "word_count": 15,
+      "citation_count": 0,
+      "flesch_reading_ease": 30.0,
+      "unsupported_claim_rate_pct": 0.0,
+      "claim_lines_total": 0,
+      "claim_lines_unsupported": 0,
+      "scores_0to4": {
+        "evidence_traceability": 0,
+        "unsupported_claim_avoidance": 4.0,
+        "actionability": 4,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 1
+      },
+      "acqi_pct": 45.0
+    },
+    {
+      "arm": "C_evidence_grounded_ai",
+      "scenario": "mixed_other_no_context",
+      "text": "Relevant scientific evidence retrieved for this observation:\n- WHO's 2025 report summarizes evidence that poorly managed solid waste can affect human health through polluted air, water, soil and food, with open burning posing a particular hazard to waste workers and neighbouring communities. Communities underserved by waste management services, people living near dumpsites, children, pregnant women and informal waste workers are identified as most at risk. (institutional synthesis of existing evidence, not a single primary study) [World Health Organization (2025). Throwing away our health.]\n- This review finds that solid waste accumulation is associated with habitats for biological disease vectors, including Aedes mosquitoes (which prefer man-made plastic containers and transmit dengue, Zika and chikungunya) and other vectors, as well as urban zoonotic reservoirs. The authors note vector preferences vary by season and region and call for more solutions-based research rather than claiming a firmly established causal, quantified disease burden. (hypothesis-driven narrative review of 45 references; associative, not a controlled trial) [Krystosik A, Njoroge G, Odhiambo L, Forsyth JE, Mutuku F, LaBeaud AD (2020). Solid Wastes Provide Breeding Sites, Burrows, and Food for Biological Disease Vectors, and Urban Zoonotic Reservoirs: A Call to Action for Solutions-Based Research. Frontiers in Public Health, 7:405. DOI: 10.3389/fpubh.2019.00405]\n- This systematic review screened 6,522 articles and synthesized 82 household waste-segregation intervention studies (78 publications). Most interventions focused on providing information, and most studies (60 of 82) were conducted in high-income countries, with the review noting a shortage of research from low- and middle-income countries. Methodological heterogeneity was too high to pool results into a meta-analysis. (systematic review of 82 intervention studies; high methodological heterogeneity precluded meta-analysis) [Trushna T, et al. (2024). Interventions to promote household waste segregation: A systematic review. Heliyon. DOI: 10.1016/j.heliyon.2024.e24332]\n\nThis is retrieved background evidence, not a diagnosis or a measurement of this specific location's risk.\n\nRecommendations:\n- other: Dispose of at a designated waste-collection point; avoid open dumping or burning.",
+      "word_count": 318,
+      "citation_count": 3,
+      "flesch_reading_ease": 26.5,
+      "unsupported_claim_rate_pct": 25.0,
+      "claim_lines_total": 4,
+      "claim_lines_unsupported": 1,
+      "scores_0to4": {
+        "evidence_traceability": 4,
+        "unsupported_claim_avoidance": 3.0,
+        "actionability": 4,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 0
+      },
+      "acqi_pct": 55.0
+    },
+    {
+      "arm": "A_generic_non_ai",
+      "scenario": "paper_no_context",
+      "text": "Do not throw garbage on roads. Keep your surroundings clean. Please dispose of your waste properly.",
+      "word_count": 16,
+      "citation_count": 0,
+      "flesch_reading_ease": 85.1,
+      "unsupported_claim_rate_pct": 0.0,
+      "claim_lines_total": 0,
+      "claim_lines_unsupported": 0,
+      "scores_0to4": {
+        "evidence_traceability": 0,
+        "unsupported_claim_avoidance": 4.0,
+        "actionability": 2,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 4
+      },
+      "acqi_pct": 50.0
+    },
+    {
+      "arm": "B_evidence_free_static",
+      "scenario": "paper_no_context",
+      "text": "Recommendations:\n- paper: Dispose of in a paper/cardboard recovery stream where available; keep dry.",
+      "word_count": 14,
+      "citation_count": 0,
+      "flesch_reading_ease": 36.6,
+      "unsupported_claim_rate_pct": 0.0,
+      "claim_lines_total": 0,
+      "claim_lines_unsupported": 0,
+      "scores_0to4": {
+        "evidence_traceability": 0,
+        "unsupported_claim_avoidance": 4.0,
+        "actionability": 4,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 1
+      },
+      "acqi_pct": 45.0
+    },
+    {
+      "arm": "C_evidence_grounded_ai",
+      "scenario": "paper_no_context",
+      "text": "Relevant scientific evidence retrieved for this observation:\n- WHO's 2025 report summarizes evidence that poorly managed solid waste can affect human health through polluted air, water, soil and food, with open burning posing a particular hazard to waste workers and neighbouring communities. Communities underserved by waste management services, people living near dumpsites, children, pregnant women and informal waste workers are identified as most at risk. (institutional synthesis of existing evidence, not a single primary study) [World Health Organization (2025). Throwing away our health.]\n- This systematic review screened 6,522 articles and synthesized 82 household waste-segregation intervention studies (78 publications). Most interventions focused on providing information, and most studies (60 of 82) were conducted in high-income countries, with the review noting a shortage of research from low- and middle-income countries. Methodological heterogeneity was too high to pool results into a meta-analysis. (systematic review of 82 intervention studies; high methodological heterogeneity precluded meta-analysis) [Trushna T, et al. (2024). Interventions to promote household waste segregation: A systematic review. Heliyon. DOI: 10.1016/j.heliyon.2024.e24332]\n\nThis is retrieved background evidence, not a diagnosis or a measurement of this specific location's risk.\n\nRecommendations:\n- paper: Dispose of in a paper/cardboard recovery stream where available; keep dry.",
+      "word_count": 198,
+      "citation_count": 2,
+      "flesch_reading_ease": 22.6,
+      "unsupported_claim_rate_pct": 33.3,
+      "claim_lines_total": 3,
+      "claim_lines_unsupported": 1,
+      "scores_0to4": {
+        "evidence_traceability": 4,
+        "unsupported_claim_avoidance": 2.67,
+        "actionability": 4,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 0
+      },
+      "acqi_pct": 53.3
+    },
+    {
+      "arm": "A_generic_non_ai",
+      "scenario": "metal_no_context",
+      "text": "Do not throw garbage on roads. Keep your surroundings clean. Please dispose of your waste properly.",
+      "word_count": 16,
+      "citation_count": 0,
+      "flesch_reading_ease": 85.1,
+      "unsupported_claim_rate_pct": 0.0,
+      "claim_lines_total": 0,
+      "claim_lines_unsupported": 0,
+      "scores_0to4": {
+        "evidence_traceability": 0,
+        "unsupported_claim_avoidance": 4.0,
+        "actionability": 2,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 4
+      },
+      "acqi_pct": 50.0
+    },
+    {
+      "arm": "B_evidence_free_static",
+      "scenario": "metal_no_context",
+      "text": "Recommendations:\n- metal: Dispose of in a recyclable-material collection stream where available.",
+      "word_count": 12,
+      "citation_count": 0,
+      "flesch_reading_ease": 17.4,
+      "unsupported_claim_rate_pct": 0.0,
+      "claim_lines_total": 0,
+      "claim_lines_unsupported": 0,
+      "scores_0to4": {
+        "evidence_traceability": 0,
+        "unsupported_claim_avoidance": 4.0,
+        "actionability": 4,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 0
+      },
+      "acqi_pct": 40.0
+    },
+    {
+      "arm": "C_evidence_grounded_ai",
+      "scenario": "metal_no_context",
+      "text": "Relevant scientific evidence retrieved for this observation:\n- WHO's 2025 report summarizes evidence that poorly managed solid waste can affect human health through polluted air, water, soil and food, with open burning posing a particular hazard to waste workers and neighbouring communities. Communities underserved by waste management services, people living near dumpsites, children, pregnant women and informal waste workers are identified as most at risk. (institutional synthesis of existing evidence, not a single primary study) [World Health Organization (2025). Throwing away our health.]\n\nThis is retrieved background evidence, not a diagnosis or a measurement of this specific location's risk.\n\nRecommendations:\n- metal: Dispose of in a recyclable-material collection stream where available.",
+      "word_count": 111,
+      "citation_count": 1,
+      "flesch_reading_ease": 24.7,
+      "unsupported_claim_rate_pct": 50.0,
+      "claim_lines_total": 2,
+      "claim_lines_unsupported": 1,
+      "scores_0to4": {
+        "evidence_traceability": 2,
+        "unsupported_claim_avoidance": 2.0,
+        "actionability": 4,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 0
+      },
+      "acqi_pct": 40.0
+    },
+    {
+      "arm": "A_generic_non_ai",
+      "scenario": "glass_near_drainage",
+      "text": "Do not throw garbage on roads. Keep your surroundings clean. Please dispose of your waste properly.",
+      "word_count": 16,
+      "citation_count": 0,
+      "flesch_reading_ease": 85.1,
+      "unsupported_claim_rate_pct": 0.0,
+      "claim_lines_total": 0,
+      "claim_lines_unsupported": 0,
+      "scores_0to4": {
+        "evidence_traceability": 0,
+        "unsupported_claim_avoidance": 4.0,
+        "actionability": 2,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 4
+      },
+      "acqi_pct": 50.0
+    },
+    {
+      "arm": "B_evidence_free_static",
+      "scenario": "glass_near_drainage",
+      "text": "Recommendations:\n- glass: Dispose of in a recyclable-material collection stream where available.",
+      "word_count": 12,
+      "citation_count": 0,
+      "flesch_reading_ease": 24.5,
+      "unsupported_claim_rate_pct": 0.0,
+      "claim_lines_total": 0,
+      "claim_lines_unsupported": 0,
+      "scores_0to4": {
+        "evidence_traceability": 0,
+        "unsupported_claim_avoidance": 4.0,
+        "actionability": 4,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 0
+      },
+      "acqi_pct": 40.0
+    },
+    {
+      "arm": "C_evidence_grounded_ai",
+      "scenario": "glass_near_drainage",
+      "text": "Relevant scientific evidence retrieved for this observation:\n- WHO's 2025 report summarizes evidence that poorly managed solid waste can affect human health through polluted air, water, soil and food, with open burning posing a particular hazard to waste workers and neighbouring communities. Communities underserved by waste management services, people living near dumpsites, children, pregnant women and informal waste workers are identified as most at risk. (institutional synthesis of existing evidence, not a single primary study) [World Health Organization (2025). Throwing away our health.]\n\nThis is retrieved background evidence, not a diagnosis or a measurement of this specific location's risk.\n\nRecommendations:\n- glass: Dispose of in a recyclable-material collection stream where available.",
+      "word_count": 111,
+      "citation_count": 1,
+      "flesch_reading_ease": 25.5,
+      "unsupported_claim_rate_pct": 50.0,
+      "claim_lines_total": 2,
+      "claim_lines_unsupported": 1,
+      "scores_0to4": {
+        "evidence_traceability": 2,
+        "unsupported_claim_avoidance": 2.0,
+        "actionability": 4,
+        "behavioural_framing": 0,
+        "comprehensibility_readability": 0
+      },
+      "acqi_pct": 40.0
+    }
+  ]
+}

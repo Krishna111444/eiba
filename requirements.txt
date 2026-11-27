@@ -1,0 +1,25 @@
+# Local GPU development (RTX 5090 / Blackwell): install torch/torchvision
+# separately first, pinned to the cu128 CUDA build (see README), THEN the
+# rest of this file:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+#   pip install -r requirements.txt
+#
+# Streamlit Community Cloud / any CPU-only host: this file is used as-is --
+# the --extra-index-url line below supplies CPU-only torch/torchvision
+# wheels (smaller, no CUDA runtime bundled) so `pip install -r
+# requirements.txt` alone is enough; no GPU is available or required to run
+# the app (detection just runs on CPU, slower per image).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+
+ultralytics
+opencv-python-headless
+streamlit
+plotly
+pytest
+pyyaml
+requests
+responses
+sentence-transformers
+faiss-cpu

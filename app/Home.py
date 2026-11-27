@@ -1,0 +1,193 @@
+"""EIBA Streamlit shell.
+
+UI only: all detection/indicator/context/evidence logic lives in eiba/. This
+page wires upload -> detection -> indicators -> context -> evidence
+retrieval -> explanation, and renders results in three explicitly labeled
+tiers (observed data / model prediction / evidence-based interpretation),
+per the project's scientific safeguards.
+"""
+
+import sys
+from pathlib import Path
+
+import streamlit as st
+import torch
+import yaml
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from eiba.context import get_environmental_context
+from eiba.evidence.library import load_evidence_library
+from eiba.evidence.retriever import EvidenceRetriever
+from eiba.explain.engine import generate_explanation
+from eiba.explain.recommendations import get_recommendations
+from eiba.i18n.translations import SUPPORTED_LANGUAGES, translate
+from eiba.indicators.litter_indicators import compute_litter_indicators
+from eiba.vision.detector import WasteDetector
+
+st.set_page_config(page_title="EIBA", layout="wide")
+
+st.title("EIBA — Environmental Intelligence to Behavioural Action")
+st.caption(
+    "Research prototype — Day 4 (integration + validation). See README for status and limitations."
+)
+
+mode = st.radio("Mode", ["Demonstration", "Research"], horizontal=True)
+
+if mode == "Research":
+    st.subheader("Model configuration")
+    with open("configs/model.yaml", encoding="utf-8") as f:
+        model_config = yaml.safe_load(f)
+    st.json(model_config)
+
+    st.subheader("Runtime environment")
+    st.write(f"PyTorch: {torch.__version__}")
+    st.write(f"CUDA available: {torch.cuda.is_available()}")
+    if torch.cuda.is_available():
+        st.write(f"GPU: {torch.cuda.get_device_name(0)}")
+        st.write(f"Compute capability: {torch.cuda.get_device_capability(0)}")
+
+    st.subheader("Evidence library (provenance-tracked)")
+    st.caption("See data/evidence_library/PROVENANCE.md for sourcing methodology.")
+    entries = load_evidence_library()
+    for entry in entries:
+        with st.expander(f"{entry.title} — {entry.citation.split('.')[0]}"):
+            st.write(entry.text)
+            st.caption(f"Strength: {entry.evidence_strength}")
+            st.caption(f"Citation: {entry.citation}")
+            st.caption(f"Applies to: {', '.join(entry.applies_to_categories)}")
+
+    st.subheader("Reproducibility")
+    st.write(
+        "Run `python scripts/run_validation.py` to regenerate a timestamped "
+        "environment-check + test-suite log under `experiments/validation_log/`. "
+        "Run `python scripts/run_demo.py` for a full-pipeline demonstration report "
+        "under `experiments/`."
+    )
+    st.warning(
+        "Model training/evaluation configuration and dataset-split management "
+        "are not implemented yet — this build uses a generic pretrained YOLO "
+        "checkpoint, not a model fine-tuned or evaluated on a waste dataset. "
+        "No detection-accuracy metrics are reported because none have been "
+        "measured."
+    )
+    st.stop()
+
+
+@st.cache_resource
+def load_detector() -> WasteDetector:
+    return WasteDetector()
+
+
+@st.cache_resource
+def load_retriever() -> EvidenceRetriever:
+    return EvidenceRetriever()
+
+
+with st.sidebar:
+    st.subheader("Optional: environmental context")
+    st.caption(
+        "Provide a location to look up recent rainfall (NASA POWER) and "
+        "proximity to mapped drainage (OpenStreetMap). Both are public, "
+        "best-effort lookups — left blank or shown as unavailable if the "
+        "data can't be retrieved."
+    )
+    use_location = st.checkbox("Provide location", value=False)
+    lat = lon = None
+    if use_location:
+        lat = st.number_input("Latitude", min_value=-90.0, max_value=90.0, value=0.0, format="%.6f")
+        lon = st.number_input("Longitude", min_value=-180.0, max_value=180.0, value=0.0, format="%.6f")
+
+    st.subheader("Language")
+    lang_code = st.selectbox(
+        "Output language for recommendations",
+        options=list(SUPPORTED_LANGUAGES.keys()),
+        format_func=lambda code: SUPPORTED_LANGUAGES[code],
+    )
+    st.caption(
+        "Only the recommendation/template text is translated. Scientific "
+        "evidence citations are always shown in English (see README)."
+    )
+
+uploaded = st.file_uploader("Upload an image", type=["jpg", "jpeg", "png"])
+
+if uploaded is not None:
+    image = Image.open(uploaded).convert("RGB")
+    tmp_path = Path("data") / "processed" / "_tmp_upload.jpg"
+    tmp_path.parent.mkdir(parents=True, exist_ok=True)
+    image.save(tmp_path)
+
+    detector = load_detector()
+    result = detector.detect(tmp_path)
+    indicators = compute_litter_indicators(result)
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.subheader("Observed data")
+        st.image(image, caption="Uploaded image", use_container_width=True)
+
+    with col2:
+        st.subheader("Model predictions")
+        st.caption(
+            f"Model: {result.model_name} (YOLOv8n fine-tuned on TACO; "
+            "test-set mAP50 0.192 — a first, modest result from one "
+            "80-epoch run, not a tuned or production-ready model. "
+            "See experiments/taco_detection_metrics.json)."
+        )
+        if result.count == 0:
+            st.write("No objects detected above the confidence threshold.")
+        else:
+            for d in result.detections:
+                st.write(f"- {d.class_name} (confidence: {d.confidence:.2f})")
+
+    st.subheader("Image-based indicators (measured, not a risk score)")
+    st.metric("Litter Coverage Ratio (LCR)", f"{indicators.litter_coverage_ratio:.2f}%")
+    st.metric("Detected item count", indicators.item_count)
+    if indicators.category_counts:
+        st.write(indicators.category_counts)
+
+    st.subheader("Environmental context")
+    context = None
+    if not use_location:
+        st.write("No location provided — environmental context not looked up.")
+    else:
+        with st.spinner("Looking up rainfall and mapped drainage context..."):
+            context = get_environmental_context(lat, lon)
+
+        if context.rainfall_mm is not None:
+            st.metric("Recent mean daily rainfall", f"{context.rainfall_mm} mm")
+        else:
+            st.write("Rainfall: unavailable —", context.source_notes.get("rainfall_mm"))
+
+        if context.nearest_drainage_m is not None:
+            st.metric("Nearest mapped drainage feature", f"{context.nearest_drainage_m} m")
+        else:
+            st.write("Nearest drainage: unavailable —", context.source_notes.get("nearest_drainage_m"))
+
+        st.caption(
+            "Context only — not a risk assessment. No causal link between "
+            "rainfall/drainage proximity and the detected waste is implied here."
+        )
+
+    st.subheader("Evidence-based interpretation")
+    with st.spinner("Retrieving relevant scientific evidence..."):
+        retriever = load_retriever()
+        explanation = generate_explanation(indicators, retriever, context, lang=lang_code)
+
+    if explanation.is_grounded:
+        st.caption("Retrieved evidence (not a diagnosis or location-specific risk measurement):")
+        for snippet in explanation.evidence:
+            with st.expander(snippet.source):
+                st.write(snippet.text)
+                st.caption(snippet.citation)
+    else:
+        st.info("No relevant scientific evidence was retrieved from the current evidence library.")
+
+    recommendations = get_recommendations(list(indicators.category_counts.keys()) or ["other"], lang_code)
+    st.subheader(translate("recommendations_heading", lang_code))
+    for category, text in recommendations.items():
+        st.write(f"- **{category}**: {text}")
+else:
+    st.write("Upload an image to run the detection baseline.")

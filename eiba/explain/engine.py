@@ -1,0 +1,63 @@
+"""Evidence-grounded explanation assembly.
+
+Hard rule: the generated text is built only from (a) observed/measured data,
+(b) retrieved evidence snippets with their citations, and (c) static
+recommendation templates (eiba/explain/recommendations.py). Nothing here
+calls a free-form text-generation model, so there is nothing to hallucinate
+a pathway, reference, or risk score — if no evidence is retrieved, the
+output says so explicitly instead of producing unsupported prose.
+
+Evidence text/citations are always shown in English regardless of `lang`
+(see eiba/i18n/translations.py for why); only the surrounding template
+strings are localized.
+"""
+
+from eiba.common.schemas import EnvironmentalContext, EvidenceSnippet, Explanation, LitterIndicators
+from eiba.evidence.retriever import EvidenceRetriever
+from eiba.explain.query_builder import build_query
+from eiba.explain.recommendations import get_recommendations
+from eiba.i18n.translations import translate
+
+
+def generate_explanation(
+    indicators: LitterIndicators,
+    retriever: EvidenceRetriever,
+    context: EnvironmentalContext | None = None,
+    lang: str = "en",
+) -> Explanation:
+    query = build_query(indicators, context)
+    retrieved = retriever.retrieve(query)
+
+    categories = list(indicators.category_counts.keys()) or ["other"]
+    recommendations = get_recommendations(categories, lang)
+    recommendation_lines = [f"- {category}: {text}" for category, text in recommendations.items()]
+
+    if not retrieved:
+        text = (
+            translate("no_evidence_message", lang)
+            + "\n\n"
+            + translate("recommendations_heading", lang)
+            + "\n"
+            + "\n".join(recommendation_lines)
+        )
+        return Explanation(text=text, evidence=[])
+
+    evidence_lines = []
+    snippets: list[EvidenceSnippet] = []
+    for entry, score in retrieved:
+        evidence_lines.append(f"- {entry.text} ({entry.evidence_strength}) [{entry.citation}]")
+        snippets.append(EvidenceSnippet(text=entry.text, source=entry.title, citation=entry.citation))
+
+    text = (
+        translate("evidence_heading", lang)
+        + "\n"
+        + "\n".join(evidence_lines)
+        + "\n\n"
+        + translate("evidence_caveat", lang)
+        + "\n\n"
+        + translate("recommendations_heading", lang)
+        + "\n"
+        + "\n".join(recommendation_lines)
+    )
+
+    return Explanation(text=text, evidence=snippets)

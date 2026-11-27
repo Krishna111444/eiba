@@ -1,0 +1,71 @@
+"""Static translations of fixed UI/template strings only.
+
+Deliberate design choice: scientific evidence text and citations are never
+machine-translated at runtime (translating a scientific claim on the fly is
+exactly the kind of uncontrolled text generation this project avoids —
+mistranslation could alter a causal claim or a caveat). Evidence snippets
+are always shown in English with a note explaining why. Only the fixed
+template strings below (headers, recommendations, the no-evidence message)
+are translated, and they were translated by this project's own (non-native,
+machine-assisted) effort — they must be reviewed by a native speaker before
+any real community-facing use. See README limitations.
+"""
+
+SUPPORTED_LANGUAGES = {"en": "English", "hi": "Hindi (हिन्दी)", "te": "Telugu (తెలుగు)"}
+
+TRANSLATIONS: dict[str, dict[str, str]] = {
+    "en": {
+        "no_evidence_message": (
+            "No relevant scientific evidence was retrieved for this observation from the "
+            "current evidence library. No environmental-health interpretation is provided; "
+            "only the general disposal recommendations below are shown."
+        ),
+        "evidence_heading": "Relevant scientific evidence retrieved for this observation:",
+        "evidence_caveat": (
+            "This is retrieved background evidence, not a diagnosis or a measurement of "
+            "this specific location's risk."
+        ),
+        "recommendations_heading": "Recommendations:",
+        "recommendation_plastic": "Dispose of in an authorised recycling stream where available; keep separate from organic waste.",
+        "recommendation_paper": "Dispose of in a paper/cardboard recovery stream where available; keep dry.",
+        "recommendation_metal": "Dispose of in a recyclable-material collection stream where available.",
+        "recommendation_glass": "Dispose of in a recyclable-material collection stream where available.",
+        "recommendation_organic": "Dispose of via composting or biomethanation facilities where available; segregate from dry waste.",
+        "recommendation_other": "Dispose of at a designated waste-collection point; avoid open dumping or burning.",
+    },
+    "hi": {
+        "no_evidence_message": (
+            "मौजूदा evidence library में इस अवलोकन के लिए कोई प्रासंगिक वैज्ञानिक प्रमाण नहीं मिला। "
+            "कोई पर्यावरण-स्वास्थ्य व्याख्या प्रस्तुत नहीं की जा रही है; केवल सामान्य निपटान सिफारिशें नीचे दी गई हैं।"
+        ),
+        "evidence_heading": "इस अवलोकन के लिए प्राप्त प्रासंगिक वैज्ञानिक प्रमाण:",
+        "evidence_caveat": "यह पृष्ठभूमि प्रमाण है, इस विशिष्ट स्थान के जोखिम का निदान या माप नहीं है।",
+        "recommendations_heading": "सिफारिशें:",
+        "recommendation_plastic": "जहाँ उपलब्ध हो वहाँ अधिकृत पुनर्चक्रण व्यवस्था में निपटान करें; जैविक कचरे से अलग रखें।",
+        "recommendation_paper": "जहाँ उपलब्ध हो वहाँ कागज़/कार्डबोर्ड रीसाइक्लिंग व्यवस्था में निपटान करें; सूखा रखें।",
+        "recommendation_metal": "जहाँ उपलब्ध हो वहाँ पुनर्चक्रण योग्य सामग्री संग्रह व्यवस्था में निपटान करें।",
+        "recommendation_glass": "जहाँ उपलब्ध हो वहाँ पुनर्चक्रण योग्य सामग्री संग्रह व्यवस्था में निपटान करें।",
+        "recommendation_organic": "जहाँ उपलब्ध हो वहाँ कंपोस्टिंग या बायोमीथेनेशन सुविधा में निपटान करें; सूखे कचरे से अलग करें।",
+        "recommendation_other": "निर्दिष्ट कचरा संग्रहण स्थल पर निपटान करें; खुले में फेंकने या जलाने से बचें।",
+    },
+    "te": {
+        "no_evidence_message": (
+            "ప్రస్తుత evidence library నుండి ఈ పరిశీలనకు సంబంధిత శాస్త్రీయ ఆధారాలు దొరకలేదు. "
+            "పర్యావరణ-ఆరోగ్య వివరణ ఇవ్వబడలేదు; కింద సాధారణ పారవేత సిఫార్సులు మాత్రమే చూపబడ్డాయి."
+        ),
+        "evidence_heading": "ఈ పరిశీలన కోసం లభించిన సంబంధిత శాస్త్రీయ ఆధారాలు:",
+        "evidence_caveat": "ఇది నేపథ్య ఆధారం మాత్రమే, ఈ నిర్దిష్ట ప్రాంతపు ప్రమాదాన్ని నిర్ధారించడం లేదా కొలవడం కాదు.",
+        "recommendations_heading": "సిఫార్సులు:",
+        "recommendation_plastic": "అందుబాటులో ఉంటే అధీకృత రీసైక్లింగ్ విధానంలో పారవేయండి; సేంద్రియ వ్యర్థాల నుండి వేరుగా ఉంచండి.",
+        "recommendation_paper": "అందుబాటులో ఉంటే పేపర్/కార్డ్‌బోర్డ్ రికవరీ విధానంలో పారవేయండి; పొడిగా ఉంచండి.",
+        "recommendation_metal": "అందుబాటులో ఉంటే రీసైకిల్ చేయదగిన పదార్థాల సేకరణ విధానంలో పారవేయండి.",
+        "recommendation_glass": "అందుబాటులో ఉంటే రీసైకిల్ చేయదగిన పదార్థాల సేకరణ విధానంలో పారవేయండి.",
+        "recommendation_organic": "అందుబాటులో ఉంటే కంపోస్టింగ్ లేదా బయోమిథనేషన్ సౌకర్యంలో పారవేయండి; పొడి వ్యర్థాల నుండి వేరు చేయండి.",
+        "recommendation_other": "నిర్దేశిత వ్యర్థాల సేకరణ కేంద్రంలో పారవేయండి; బహిరంగంగా పడేయడం లేదా కాల్చడం నివారించండి.",
+    },
+}
+
+
+def translate(key: str, lang: str = "en") -> str:
+    lang_table = TRANSLATIONS.get(lang, TRANSLATIONS["en"])
+    return lang_table.get(key, TRANSLATIONS["en"].get(key, key))

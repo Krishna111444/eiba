@@ -1,0 +1,39 @@
+# Raw/processed TACO dataset -- large (7.6GB), third-party (Zenodo, CC BY 4.0),
+# not redistributed in this repo. See data/raw/TACO/PROVENANCE.md to re-fetch.
+data/raw/
+data/processed/
+
+# Model weights not needed to run the app (kept locally for the paper's
+# capacity experiment / training scripts only). taco_yolov8n.pt (the
+# production model the app actually loads) is intentionally NOT ignored.
+data/weights/yolov8n.pt
+data/weights/taco_yolov8s_v2.pt
+# Stray base checkpoints auto-downloaded by Ultralytics into the repo root
+# during training runs -- not used by the app at runtime.
+/yolov8n.pt
+/yolov8s.pt
+
+# Runtime scratch / generated reports
+experiments/train_v2_log.txt
+experiments/validation_log/
+experiments/demo_run_*.json
+experiments/taco_training/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local Claude Code tooling config (machine-specific absolute paths)
+.claude/
+
+# Secrets
+.env
+.streamlit/secrets.toml

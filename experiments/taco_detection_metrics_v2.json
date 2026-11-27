@@ -1,0 +1,59 @@
+{
+  "generated_utc": "2026-11-27T08:27:22.077351+00:00",
+  "run_label": "v2 (yolov8s, longer schedule, early stopping) -- see v1 in taco_detection_metrics.json for the baseline this is compared against",
+  "base_weights": "yolov8s.pt",
+  "epochs_budgeted": 250,
+  "patience": 40,
+  "image_size": 640,
+  "seed": 42,
+  "cos_lr": true,
+  "close_mosaic": 15,
+  "dataset": "TACO (Proen\u00e7a & Sim\u00f5es, 2020), consolidated to 6 categories, see data/raw/TACO/ -- IDENTICAL dataset/split/labels to v1",
+  "split": "70/15/15 train/val/test, image-level, seed=42 (experiments/taco_split.json): 1050/225/225 images",
+  "overall_test_metrics": {
+    "mAP50": 0.13918505611094045,
+    "mAP50_95": 0.10042541653370218,
+    "mean_precision": 0.39620616034497336,
+    "mean_recall": 0.18247653698168065
+  },
+  "per_class_test_metrics": {
+    "plastic": {
+      "precision": 0.36673591537554073,
+      "recall": 0.4483870967741935,
+      "mAP50": 0.33607017456306676,
+      "mAP50_95": 0.23945154016118736
+    },
+    "paper": {
+      "precision": 0.25094757507068477,
+      "recall": 0.1568627450980392,
+      "mAP50": 0.12684713127260983,
+      "mAP50_95": 0.0880299974361938
+    },
+    "metal": {
+      "precision": 0.30525653161139693,
+      "recall": 0.26865671641791045,
+      "mAP50": 0.2034953066369009,
+      "mAP50_95": 0.16689905780344286
+    },
+    "glass": {
+      "precision": 0.11173227433043245,
+      "recall": 0.043478260869565216,
+      "mAP50": 0.02762276904035579,
+      "mAP50_95": 0.02132110686171184
+    },
+    "organic": {
+      "precision": 1.0,
+      "recall": 0.0,
+      "mAP50": 0.0,
+      "mAP50_95": 0.0
+    },
+    "other": {
+      "precision": 0.34256466568178495,
+      "recall": 0.17747440273037543,
+      "mAP50": 0.14107495515270946,
+      "mAP50_95": 0.08685079693967711
+    }
+  },
+  "weights_file": "data\\weights\\taco_yolov8s_v2.pt",
+  "save_dir": "D:\\SAIDOCK\\runs\\detect\\experiments\\taco_training\\run2_yolov8s"
+}

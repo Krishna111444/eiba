@@ -1,0 +1,72 @@
+[
+  {
+    "id": "who_2025_waste_health",
+    "title": "Throwing away our health",
+    "authors": "World Health Organization",
+    "year": 2025,
+    "venue": "WHO",
+    "citation": "World Health Organization (2025). Throwing away our health.",
+    "url": "https://www.who.int/news/item/16-12-2025-who-highlights-health-risks-and-opportunities-in-the-global-waste-crisis",
+    "evidence_type": "guidance_report",
+    "evidence_strength": "institutional synthesis of existing evidence, not a single primary study",
+    "applies_to_categories": ["plastic", "organic", "other"],
+    "pathway_tags": ["air", "water", "soil", "food", "open_burning"],
+    "text": "WHO's 2025 report summarizes evidence that poorly managed solid waste can affect human health through polluted air, water, soil and food, with open burning posing a particular hazard to waste workers and neighbouring communities. Communities underserved by waste management services, people living near dumpsites, children, pregnant women and informal waste workers are identified as most at risk."
+  },
+  {
+    "id": "krystosik_2020_vectors",
+    "title": "Solid Wastes Provide Breeding Sites, Burrows, and Food for Biological Disease Vectors, and Urban Zoonotic Reservoirs: A Call to Action for Solutions-Based Research",
+    "authors": "Krystosik A, Njoroge G, Odhiambo L, Forsyth JE, Mutuku F, LaBeaud AD",
+    "year": 2020,
+    "venue": "Frontiers in Public Health, 7:405",
+    "citation": "Krystosik A, Njoroge G, Odhiambo L, Forsyth JE, Mutuku F, LaBeaud AD (2020). Solid Wastes Provide Breeding Sites, Burrows, and Food for Biological Disease Vectors, and Urban Zoonotic Reservoirs: A Call to Action for Solutions-Based Research. Frontiers in Public Health, 7:405. DOI: 10.3389/fpubh.2019.00405",
+    "url": "https://doi.org/10.3389/fpubh.2019.00405",
+    "evidence_type": "literature_review",
+    "evidence_strength": "hypothesis-driven narrative review of 45 references; associative, not a controlled trial",
+    "applies_to_categories": ["plastic", "organic", "other"],
+    "pathway_tags": ["vector_breeding", "mosquito", "zoonotic"],
+    "text": "This review finds that solid waste accumulation is associated with habitats for biological disease vectors, including Aedes mosquitoes (which prefer man-made plastic containers and transmit dengue, Zika and chikungunya) and other vectors, as well as urban zoonotic reservoirs. The authors note vector preferences vary by season and region and call for more solutions-based research rather than claiming a firmly established causal, quantified disease burden."
+  },
+  {
+    "id": "castro_2010_drains_dar_es_salaam",
+    "title": "The Importance of Drains for the Larval Development of Lymphatic Filariasis and Malaria Vectors in Dar es Salaam, United Republic of Tanzania",
+    "authors": "Castro MC, Kanamori S, Kannady K, Mkude S, Killeen GF, Fillinger U",
+    "year": 2010,
+    "venue": "PLoS Neglected Tropical Diseases, 4(5):e693",
+    "citation": "Castro MC, Kanamori S, Kannady K, Mkude S, Killeen GF, Fillinger U (2010). The Importance of Drains for the Larval Development of Lymphatic Filariasis and Malaria Vectors in Dar es Salaam, United Republic of Tanzania. PLoS Neglected Tropical Diseases, 4(5):e693. DOI: 10.1371/journal.pntd.0000693",
+    "url": "https://doi.org/10.1371/journal.pntd.0000693",
+    "evidence_type": "field_study",
+    "evidence_strength": "observational field survey in one city; drain restoration is a recommendation drawn from findings, not an intervention the study directly tested",
+    "applies_to_categories": ["plastic", "organic", "other"],
+    "pathway_tags": ["drainage", "stagnant_water", "mosquito", "malaria", "filariasis"],
+    "text": "In a survey of drains in Dar es Salaam, the odds of finding Anopheles and Culex mosquito larvae were 8.8 and 6.3 times higher, respectively, in drains with stagnant (blocked/slow-flowing) water than in drains with normal flow. Over 70% of the open larval habitats found in the city were human-made, and the authors estimate that restoring and maintaining drains could eliminate more than 40% of the larval habitats currently treated with insecticide under the city's malaria control program."
+  },
+  {
+    "id": "tearfund_2023_plastic_flooding",
+    "title": "Plastic Pollution and Flooding",
+    "authors": "Tearfund and Resource Futures",
+    "year": 2023,
+    "venue": "Tearfund / Resource Futures research report",
+    "citation": "Tearfund & Resource Futures (2023). Plastic Pollution and Flooding.",
+    "url": "https://learn.tearfund.org/en/resources/research-report/plastic-pollution-and-flooding",
+    "evidence_type": "ngo_research_report",
+    "evidence_strength": "consultancy/charity analysis, not a peer-reviewed study; cites supporting field and hydraulic studies",
+    "applies_to_categories": ["plastic"],
+    "pathway_tags": ["drainage", "flooding", "gastrointestinal"],
+    "text": "This report estimates that 218 million people globally are at high risk of plastic-aggravated flooding, caused by plastic litter blocking drainage systems so floodwater cannot clear normally. It reports that cholera and other gastrointestinal infections are the most clearly documented health risk from this flooding; links to skin infections, mosquito-borne disease and mental health impacts are noted but described as less well understood."
+  },
+  {
+    "id": "trushna_2024_segregation_review",
+    "title": "Interventions to promote household waste segregation: A systematic review",
+    "authors": "Trushna T, et al.",
+    "year": 2024,
+    "venue": "Heliyon",
+    "citation": "Trushna T, et al. (2024). Interventions to promote household waste segregation: A systematic review. Heliyon. DOI: 10.1016/j.heliyon.2024.e24332",
+    "url": "https://doi.org/10.1016/j.heliyon.2024.e24332",
+    "evidence_type": "systematic_review",
+    "evidence_strength": "systematic review of 82 intervention studies; high methodological heterogeneity precluded meta-analysis",
+    "applies_to_categories": ["plastic", "paper", "organic", "metal", "glass", "other"],
+    "pathway_tags": ["behavioural_intervention", "education", "segregation"],
+    "text": "This systematic review screened 6,522 articles and synthesized 82 household waste-segregation intervention studies (78 publications). Most interventions focused on providing information, and most studies (60 of 82) were conducted in high-income countries, with the review noting a shortage of research from low- and middle-income countries. Methodological heterogeneity was too high to pool results into a meta-analysis."
+  }
+]
