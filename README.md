@@ -100,6 +100,15 @@ pip install -r requirements.txt
 For an exact, frozen reproduction of the working environment, use
 `requirements-lock.txt` instead (see the note at the top of that file).
 
+## Documents
+
+`documents/` holds artefacts meant to be read outside this repo:
+`EIBA_Research_Paper.docx` (the conference paper, exported from its living
+Claude Doc) and `ARCHITECTURE_AUDIT_AND_ROADMAP.md` (an audit responding to
+external review feedback — maps the existing codebase to a proposed
+Research-Mode/Community-Mode platform redesign and scopes a phased path to
+it; no rebuild has started pending approval).
+
 ### Verify the GPU/CUDA setup
 
 ```powershell
@@ -159,6 +168,7 @@ pytest tests/ -v
   image dataset size is the binding constraint, not model capacity, which is
   why the app and `configs/model.yaml` still default to the v1
   (`data/weights/taco_yolov8n.pt`) weights, the better-performing run.
+- **Dataset/annotation audit** — confirmed with real numbers (not assumption) that `organic`'s failure is a TACO-dataset property (only 8 `Food waste` annotations in the full 1,500-image set, before any splitting), not a split or model artefact; also found ~25% of all annotations are very small objects (<0.05% of image area), a plausible contributor to low recall. Full numbers: `experiments/dataset_audit.json`.
 - **Automated Communication-Quality Index (ACQI)** — replaced the single-rater
   BCQS scoring's six hand-assigned-per-arm constants with five dimensions
   computed directly from each response's text by a fixed, documented formula

@@ -1,0 +1,31 @@
+{
+  "generated_utc": "2026-11-27T00:00:00Z",
+  "purpose": "Dataset/annotation audit requested as Phase 1 of external review feedback (Comments.docx): 'Do not try to solve the current mAP@50 of 0.192 simply by training for more epochs. First audit the dataset, annotations, class imbalance, split strategy and training configuration.' This file reports what that audit actually found, computed directly from data/raw/TACO/annotations.json and experiments/taco_split.json -- not estimated.",
+  "raw_dataset": {
+    "num_images": 1500,
+    "num_annotations": 4784,
+    "num_raw_categories": 60
+  },
+  "annotation_quality": {
+    "degenerate_zero_size_boxes": 0,
+    "tiny_boxes_under_0.05pct_image_area": 1196,
+    "tiny_boxes_pct_of_total": 25.0,
+    "interpretation": "No corrupt (zero-size) annotations. But a quarter of all annotations cover under 0.05% of their image's area -- i.e. very small objects (e.g. cigarette butts, bottle caps, small wrappers). This is a plausible, data-level contributor to the detector's low recall (0.197 in the v1 run) independent of training budget: YOLO at 640px input has limited sensitivity to very small objects, and no amount of additional training epochs changes an object's pixel footprint."
+  },
+  "class_balance_by_split": {
+    "train": {"images": 1050, "annotations": 3215, "plastic": 1374, "other": 1009, "metal": 386, "paper": 227, "glass": 216, "organic": 3},
+    "val": {"images": 225, "annotations": 823, "plastic": 378, "other": 301, "metal": 91, "paper": 35, "glass": 15, "organic": 3},
+    "test": {"images": 225, "annotations": 746, "plastic": 310, "other": 293, "metal": 67, "paper": 51, "glass": 23, "organic": 2}
+  },
+  "organic_category_root_cause": {
+    "maps_from_raw_taco_category": ["Food waste"],
+    "total_raw_instances_in_full_1500_image_dataset": 8,
+    "interpretation": "This is NOT a split-size artifact (e.g. 'we got unlucky and put all the organic examples in test'). The full TACO dataset -- all 1,500 images, before any splitting -- contains only 8 'Food waste' annotations in total. Our 6-category mapping (data/raw/TACO/category_mapping.json) does not invent this scarcity; it is a property of TACO itself. No feasible amount of re-splitting or re-training on this dataset can fix 'organic' detection -- it requires additional labeled organic-waste images from outside TACO, which is out-of-scope future work (see README/paper limitations), not a modeling bug."
+  },
+  "other_category_composition": {
+    "maps_from_raw_taco_categories": ["Battery", "Aluminium blister pack", "Carded blister pack", "Drink carton", "Meal carton", "Paper cup", "Foam cup", "Tissues", "Plastified paper bag", "Crisp packet", "Foam food container", "Plastic glooves", "Rope & strings", "Shoe", "Squeezable tube", "Styrofoam piece", "Unlabeled litter", "Cigarette"],
+    "num_raw_categories_pooled": 18,
+    "interpretation": "'Other' is large (31-39% of annotations in every split) by design: it deliberately pools 18 visually heterogeneous raw TACO categories (see category_mapping.json's own documented rationale -- composite/ambiguous items are routed here rather than guessed into a single-material stream). Its weak detection performance plausibly reflects this visual heterogeneity (the model must learn one class boundary for objects as different as a battery, a shoe, and a cigarette butt) as much as, or more than, training budget."
+  },
+  "conclusion": "Confirms, with data rather than assumption, that the v2 capacity/schedule experiment's negative result (mAP50 0.139 vs v1's 0.192, see taco_detection_metrics_v2.json) was not a fluke: this dataset has structural scarcity (organic) and structural heterogeneity (other) that more epochs or a larger backbone cannot fix. The indicated lever is more/better-labeled data for the weak categories, consistent with the paper's existing future-work conclusion -- this audit is new supporting evidence for that conclusion, not a change to it."
+}

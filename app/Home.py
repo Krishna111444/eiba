@@ -8,6 +8,7 @@ per the project's scientific safeguards.
 """
 
 import sys
+import uuid
 from pathlib import Path
 
 import streamlit as st
@@ -126,14 +127,20 @@ with scan_tab:
 
     if image_source is not None:
         image = Image.open(image_source).convert("RGB")
-        tmp_path = Path("data") / "processed" / "_tmp_upload.jpg"
+        # Unique per-scan filename: on the public deployment, concurrent
+        # users would otherwise overwrite the same shared temp file and
+        # could see each other's detection results mid-scan.
+        tmp_path = Path("data") / "processed" / f"_scan_{uuid.uuid4().hex}.jpg"
         tmp_path.parent.mkdir(parents=True, exist_ok=True)
         image.save(tmp_path)
 
-        with st.spinner("Scanning image..."):
-            detector = load_detector()
-            result = detector.detect(tmp_path)
-            indicators = compute_litter_indicators(result)
+        try:
+            with st.spinner("Scanning image..."):
+                detector = load_detector()
+                result = detector.detect(tmp_path)
+                indicators = compute_litter_indicators(result)
+        finally:
+            tmp_path.unlink(missing_ok=True)
 
         st.divider()
         col1, col2 = st.columns(2)
