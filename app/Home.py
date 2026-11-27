@@ -26,16 +26,18 @@ from eiba.i18n.translations import SUPPORTED_LANGUAGES, translate
 from eiba.indicators.litter_indicators import compute_litter_indicators
 from eiba.vision.detector import WasteDetector
 
-st.set_page_config(page_title="EIBA", layout="wide")
+st.set_page_config(page_title="EIBA", layout="wide", page_icon="♻️")
 
-st.title("EIBA — Environmental Intelligence to Behavioural Action")
+st.title("♻️ EIBA — Scan waste, get science-backed guidance")
 st.caption(
-    "Research prototype — Day 4 (integration + validation). See README for status and limitations."
+    "Take a photo or upload one of any litter/waste item. EIBA detects it, measures how much "
+    "visible waste is in the frame, and shows disposal guidance grounded in cited evidence — "
+    "never a diagnosis or a fabricated risk score."
 )
 
-mode = st.radio("Mode", ["Demonstration", "Research"], horizontal=True)
+scan_tab, details_tab = st.tabs(["🔍 Scan", "📊 Technical details"])
 
-if mode == "Research":
+with details_tab:
     st.subheader("Model configuration")
     with open("configs/model.yaml", encoding="utf-8") as f:
         model_config = yaml.safe_load(f)
@@ -66,13 +68,12 @@ if mode == "Research":
         "under `experiments/`."
     )
     st.warning(
-        "Model training/evaluation configuration and dataset-split management "
-        "are not implemented yet — this build uses a generic pretrained YOLO "
-        "checkpoint, not a model fine-tuned or evaluated on a waste dataset. "
-        "No detection-accuracy metrics are reported because none have been "
-        "measured."
+        "The detector is YOLOv8n fine-tuned on TACO (test-set mAP50 0.192 — a first, "
+        "modest result from one 80-epoch run on a small dataset, not a tuned or "
+        "production-ready model; see experiments/taco_detection_metrics.json). This is a "
+        "research prototype demonstrating an architecture, not a validated waste-detection "
+        "or health-risk tool. See README for full status and limitations."
     )
-    st.stop()
 
 
 @st.cache_resource
@@ -110,84 +111,102 @@ with st.sidebar:
         "evidence citations are always shown in English (see README)."
     )
 
-uploaded = st.file_uploader("Upload an image", type=["jpg", "jpeg", "png"])
-
-if uploaded is not None:
-    image = Image.open(uploaded).convert("RGB")
-    tmp_path = Path("data") / "processed" / "_tmp_upload.jpg"
-    tmp_path.parent.mkdir(parents=True, exist_ok=True)
-    image.save(tmp_path)
-
-    detector = load_detector()
-    result = detector.detect(tmp_path)
-    indicators = compute_litter_indicators(result)
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        st.subheader("Observed data")
-        st.image(image, caption="Uploaded image", use_container_width=True)
-
-    with col2:
-        st.subheader("Model predictions")
-        st.caption(
-            f"Model: {result.model_name} (YOLOv8n fine-tuned on TACO; "
-            "test-set mAP50 0.192 — a first, modest result from one "
-            "80-epoch run, not a tuned or production-ready model. "
-            "See experiments/taco_detection_metrics.json)."
-        )
-        if result.count == 0:
-            st.write("No objects detected above the confidence threshold.")
-        else:
-            for d in result.detections:
-                st.write(f"- {d.class_name} (confidence: {d.confidence:.2f})")
-
-    st.subheader("Image-based indicators (measured, not a risk score)")
-    st.metric("Litter Coverage Ratio (LCR)", f"{indicators.litter_coverage_ratio:.2f}%")
-    st.metric("Detected item count", indicators.item_count)
-    if indicators.category_counts:
-        st.write(indicators.category_counts)
-
-    st.subheader("Environmental context")
-    context = None
-    if not use_location:
-        st.write("No location provided — environmental context not looked up.")
-    else:
-        with st.spinner("Looking up rainfall and mapped drainage context..."):
-            context = get_environmental_context(lat, lon)
-
-        if context.rainfall_mm is not None:
-            st.metric("Recent mean daily rainfall", f"{context.rainfall_mm} mm")
-        else:
-            st.write("Rainfall: unavailable —", context.source_notes.get("rainfall_mm"))
-
-        if context.nearest_drainage_m is not None:
-            st.metric("Nearest mapped drainage feature", f"{context.nearest_drainage_m} m")
-        else:
-            st.write("Nearest drainage: unavailable —", context.source_notes.get("nearest_drainage_m"))
-
-        st.caption(
-            "Context only — not a risk assessment. No causal link between "
-            "rainfall/drainage proximity and the detected waste is implied here."
+with scan_tab:
+    camera_col, upload_col = st.columns(2)
+    with camera_col:
+        st.markdown("**Scan with your camera**")
+        camera_image = st.camera_input("Take a photo", label_visibility="collapsed")
+    with upload_col:
+        st.markdown("**...or upload a photo**")
+        uploaded = st.file_uploader(
+            "Upload an image", type=["jpg", "jpeg", "png"], label_visibility="collapsed"
         )
 
-    st.subheader("Evidence-based interpretation")
-    with st.spinner("Retrieving relevant scientific evidence..."):
-        retriever = load_retriever()
-        explanation = generate_explanation(indicators, retriever, context, lang=lang_code)
+    image_source = camera_image if camera_image is not None else uploaded
 
-    if explanation.is_grounded:
-        st.caption("Retrieved evidence (not a diagnosis or location-specific risk measurement):")
-        for snippet in explanation.evidence:
-            with st.expander(snippet.source):
-                st.write(snippet.text)
-                st.caption(snippet.citation)
+    if image_source is not None:
+        image = Image.open(image_source).convert("RGB")
+        tmp_path = Path("data") / "processed" / "_tmp_upload.jpg"
+        tmp_path.parent.mkdir(parents=True, exist_ok=True)
+        image.save(tmp_path)
+
+        with st.spinner("Scanning image..."):
+            detector = load_detector()
+            result = detector.detect(tmp_path)
+            indicators = compute_litter_indicators(result)
+
+        st.divider()
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.subheader("Observed data")
+            st.image(image, caption="Scanned image", use_container_width=True)
+
+        with col2:
+            st.subheader("Model predictions")
+            st.caption(
+                f"Model: {result.model_name} (YOLOv8n fine-tuned on TACO; "
+                "test-set mAP50 0.192 — a first, modest result from one "
+                "80-epoch run, not a tuned or production-ready model. "
+                "See the Technical details tab)."
+            )
+            if result.count == 0:
+                st.write("No objects detected above the confidence threshold.")
+            else:
+                for d in result.detections:
+                    st.write(f"- {d.class_name} (confidence: {d.confidence:.2f})")
+
+        st.subheader("Image-based indicators (measured, not a risk score)")
+        m1, m2 = st.columns(2)
+        m1.metric("Litter Coverage Ratio (LCR)", f"{indicators.litter_coverage_ratio:.2f}%")
+        m2.metric("Detected item count", indicators.item_count)
+        if indicators.category_counts:
+            st.write(indicators.category_counts)
+
+        st.subheader("Environmental context")
+        context = None
+        if not use_location:
+            st.write("No location provided — environmental context not looked up.")
+        else:
+            with st.spinner("Looking up rainfall and mapped drainage context..."):
+                context = get_environmental_context(lat, lon)
+
+            if context.rainfall_mm is not None:
+                st.metric("Recent mean daily rainfall", f"{context.rainfall_mm} mm")
+            else:
+                st.write("Rainfall: unavailable —", context.source_notes.get("rainfall_mm"))
+
+            if context.nearest_drainage_m is not None:
+                st.metric("Nearest mapped drainage feature", f"{context.nearest_drainage_m} m")
+            else:
+                st.write(
+                    "Nearest drainage: unavailable —", context.source_notes.get("nearest_drainage_m")
+                )
+
+            st.caption(
+                "Context only — not a risk assessment. No causal link between "
+                "rainfall/drainage proximity and the detected waste is implied here."
+            )
+
+        st.subheader("Evidence-based interpretation")
+        with st.spinner("Retrieving relevant scientific evidence..."):
+            retriever = load_retriever()
+            explanation = generate_explanation(indicators, retriever, context, lang=lang_code)
+
+        if explanation.is_grounded:
+            st.caption("Retrieved evidence (not a diagnosis or location-specific risk measurement):")
+            for snippet in explanation.evidence:
+                with st.expander(snippet.source):
+                    st.write(snippet.text)
+                    st.caption(snippet.citation)
+        else:
+            st.info("No relevant scientific evidence was retrieved from the current evidence library.")
+
+        recommendations = get_recommendations(
+            list(indicators.category_counts.keys()) or ["other"], lang_code
+        )
+        st.subheader(translate("recommendations_heading", lang_code))
+        for category, text in recommendations.items():
+            st.write(f"- **{category}**: {text}")
     else:
-        st.info("No relevant scientific evidence was retrieved from the current evidence library.")
-
-    recommendations = get_recommendations(list(indicators.category_counts.keys()) or ["other"], lang_code)
-    st.subheader(translate("recommendations_heading", lang_code))
-    for category, text in recommendations.items():
-        st.write(f"- **{category}**: {text}")
-else:
-    st.write("Upload an image to run the detection baseline.")
+        st.info("Take a photo or upload an image above to scan it.")
