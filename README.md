@@ -1,5 +1,7 @@
 # CleanSight (formerly EIBA) - Environmental Intelligence to Behavioural Action
 
+**Live demo:** <https://eiba-waste.streamlit.app/> (free, no sign-up to view)
+
 Research-grade prototype for AI-assisted sustainable waste management and
 community environmental awareness. Built as a 4-day MVP sprint; see
 `idea.docx` in this repo's parent planning notes for the longer-term
@@ -164,31 +166,43 @@ Writes a timestamped pass/fail report to `experiments/validation_log/`.
 pytest tests/ -v
 ```
 
-## Public deployment (Hugging Face Spaces)
+## Public deployment
 
-The web app (`api/` + `web/`) is set up to deploy as a Docker-based Hugging
-Face Space (free tier, CPU, 16 GB RAM -- enough for torch/ultralytics/
-sentence-transformers/faiss together, which most free Python hosts are not).
-`Dockerfile` and `.dockerignore` build a lean image (no raw TACO images, no
-docs, no tests). This step needs your own Hugging Face account; it can't be
-done unilaterally from here.
+**Live now, free, no card required:** <https://eiba-waste.streamlit.app/> --
+the Streamlit interface (`app/Home.py`), auto-deployed from this repo's
+`main` branch by Streamlit Community Cloud on every push. It has full
+feature parity with the custom web frontend (Scan, Environmental Risk Map,
+Evidence & how it works) using the identical `cleansight/` package -- just
+not the same hand-designed look as `web/`.
 
-1. Create a free account at <https://huggingface.co/join> if you don't have one.
-2. Create a new Space: <https://huggingface.co/new-space> - pick a name,
-   set **SDK** to **Docker**, visibility **Public**, then create it.
-3. Copy `SPACE_README.md` over the new Space's own `README.md` (it carries
-   the `sdk: docker` / `app_port: 7860` front matter the Space needs).
-4. From this repository, push to the Space's git remote (shown on the
-   Space's own page, under "Files" > the clone/remote instructions):
+The custom HTML/CSS/JS frontend (`web/` + `api/`) is **not** publicly
+deployed. Running a continuously-loaded Python ML backend (torch +
+ultralytics + sentence-transformers + faiss) for free, with no card on
+file, turns out to be rare: Hugging Face Docker Spaces now require a paid
+plan (changed since this was first investigated -- confirmed directly
+against their signup form and docs), Fly.io's free tier is effectively
+gone, and Netlify/Vercel-style hosts don't run Python backends like this
+at all (their free functions are JS/Go-only, 10-second timeouts -- too
+short to even load the model). Streamlit Community Cloud's free,
+continuously-running hosting is the exception, not the norm, which is why
+it's the one actually deployed.
 
-   ```powershell
-   git remote add space https://huggingface.co/spaces/<your-username>/<space-name>
-   git push space main
-   ```
+If `web/`+`api/` is deployed later anyway, the leftover scaffolding is
+still here: `Dockerfile`, `.dockerignore`, and `SPACE_README.md` build a
+lean image (no raw TACO images, docs, or tests) for any Docker-capable
+host -- a paid Hugging Face Space, Render, Railway, or a free-forever
+Oracle Cloud "Always Free" VM (card required for identity verification
+only, more manual setup: provisioning the VM, Docker, networking).
+Whichever host, the general shape is:
 
-   The first push includes `data/weights/*.pt` (~34 MB); subsequent pushes
-   are smaller. The Space rebuilds automatically on every push and the URL
-   is `https://huggingface.co/spaces/<your-username>/<space-name>`.
+```powershell
+git remote add <host> <the host's git remote or registry URL>
+git push <host> main
+```
+
+-- adapted to that host's specific push/build mechanism (Hugging Face
+Spaces: `git push`; Render/Railway: connect the GitHub repo directly in
+their dashboard; Oracle/a bare VM: `docker build` + `docker run` over SSH).
 
 ## Day-by-day status
 
