@@ -11,6 +11,7 @@ import sys
 import uuid
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import streamlit as st
 import torch
@@ -167,8 +168,8 @@ def load_retriever() -> EvidenceRetriever:
     return EvidenceRetriever()
 
 
-scan_tab, risk_map_tab, details_tab = st.tabs(
-    ["Scan", "Environmental Risk Map", "Evidence & how it works"]
+scan_tab, risk_map_tab, density_map_tab, details_tab = st.tabs(
+    ["Scan", "Environmental Risk Map", "Waste Density Map (demo)", "Evidence & how it works"]
 )
 
 with scan_tab:
@@ -430,6 +431,74 @@ with risk_map_tab:
         )
     else:
         st.info("Press the button above to fetch real environmental data for the selected locations.")
+
+with density_map_tab:
+    st.subheader("Waste density map")
+    st.caption(
+        "Where community scans report more visible waste, concentrated. Not the environmental "
+        "risk-factor map above - this is about reported dumping locations, not rainfall or "
+        "drainage conditions."
+    )
+
+    st.warning(
+        "This tab shows illustrative demo data, not real reports. CleanSight does not yet save "
+        "scan locations anywhere - every scan today is processed and discarded, so there is no "
+        "real waste-density data to show yet. The points below are synthetic placeholders, "
+        "generated to preview what this map will look like once community scanning with location "
+        "tagging is built and people start using it. Treat every number on this map as fictional."
+    )
+
+    @st.cache_data
+    def _demo_waste_density_points():
+        rng = np.random.default_rng(42)  # fixed seed: same illustrative layout on every reload
+        center_lat, center_lon = 14.1646, 77.8107  # Puttaparthi, reused only as a plausible center
+        n = 14
+        lats = center_lat + rng.normal(0, 0.06, n)
+        lons = center_lon + rng.normal(0, 0.06, n)
+        density = rng.integers(5, 95, n)
+
+        def color_for(pct):
+            if pct < 34:
+                return "#48765B"  # low - sage/forest green
+            if pct < 67:
+                return "#C28C62"  # medium - earth
+            return "#A64742"  # high - muted red
+
+        return pd.DataFrame(
+            {
+                "lat": lats,
+                "lon": lons,
+                "demo_waste_density_pct": density,
+                "size": density * 6,
+                "color": [color_for(p) for p in density],
+            }
+        )
+
+    demo_points = _demo_waste_density_points()
+    st.map(demo_points, latitude="lat", longitude="lon", size="size", color="color", zoom=10)
+
+    def _legend_swatch(color: str, label: str) -> str:
+        return (
+            f'<span style="display:inline-block; width:12px; height:12px; '
+            f'border-radius:50%; background:{color}; margin-right:8px; '
+            f'vertical-align:middle;"></span><b>{label}</b>'
+        )
+
+    legend_col1, legend_col2, legend_col3 = st.columns(3)
+    legend_col1.markdown(_legend_swatch("#48765B", "Low (demo: &lt;34%)"), unsafe_allow_html=True)
+    legend_col2.markdown(_legend_swatch("#C28C62", "Medium (demo: 34-66%)"), unsafe_allow_html=True)
+    legend_col3.markdown(_legend_swatch("#A64742", "High (demo: 67%+)"), unsafe_allow_html=True)
+
+    with st.expander("What would make this real"):
+        st.write(
+            "1. Every scan that includes a location would need to save (not the photo itself, "
+            "just coordinates, the litter coverage ratio, and category counts) to a small local "
+            "database.\n"
+            "2. This map would then aggregate real saved scans by area instead of generating "
+            "synthetic points.\n"
+            "3. Users would need to be told, before scanning, that providing a location makes "
+            "that scan's waste-density numbers (never the photo) visible on this shared map."
+        )
 
 with details_tab:
     with open("configs/model.yaml", encoding="utf-8") as f:

@@ -16,6 +16,7 @@ torchvision
 ultralytics
 opencv-python-headless
 streamlit
+numpy
 pandas
 plotly
 pytest
