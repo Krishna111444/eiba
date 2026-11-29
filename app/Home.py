@@ -40,20 +40,109 @@ st.set_page_config(
 )
 
 # Streamlit's native theme.font only accepts generic keywords (sans-serif/
-# serif/monospace), not an arbitrary typeface - this is the one place the
-# design system needs scoped CSS rather than .streamlit/config.toml.
-st.markdown(
+# serif/monospace), not an arbitrary typeface, and its theme tokens don't
+# cover card surfaces, stat tiles, or spacing rhythm at all - this scoped CSS
+# layer (targeting stable data-testid hooks, not fragile emotion-cache
+# classes) is where the rest of the calm-density design system lives.
+st.html(
     """
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
     <style>
+    :root {
+        --cs-surface: #FFFFFF;
+        --cs-border: #DDE1D9;
+        --cs-primary: #315B4B;
+        --cs-secondary-text: #68766E;
+        --cs-shadow: 0 1px 2px rgba(32, 51, 45, 0.04), 0 4px 14px rgba(32, 51, 45, 0.06);
+    }
+
     html, body, [class*="st-"]:not([data-testid*="Icon"]) {
         font-family: 'Inter', sans-serif;
     }
+
+    /* Thin editorial accent bar along the very top of the viewport. */
+    [data-testid="stHeader"] {
+        background: var(--cs-primary);
+        height: 3px;
+        min-height: 3px;
+    }
+    [data-testid="stHeader"] > * { display: none; }
+    [data-testid="stToolbar"] { top: 0.6rem; }
+
+    [data-testid="stMainBlockContainer"] { padding-top: 2.75rem; max-width: 1180px; }
+
+    .cs-kicker {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--cs-primary);
+        margin-bottom: 0.15rem;
+    }
+    .cs-heading {
+        font-family: 'Source Serif 4', serif;
+        font-weight: 600;
+        font-size: 34px;
+        line-height: 1.15;
+        margin: 0;
+        color: #20332D;
+    }
+
+    /* Card surfaces: every bordered container gets the design system's
+       surface color, radius, and a restrained shadow instead of sitting
+       flush on the page background - this is the single biggest lever for
+       the "calm density" look over a flat list of text sections. */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background: var(--cs-surface);
+        border: 1px solid var(--cs-border);
+        border-radius: 10px;
+        box-shadow: var(--cs-shadow);
+    }
+    [data-testid="stVerticalBlockBorderWrapper"] > div > [data-testid="stVerticalBlock"] {
+        gap: 0.9rem;
+    }
+
+    /* Stat tiles: st.metric reads as plain stacked text by default; give it
+       the same card treatment so numbers read as data, not an afterthought. */
+    [data-testid="stMetric"] {
+        background: var(--cs-surface);
+        border: 1px solid var(--cs-border);
+        border-radius: 10px;
+        padding: 0.85rem 1rem 0.7rem;
+        box-shadow: var(--cs-shadow);
+    }
+    [data-testid="stMetricValue"] {
+        font-variant-numeric: tabular-nums;
+        color: #20332D;
+    }
+    [data-testid="stMetricLabel"] { color: var(--cs-secondary-text); }
+
+    /* Tabs: slightly more editorial weight and spacing on the active tab. */
+    [data-testid="stTabs"] button[data-baseweb="tab"] {
+        font-weight: 500;
+        padding: 0 0.25rem;
+        margin-right: 1.5rem;
+    }
+    [data-testid="stTabs"] button[aria-selected="true"] p { font-weight: 600; }
+
+    /* Buttons: restrained shadow and a visible hover shift, no glow. */
+    [data-testid="stBaseButton-primary"] {
+        box-shadow: var(--cs-shadow);
+        transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+    [data-testid="stBaseButton-primary"]:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(32, 51, 45, 0.08), 0 6px 18px rgba(32, 51, 45, 0.1);
+    }
+
+    [data-testid="stExpander"] {
+        border-radius: 10px;
+        border: 1px solid var(--cs-border);
+    }
     </style>
-    """,
-    unsafe_allow_html=True,
+    """
 )
 
 header_logo_col, header_text_col = st.columns([1, 6], vertical_alignment="center")
@@ -61,10 +150,11 @@ with header_logo_col:
     if ICON_PATH.exists():
         st.image(str(ICON_PATH), width=64)
 with header_text_col:
-    st.markdown("## CleanSight")
+    st.html('<div class="cs-kicker">Environmental Intelligence</div>')
+    st.html('<p class="cs-heading">CleanSight</p>')
     st.caption("Scan waste, get science-backed guidance - never a diagnosis or a fabricated risk score.")
 
-st.divider()
+st.write("")
 
 
 @st.cache_resource
@@ -113,15 +203,16 @@ with scan_tab:
                 "Longitude", min_value=-180.0, max_value=180.0, value=0.0, format="%.6f"
             )
 
-    camera_col, upload_col = st.columns(2)
-    with camera_col:
-        st.markdown("**Scan with your camera**")
-        camera_image = st.camera_input("Take a photo", label_visibility="collapsed")
-    with upload_col:
-        st.markdown("**...or upload a photo**")
-        uploaded = st.file_uploader(
-            "Upload an image", type=["jpg", "jpeg", "png"], label_visibility="collapsed"
-        )
+    with st.container(border=True):
+        camera_col, upload_col = st.columns(2)
+        with camera_col:
+            st.markdown("**Scan with your camera**")
+            camera_image = st.camera_input("Take a photo", label_visibility="collapsed")
+        with upload_col:
+            st.markdown("**...or upload a photo**")
+            uploaded = st.file_uploader(
+                "Upload an image", type=["jpg", "jpeg", "png"], label_visibility="collapsed"
+            )
 
     image_source = camera_image if camera_image is not None else uploaded
 
@@ -142,79 +233,89 @@ with scan_tab:
         finally:
             tmp_path.unlink(missing_ok=True)
 
-        st.divider()
-        col1, col2 = st.columns(2)
+        st.write("")
+        with st.container(border=True):
+            col1, col2 = st.columns(2)
 
-        with col1:
-            st.subheader("Observed data")
-            st.image(image, caption="Scanned image", use_container_width=True)
+            with col1:
+                st.subheader("Observed data")
+                st.image(image, caption="Scanned image", use_container_width=True)
 
-        with col2:
-            st.subheader("Model predictions")
-            st.caption(
-                "Model: YOLOv8n, fine-tuned on TACO (test-set mAP50 0.192 - a first, "
-                "modest result from one 80-epoch run, not a tuned or production-ready "
-                "model. See the Evidence & how it works tab)."
-            )
-            if result.count == 0:
-                st.write("No objects detected above the confidence threshold.")
+            with col2:
+                st.subheader("Model predictions")
+                st.caption(
+                    "Model: YOLOv8n, fine-tuned on TACO (test-set mAP50 0.192 - a first, "
+                    "modest result from one 80-epoch run, not a tuned or production-ready "
+                    "model. See the Evidence & how it works tab)."
+                )
+                if result.count == 0:
+                    st.write("No objects detected above the confidence threshold.")
+                else:
+                    for d in result.detections:
+                        st.write(f"- {d.class_name} (confidence: {d.confidence:.2f})")
+
+        st.write("")
+        with st.container(border=True):
+            st.subheader("Image-based indicators (measured, not a risk score)")
+            m1, m2 = st.columns(2)
+            m1.metric("Litter Coverage Ratio (LCR)", f"{indicators.litter_coverage_ratio:.2f}%")
+            m2.metric("Detected item count", indicators.item_count)
+            if indicators.category_counts:
+                st.write(indicators.category_counts)
+
+        st.write("")
+        with st.container(border=True):
+            st.subheader("Environmental context")
+            context = None
+            if not use_location:
+                st.write("No location provided - environmental context not looked up.")
             else:
-                for d in result.detections:
-                    st.write(f"- {d.class_name} (confidence: {d.confidence:.2f})")
+                with st.spinner("Looking up rainfall and mapped drainage context..."):
+                    context = get_environmental_context(lat, lon)
 
-        st.subheader("Image-based indicators (measured, not a risk score)")
-        m1, m2 = st.columns(2)
-        m1.metric("Litter Coverage Ratio (LCR)", f"{indicators.litter_coverage_ratio:.2f}%")
-        m2.metric("Detected item count", indicators.item_count)
-        if indicators.category_counts:
-            st.write(indicators.category_counts)
+                ctx_col1, ctx_col2 = st.columns(2)
+                with ctx_col1:
+                    if context.rainfall_mm is not None:
+                        st.metric("Recent mean daily rainfall", f"{context.rainfall_mm} mm")
+                    else:
+                        st.write("Rainfall: unavailable -", context.source_notes.get("rainfall_mm"))
+                with ctx_col2:
+                    if context.nearest_drainage_m is not None:
+                        st.metric("Nearest mapped drainage feature", f"{context.nearest_drainage_m} m")
+                    else:
+                        st.write(
+                            "Nearest drainage: unavailable -",
+                            context.source_notes.get("nearest_drainage_m"),
+                        )
 
-        st.subheader("Environmental context")
-        context = None
-        if not use_location:
-            st.write("No location provided - environmental context not looked up.")
-        else:
-            with st.spinner("Looking up rainfall and mapped drainage context..."):
-                context = get_environmental_context(lat, lon)
-
-            if context.rainfall_mm is not None:
-                st.metric("Recent mean daily rainfall", f"{context.rainfall_mm} mm")
-            else:
-                st.write("Rainfall: unavailable -", context.source_notes.get("rainfall_mm"))
-
-            if context.nearest_drainage_m is not None:
-                st.metric("Nearest mapped drainage feature", f"{context.nearest_drainage_m} m")
-            else:
-                st.write(
-                    "Nearest drainage: unavailable -", context.source_notes.get("nearest_drainage_m")
+                st.caption(
+                    "Context only - not a risk assessment. No causal link between "
+                    "rainfall/drainage proximity and the detected waste is implied here."
                 )
 
-            st.caption(
-                "Context only - not a risk assessment. No causal link between "
-                "rainfall/drainage proximity and the detected waste is implied here."
-            )
+        st.write("")
+        with st.container(border=True):
+            st.subheader("Evidence-based interpretation")
+            with st.spinner("Retrieving relevant scientific evidence..."):
+                retriever = load_retriever()
+                explanation = generate_explanation(indicators, retriever, context, lang=lang_code)
 
-        st.subheader("Evidence-based interpretation")
-        with st.spinner("Retrieving relevant scientific evidence..."):
-            retriever = load_retriever()
-            explanation = generate_explanation(indicators, retriever, context, lang=lang_code)
+            if indicators.item_count == 0:
+                st.info(translate("no_detection_message", lang_code))
+            elif explanation.is_grounded:
+                st.caption("Retrieved evidence (not a diagnosis or location-specific risk measurement):")
+                for snippet in explanation.evidence:
+                    with st.expander(snippet.source):
+                        st.write(snippet.text)
+                        st.caption(snippet.citation)
+            else:
+                st.info("No relevant scientific evidence was retrieved from the current evidence library.")
 
-        if indicators.item_count == 0:
-            st.info(translate("no_detection_message", lang_code))
-        elif explanation.is_grounded:
-            st.caption("Retrieved evidence (not a diagnosis or location-specific risk measurement):")
-            for snippet in explanation.evidence:
-                with st.expander(snippet.source):
-                    st.write(snippet.text)
-                    st.caption(snippet.citation)
-        else:
-            st.info("No relevant scientific evidence was retrieved from the current evidence library.")
-
-        if indicators.item_count > 0:
-            recommendations = get_recommendations(list(indicators.category_counts.keys()), lang_code)
-            st.subheader(translate("recommendations_heading", lang_code))
-            for category, text in recommendations.items():
-                st.write(f"- **{category}**: {text}")
+            if indicators.item_count > 0:
+                recommendations = get_recommendations(list(indicators.category_counts.keys()), lang_code)
+                st.subheader(translate("recommendations_heading", lang_code))
+                for category, text in recommendations.items():
+                    st.write(f"- **{category}**: {text}")
     else:
         st.info("Take a photo or upload an image above to scan it.")
 
@@ -243,31 +344,36 @@ with risk_map_tab:
         ),
     }
 
-    st.markdown("**Choose locations to compare**")
-    selected = st.multiselect(
-        "Preset locations",
-        options=list(PRESET_LOCATIONS.keys()),
-        default=list(PRESET_LOCATIONS.keys()),
-        label_visibility="collapsed",
-    )
-
-    with st.expander("Add a custom location (latitude/longitude)"):
-        custom_name = st.text_input("Label for this location", value="")
-        custom_lat = st.number_input(
-            "Latitude", min_value=-90.0, max_value=90.0, value=0.0, format="%.6f", key="risk_lat"
+    with st.container(border=True):
+        st.markdown("**Choose locations to compare**")
+        selected = st.multiselect(
+            "Preset locations",
+            options=list(PRESET_LOCATIONS.keys()),
+            default=list(PRESET_LOCATIONS.keys()),
+            label_visibility="collapsed",
         )
-        custom_lon = st.number_input(
-            "Longitude", min_value=-180.0, max_value=180.0, value=0.0, format="%.6f", key="risk_lon"
-        )
-        add_custom = st.checkbox("Include this custom location", value=False)
 
-    risk_locations = {name: PRESET_LOCATIONS[name] for name in selected}
-    if add_custom and custom_name:
-        risk_locations[custom_name] = (custom_lat, custom_lon)
+        with st.expander("Add a custom location (latitude/longitude)"):
+            custom_name = st.text_input("Label for this location", value="")
+            custom_lat = st.number_input(
+                "Latitude", min_value=-90.0, max_value=90.0, value=0.0, format="%.6f", key="risk_lat"
+            )
+            custom_lon = st.number_input(
+                "Longitude", min_value=-180.0, max_value=180.0, value=0.0, format="%.6f", key="risk_lon"
+            )
+            add_custom = st.checkbox("Include this custom location", value=False)
 
-    if not risk_locations:
-        st.info("Select at least one location above.")
-    elif st.button("Fetch environmental data and compute the index", type="primary"):
+        risk_locations = {name: PRESET_LOCATIONS[name] for name in selected}
+        if add_custom and custom_name:
+            risk_locations[custom_name] = (custom_lat, custom_lon)
+
+        if not risk_locations:
+            st.info("Select at least one location above.")
+            fetch_clicked = False
+        else:
+            fetch_clicked = st.button("Fetch environmental data and compute the index", type="primary")
+
+    if risk_locations and fetch_clicked:
         rows = []
         map_points = []
         for name, (loc_lat, loc_lon) in risk_locations.items():
@@ -294,19 +400,22 @@ with risk_map_tab:
         st.session_state["risk_map_points"] = map_points
 
     if "risk_results" in st.session_state:
-        st.markdown("**Comparison**")
-        st.dataframe(
-            pd.DataFrame(st.session_state["risk_results"]), use_container_width=True, hide_index=True
-        )
-        st.caption(
-            "\"Components available\" counts how many of rainfall, drainage proximity, and "
-            "observed waste density actually had data - a score built from 1 of 3 components is "
-            "a weaker signal than one built from all 3, and this column is how you can tell the "
-            "difference."
-        )
+        st.write("")
+        with st.container(border=True):
+            st.markdown("**Comparison**")
+            st.dataframe(
+                pd.DataFrame(st.session_state["risk_results"]), use_container_width=True, hide_index=True
+            )
+            st.caption(
+                "\"Components available\" counts how many of rainfall, drainage proximity, and "
+                "observed waste density actually had data - a score built from 1 of 3 components "
+                "is a weaker signal than one built from all 3, and this column is how you can "
+                "tell the difference."
+            )
 
-        st.map(pd.DataFrame(st.session_state["risk_map_points"]), size=200)
+            st.map(pd.DataFrame(st.session_state["risk_map_points"]), size=200)
 
+        st.write("")
         st.markdown("**Methodology and citations**")
         st.write(
             "- **Rainfall** (NASA POWER): higher recent rainfall increases standing-water "
@@ -327,38 +436,42 @@ with details_tab:
         model_config = yaml.safe_load(f)
     detector_cfg = model_config.get("detector", {})
 
-    st.subheader("Detection model")
-    st.write(
-        f"A YOLOv8n object detector, fine-tuned on the TACO litter-detection dataset, running on "
-        f"{'a GPU' if torch.cuda.is_available() else 'CPU'}"
-        + (f" ({torch.cuda.get_device_name(0)})" if torch.cuda.is_available() else "")
-        + f". Detections below {detector_cfg.get('conf_threshold', 0.25):.0%} confidence are not shown."
-    )
-    st.warning(
-        "This is a research prototype, not a validated waste-detection or health-risk tool. "
-        "Test-set accuracy (mAP50 0.192) is modest - a first result from one training run on a "
-        "small dataset. Full numbers are in the project's experiment reports (see \"For "
-        "developers and researchers\" below)."
-    )
-
-    st.subheader("Evidence library (provenance-tracked)")
-    st.caption(
-        "Every scientific statement CleanSight shows is either a direct measurement, or one of "
-        "the passages below with its source - never free-generated text."
-    )
-    entries = load_evidence_library()
-    for entry in entries:
-        with st.expander(f"{entry.title} - {entry.citation.split('.')[0]}"):
-            st.write(entry.text)
-            st.caption(f"Strength: {entry.evidence_strength}")
-            st.caption(f"Citation: {entry.citation}")
-            st.caption(f"Applies to: {', '.join(entry.applies_to_categories)}")
-
-    with st.expander("For developers and researchers (reproducibility)"):
+    with st.container(border=True):
+        st.subheader("Detection model")
         st.write(
-            "Run `python scripts/run_validation.py` to regenerate a timestamped "
-            "environment-check + test-suite log under `experiments/validation_log/`. "
-            "Run `python scripts/run_demo.py` for a full-pipeline demonstration report "
-            "under `experiments/`. Full model configuration, weights path, and dataset "
-            "provenance are documented in the project README and `experiments/` reports."
+            f"A YOLOv8n object detector, fine-tuned on the TACO litter-detection dataset, running "
+            f"on {'a GPU' if torch.cuda.is_available() else 'CPU'}"
+            + (f" ({torch.cuda.get_device_name(0)})" if torch.cuda.is_available() else "")
+            + f". Detections below {detector_cfg.get('conf_threshold', 0.25):.0%} confidence are "
+            "not shown."
         )
+        st.warning(
+            "This is a research prototype, not a validated waste-detection or health-risk tool. "
+            "Test-set accuracy (mAP50 0.192) is modest - a first result from one training run on "
+            "a small dataset. Full numbers are in the project's experiment reports (see \"For "
+            "developers and researchers\" below)."
+        )
+
+    st.write("")
+    with st.container(border=True):
+        st.subheader("Evidence library (provenance-tracked)")
+        st.caption(
+            "Every scientific statement CleanSight shows is either a direct measurement, or one "
+            "of the passages below with its source - never free-generated text."
+        )
+        entries = load_evidence_library()
+        for entry in entries:
+            with st.expander(f"{entry.title} - {entry.citation.split('.')[0]}"):
+                st.write(entry.text)
+                st.caption(f"Strength: {entry.evidence_strength}")
+                st.caption(f"Citation: {entry.citation}")
+                st.caption(f"Applies to: {', '.join(entry.applies_to_categories)}")
+
+        with st.expander("For developers and researchers (reproducibility)"):
+            st.write(
+                "Run `python scripts/run_validation.py` to regenerate a timestamped "
+                "environment-check + test-suite log under `experiments/validation_log/`. "
+                "Run `python scripts/run_demo.py` for a full-pipeline demonstration report "
+                "under `experiments/`. Full model configuration, weights path, and dataset "
+                "provenance are documented in the project README and `experiments/` reports."
+            )
