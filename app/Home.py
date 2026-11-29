@@ -27,7 +27,9 @@ from eiba.i18n.translations import SUPPORTED_LANGUAGES, translate
 from eiba.indicators.litter_indicators import compute_litter_indicators
 from eiba.vision.detector import WasteDetector
 
-st.set_page_config(page_title="EIBA", layout="wide", page_icon="♻️")
+st.set_page_config(
+    page_title="EIBA", layout="wide", page_icon="♻️", initial_sidebar_state="expanded"
+)
 
 st.title("♻️ EIBA — Scan waste, get science-backed guidance")
 st.caption(
@@ -36,23 +38,32 @@ st.caption(
     "never a diagnosis or a fabricated risk score."
 )
 
-scan_tab, details_tab = st.tabs(["🔍 Scan", "📊 Technical details"])
+scan_tab, details_tab = st.tabs(["🔍 Scan", "🔬 Evidence & how it works"])
 
 with details_tab:
-    st.subheader("Model configuration")
     with open("configs/model.yaml", encoding="utf-8") as f:
         model_config = yaml.safe_load(f)
-    st.json(model_config)
+    detector_cfg = model_config.get("detector", {})
 
-    st.subheader("Runtime environment")
-    st.write(f"PyTorch: {torch.__version__}")
-    st.write(f"CUDA available: {torch.cuda.is_available()}")
-    if torch.cuda.is_available():
-        st.write(f"GPU: {torch.cuda.get_device_name(0)}")
-        st.write(f"Compute capability: {torch.cuda.get_device_capability(0)}")
+    st.subheader("Detection model")
+    st.write(
+        f"A YOLOv8n object detector, fine-tuned on the TACO litter-detection dataset, running on "
+        f"{'a GPU' if torch.cuda.is_available() else 'CPU'}"
+        + (f" ({torch.cuda.get_device_name(0)})" if torch.cuda.is_available() else "")
+        + f". Detections below {detector_cfg.get('conf_threshold', 0.25):.0%} confidence are not shown."
+    )
+    st.warning(
+        "This is a research prototype, not a validated waste-detection or health-risk tool. "
+        "Test-set accuracy (mAP50 0.192) is modest — a first result from one training run on a "
+        "small dataset. Full numbers are in the project's experiment reports (see \"For "
+        "developers and researchers\" below)."
+    )
 
     st.subheader("Evidence library (provenance-tracked)")
-    st.caption("See data/evidence_library/PROVENANCE.md for sourcing methodology.")
+    st.caption(
+        "Every scientific statement EIBA shows is either a direct measurement, or one of the "
+        "passages below with its source — never free-generated text."
+    )
     entries = load_evidence_library()
     for entry in entries:
         with st.expander(f"{entry.title} — {entry.citation.split('.')[0]}"):
@@ -61,20 +72,14 @@ with details_tab:
             st.caption(f"Citation: {entry.citation}")
             st.caption(f"Applies to: {', '.join(entry.applies_to_categories)}")
 
-    st.subheader("Reproducibility")
-    st.write(
-        "Run `python scripts/run_validation.py` to regenerate a timestamped "
-        "environment-check + test-suite log under `experiments/validation_log/`. "
-        "Run `python scripts/run_demo.py` for a full-pipeline demonstration report "
-        "under `experiments/`."
-    )
-    st.warning(
-        "The detector is YOLOv8n fine-tuned on TACO (test-set mAP50 0.192 — a first, "
-        "modest result from one 80-epoch run on a small dataset, not a tuned or "
-        "production-ready model; see experiments/taco_detection_metrics.json). This is a "
-        "research prototype demonstrating an architecture, not a validated waste-detection "
-        "or health-risk tool. See README for full status and limitations."
-    )
+    with st.expander("For developers and researchers (reproducibility)"):
+        st.write(
+            "Run `python scripts/run_validation.py` to regenerate a timestamped "
+            "environment-check + test-suite log under `experiments/validation_log/`. "
+            "Run `python scripts/run_demo.py` for a full-pipeline demonstration report "
+            "under `experiments/`. Full model configuration, weights path, and dataset "
+            "provenance are documented in the project README and `experiments/` reports."
+        )
 
 
 @st.cache_resource
@@ -88,19 +93,6 @@ def load_retriever() -> EvidenceRetriever:
 
 
 with st.sidebar:
-    st.subheader("Optional: environmental context")
-    st.caption(
-        "Provide a location to look up recent rainfall (NASA POWER) and "
-        "proximity to mapped drainage (OpenStreetMap). Both are public, "
-        "best-effort lookups — left blank or shown as unavailable if the "
-        "data can't be retrieved."
-    )
-    use_location = st.checkbox("Provide location", value=False)
-    lat = lon = None
-    if use_location:
-        lat = st.number_input("Latitude", min_value=-90.0, max_value=90.0, value=0.0, format="%.6f")
-        lon = st.number_input("Longitude", min_value=-180.0, max_value=180.0, value=0.0, format="%.6f")
-
     st.subheader("Language")
     lang_code = st.selectbox(
         "Output language for recommendations",
@@ -113,6 +105,22 @@ with st.sidebar:
     )
 
 with scan_tab:
+    with st.expander("📍 Add your location (optional) — adds rainfall and drainage context"):
+        st.caption(
+            "Looks up recent rainfall (NASA POWER) and proximity to mapped drainage "
+            "(OpenStreetMap). Both are public, best-effort lookups — shown as unavailable "
+            "if the data can't be retrieved. Nothing is inferred from this alone."
+        )
+        use_location = st.checkbox("Provide location", value=False)
+        lat = lon = None
+        if use_location:
+            lat = st.number_input(
+                "Latitude", min_value=-90.0, max_value=90.0, value=0.0, format="%.6f"
+            )
+            lon = st.number_input(
+                "Longitude", min_value=-180.0, max_value=180.0, value=0.0, format="%.6f"
+            )
+
     camera_col, upload_col = st.columns(2)
     with camera_col:
         st.markdown("**Scan with your camera**")
@@ -152,10 +160,9 @@ with scan_tab:
         with col2:
             st.subheader("Model predictions")
             st.caption(
-                f"Model: {result.model_name} (YOLOv8n fine-tuned on TACO; "
-                "test-set mAP50 0.192 — a first, modest result from one "
-                "80-epoch run, not a tuned or production-ready model. "
-                "See the Technical details tab)."
+                "Model: YOLOv8n, fine-tuned on TACO (test-set mAP50 0.192 — a first, "
+                "modest result from one 80-epoch run, not a tuned or production-ready "
+                "model. See the Evidence & how it works tab)."
             )
             if result.count == 0:
                 st.write("No objects detected above the confidence threshold.")
