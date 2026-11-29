@@ -1,0 +1,96 @@
+{
+  "generated_utc": "2026-11-29T04:13:44.199470+00:00",
+  "disclaimer": "Environmental vector-breeding risk-factor index only -- NOT a disease, infection, or contagion measurement for either location. See cleansight/pathways/risk_index.py.",
+  "locations": {
+    "Puttaparthi, Andhra Pradesh, India": {
+      "coordinates": {
+        "lat": 14.1646,
+        "lon": 77.8107
+      },
+      "environmental_context": {
+        "rainfall_mm": 3.37,
+        "nearest_drainage_m": null,
+        "source_notes": {
+          "rainfall_mm": "NASA POWER (community=AG, parameter=PRECTOTCORR), 2026-11-22 to 2026-11-29, mean of 4 day(s)",
+          "nearest_drainage_m": "OpenStreetMap/Overpass request failed (tried primary and mirror): HTTPSConnectionPool(host='overpass.kumi.systems', port=443): Read timed out. (read timeout=20)"
+        }
+      },
+      "risk_index": {
+        "composite_score_0_to_100": 56.2,
+        "band": "medium",
+        "components_available": 1,
+        "components": [
+          {
+            "name": "rainfall",
+            "available": true,
+            "raw_value": 3.37,
+            "score_0_to_1": 0.5616666666666666,
+            "citation_id": "tearfund_2023_plastic_flooding",
+            "note": "3.4 mm recent mean daily rainfall -- higher rainfall increases standing-water potential where drainage is blocked or absent."
+          },
+          {
+            "name": "drainage_proximity",
+            "available": false,
+            "raw_value": null,
+            "score_0_to_1": null,
+            "citation_id": "castro_2010_drains_dar_es_salaam",
+            "note": "No mapped drainage feature found nearby, or the lookup was unavailable."
+          },
+          {
+            "name": "observed_waste_density",
+            "available": false,
+            "raw_value": null,
+            "score_0_to_1": null,
+            "citation_id": "tearfund_2023_plastic_flooding",
+            "note": "No community waste-scan observations recorded for this location yet."
+          }
+        ]
+      }
+    },
+    "Dar es Salaam, Tanzania (castro_2010 study site)": {
+      "coordinates": {
+        "lat": -6.7924,
+        "lon": 39.2083
+      },
+      "environmental_context": {
+        "rainfall_mm": 4.02,
+        "nearest_drainage_m": null,
+        "source_notes": {
+          "rainfall_mm": "NASA POWER (community=AG, parameter=PRECTOTCORR), 2026-11-22 to 2026-11-29, mean of 4 day(s)",
+          "nearest_drainage_m": "OpenStreetMap/Overpass request failed (tried primary and mirror): HTTPSConnectionPool(host='overpass.kumi.systems', port=443): Read timed out. (read timeout=20)"
+        }
+      },
+      "risk_index": {
+        "composite_score_0_to_100": 67.0,
+        "band": "high",
+        "components_available": 1,
+        "components": [
+          {
+            "name": "rainfall",
+            "available": true,
+            "raw_value": 4.02,
+            "score_0_to_1": 0.6699999999999999,
+            "citation_id": "tearfund_2023_plastic_flooding",
+            "note": "4.0 mm recent mean daily rainfall -- higher rainfall increases standing-water potential where drainage is blocked or absent."
+          },
+          {
+            "name": "drainage_proximity",
+            "available": false,
+            "raw_value": null,
+            "score_0_to_1": null,
+            "citation_id": "castro_2010_drains_dar_es_salaam",
+            "note": "No mapped drainage feature found nearby, or the lookup was unavailable."
+          },
+          {
+            "name": "observed_waste_density",
+            "available": false,
+            "raw_value": null,
+            "score_0_to_1": null,
+            "citation_id": "tearfund_2023_plastic_flooding",
+            "note": "No community waste-scan observations recorded for this location yet."
+          }
+        ]
+      }
+    }
+  }
+}
