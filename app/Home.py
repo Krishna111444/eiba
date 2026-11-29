@@ -200,7 +200,9 @@ with scan_tab:
             retriever = load_retriever()
             explanation = generate_explanation(indicators, retriever, context, lang=lang_code)
 
-        if explanation.is_grounded:
+        if indicators.item_count == 0:
+            st.info(translate("no_detection_message", lang_code))
+        elif explanation.is_grounded:
             st.caption("Retrieved evidence (not a diagnosis or location-specific risk measurement):")
             for snippet in explanation.evidence:
                 with st.expander(snippet.source):
@@ -209,11 +211,10 @@ with scan_tab:
         else:
             st.info("No relevant scientific evidence was retrieved from the current evidence library.")
 
-        recommendations = get_recommendations(
-            list(indicators.category_counts.keys()) or ["other"], lang_code
-        )
-        st.subheader(translate("recommendations_heading", lang_code))
-        for category, text in recommendations.items():
-            st.write(f"- **{category}**: {text}")
+        if indicators.item_count > 0:
+            recommendations = get_recommendations(list(indicators.category_counts.keys()), lang_code)
+            st.subheader(translate("recommendations_heading", lang_code))
+            for category, text in recommendations.items():
+                st.write(f"- **{category}**: {text}")
     else:
         st.info("Take a photo or upload an image above to scan it.")

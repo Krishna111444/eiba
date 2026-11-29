@@ -25,6 +25,14 @@ def generate_explanation(
     context: EnvironmentalContext | None = None,
     lang: str = "en",
 ) -> Explanation:
+    if indicators.item_count == 0:
+        # No waste was detected, so there is no detected category for a
+        # recommendation to be about and nothing for a query to describe.
+        # Retrieving evidence from ambient context (e.g. rainfall) alone and
+        # attaching it to a fabricated "other" category would present an
+        # interpretation for an observation that was not made.
+        return Explanation(text=translate("no_detection_message", lang), evidence=[])
+
     query = build_query(indicators, context)
     retrieved = retriever.retrieve(query)
 

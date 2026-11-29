@@ -20,6 +20,11 @@ SUPPORTED_LANGUAGES = {
 
 TRANSLATIONS: dict[str, dict[str, str]] = {
     "en": {
+        "no_detection_message": (
+            "No waste was detected in this image above the confidence threshold. No "
+            "evidence-based interpretation or disposal recommendation is generated, because "
+            "there is no detected waste category for either to be about."
+        ),
         "no_evidence_message": (
             "No relevant scientific evidence was retrieved for this observation from the "
             "current evidence library. No environmental-health interpretation is provided; "
@@ -39,6 +44,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "recommendation_other": "Dispose of at a designated waste-collection point; avoid open dumping or burning.",
     },
     "hi": {
+        "no_detection_message": (
+            "इस छवि में विश्वास सीमा से ऊपर कोई कचरा नहीं मिला। कोई साक्ष्य-आधारित व्याख्या या निपटान "
+            "सिफारिश नहीं दी जा रही है, क्योंकि कोई पहचाना गया कचरा श्रेणी नहीं है जिसके बारे में बात की जाए।"
+        ),
         "no_evidence_message": (
             "मौजूदा evidence library में इस अवलोकन के लिए कोई प्रासंगिक वैज्ञानिक प्रमाण नहीं मिला। "
             "कोई पर्यावरण-स्वास्थ्य व्याख्या प्रस्तुत नहीं की जा रही है; केवल सामान्य निपटान सिफारिशें नीचे दी गई हैं।"
@@ -54,6 +63,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "recommendation_other": "निर्दिष्ट कचरा संग्रहण स्थल पर निपटान करें; खुले में फेंकने या जलाने से बचें।",
     },
     "te": {
+        "no_detection_message": (
+            "ఈ చిత్రంలో నమ్మక పరిమితి కంటే ఎక్కువగా ఎలాంటి వ్యర్థాలు గుర్తించబడలేదు. గుర్తించిన వ్యర్థ "
+            "వర్గం లేనందున, ఆధార-ఆధారిత వివరణ లేదా పారవేత సిఫార్సు ఇవ్వబడలేదు."
+        ),
         "no_evidence_message": (
             "ప్రస్తుత evidence library నుండి ఈ పరిశీలనకు సంబంధిత శాస్త్రీయ ఆధారాలు దొరకలేదు. "
             "పర్యావరణ-ఆరోగ్య వివరణ ఇవ్వబడలేదు; కింద సాధారణ పారవేత సిఫార్సులు మాత్రమే చూపబడ్డాయి."
@@ -69,6 +82,11 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "recommendation_other": "నిర్దేశిత వ్యర్థాల సేకరణ కేంద్రంలో పారవేయండి; బహిరంగంగా పడేయడం లేదా కాల్చడం నివారించండి.",
     },
     "ta": {
+        "no_detection_message": (
+            "இந்த படத்தில் நம்பக அளவுக்கு மேல் எந்த கழிவும் கண்டறியப்படவில்லை. கண்டறியப்பட்ட கழிவு "
+            "வகை இல்லாததால், ஆதார-அடிப்படையிலான விளக்கம் அல்லது அகற்றல் பரிந்துரை எதுவும் "
+            "வழங்கப்படவில்லை."
+        ),
         "no_evidence_message": (
             "இந்த கண்காணிப்புக்கு தற்போதைய evidence library-இல் தொடர்புடைய அறிவியல் சான்று "
             "கிடைக்கவில்லை. சுற்றுச்சூழல்-ஆரோக்கிய விளக்கம் வழங்கப்படவில்லை; கீழே பொதுவான "

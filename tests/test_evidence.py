@@ -53,17 +53,16 @@ def test_generate_explanation_grounded(retriever):
     assert "Recommendations" in explanation.text or "recommendations" in explanation.text.lower()
 
 
-def test_generate_explanation_no_evidence(retriever):
+def test_generate_explanation_no_detection_short_circuits(retriever):
+    # Zero detected items must never reach evidence retrieval: querying from
+    # ambient context alone (e.g. rainfall) and attaching the result to a
+    # fabricated "other" category would present an interpretation for an
+    # observation that was never made.
     indicators = LitterIndicators(litter_coverage_ratio=0.0, item_count=0, category_counts={})
-    explanation = generate_explanation(
-        indicators,
-        retriever,
-    )
-    # With no categories/context, the generic query should still often match
-    # the general WHO guidance entry; this test only asserts the no-evidence
-    # path is well-formed when it does occur, not that it always occurs.
-    if not explanation.is_grounded:
-        assert "No relevant scientific evidence" in explanation.text
+    explanation = generate_explanation(indicators, retriever)
+    assert not explanation.is_grounded
+    assert explanation.evidence == []
+    assert "No waste was detected" in explanation.text
 
 
 def test_generate_explanation_localized(retriever):
