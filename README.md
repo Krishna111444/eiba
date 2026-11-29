@@ -164,6 +164,32 @@ Writes a timestamped pass/fail report to `experiments/validation_log/`.
 pytest tests/ -v
 ```
 
+## Public deployment (Hugging Face Spaces)
+
+The web app (`api/` + `web/`) is set up to deploy as a Docker-based Hugging
+Face Space (free tier, CPU, 16 GB RAM -- enough for torch/ultralytics/
+sentence-transformers/faiss together, which most free Python hosts are not).
+`Dockerfile` and `.dockerignore` build a lean image (no raw TACO images, no
+docs, no tests). This step needs your own Hugging Face account; it can't be
+done unilaterally from here.
+
+1. Create a free account at <https://huggingface.co/join> if you don't have one.
+2. Create a new Space: <https://huggingface.co/new-space> - pick a name,
+   set **SDK** to **Docker**, visibility **Public**, then create it.
+3. Copy `SPACE_README.md` over the new Space's own `README.md` (it carries
+   the `sdk: docker` / `app_port: 7860` front matter the Space needs).
+4. From this repository, push to the Space's git remote (shown on the
+   Space's own page, under "Files" > the clone/remote instructions):
+
+   ```powershell
+   git remote add space https://huggingface.co/spaces/<your-username>/<space-name>
+   git push space main
+   ```
+
+   The first push includes `data/weights/*.pt` (~34 MB); subsequent pushes
+   are smaller. The Space rebuilds automatically on every push and the URL
+   is `https://huggingface.co/spaces/<your-username>/<space-name>`.
+
 ## Day-by-day status
 
 - **Day 1** - scaffolding, GPU/CUDA verification, YOLO baseline (generic

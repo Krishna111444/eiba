@@ -241,10 +241,19 @@ document.getElementById("addCustomLoc").addEventListener("click", () => {
 function initMap() {
   window._leafletInited = true;
   map = L.map("riskMap", { scrollWheelZoom: false }).setView([10, 40], 2);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "&copy; OpenStreetMap contributors",
-    maxZoom: 18,
-  }).addTo(map);
+  // Esri World Light Gray Base, not raw OSM tiles: free, no API key (unlike
+  // CartoDB's current basemap endpoints, which now require one), and
+  // (unlike base OSM raster tiles, which label each country in its own
+  // local script) it renders place names in Latin/English script
+  // consistently worldwide, which also matches this app's light,
+  // calm-density design system better than OSM's blue-ocean default.
+  L.tileLayer(
+    "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    {
+      attribution: "Tiles &copy; Esri - Esri, DeLorme, NAVTEQ",
+      maxZoom: 16,
+    }
+  ).addTo(map);
   markersLayer = L.layerGroup().addTo(map);
 }
 

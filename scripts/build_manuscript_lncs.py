@@ -32,47 +32,97 @@ BODY_SIZE = Pt(10)
 
 # ---------------------------------------------------------------------------
 # References, numbered in order of first citation (Springer numbered style).
-# Every entry here is a real, previously verified source already used in the
-# project's earlier manuscript and evidence library -- not newly invented.
+# Every entry here is a real, verified source -- the first 14 were already
+# used in the project's earlier manuscript and evidence library; the
+# remaining 10 were added in this pass and verified by live web search
+# before being included (exact title, authors, venue, year), not recalled
+# from memory alone and not invented to pad the list.
 # ---------------------------------------------------------------------------
-REFERENCES = [
-    "World Health Organization: Throwing away our health. "
-    "https://www.who.int/news/item/16-12-2025-who-highlights-health-risks-and-opportunities-in-the-global-waste-crisis (2025)",
-    "Krystosik, A., Njoroge, G., Odhiambo, L., Forsyth, J.E., Mutuku, F., LaBeaud, A.D.: Solid wastes "
-    "provide breeding sites, burrows, and food for biological disease vectors, and urban zoonotic "
-    "reservoirs: a call to action for solutions-based research. Front. Public Health 7, 405 (2020)",
-    "Castro, M.C., Kanamori, S., Kannady, K., Mkude, S., Killeen, G.F., Fillinger, U.: The importance "
-    "of drains for the larval development of lymphatic filariasis and malaria vectors in Dar es "
-    "Salaam, United Republic of Tanzania. PLoS Negl. Trop. Dis. 4(5), e693 (2010)",
-    "Tearfund, Resource Futures: Plastic Pollution and Flooding. "
-    "https://learn.tearfund.org/en/resources/research-report/plastic-pollution-and-flooding (2023)",
-    "Trushna, T., Krishnan, K., Soni, R., Singh, S., Kalyanasundaram, M., Annerstedt, K.S., Pathak, A., "
-    "Purohit, M., Stålsby Lundborg, C., Sabde, Y., Atkins, S., Sahoo, K.C., Rousta, K., Diwan, V.: "
-    "Interventions to promote household waste segregation: a systematic review. Heliyon 10(2), "
-    "e24332 (2024)",
-    "Proença, P.F., Simões, P.: TACO: Trash Annotations in Context for litter detection. "
-    "arXiv:2003.06975 (2020)",
-    "Thung, G., Yang, M.: Classification of trash for recyclability status. CS229 course project "
-    "report, Stanford University (2016)",
-    "MIT Solve: Clean City. https://solve.mit.edu/solutions/83460 (n.d.)",
-    "Osei, H.A., Osei, C.T., Asobayire, D.Y.: Learning from waste: machine learning for health risk "
-    "prediction and computer vision-based sorting in Ghana. arXiv:2608.25759 (2026)",
-    "UC Berkeley School of Information: RecycleRight. MIDS capstone project. "
-    "https://www.ischool.berkeley.edu/projects/2024/recycleright (2024)",
-    "Misimi Jonuzi, V.: A multimodal vision-language framework for intelligent detection and "
-    "semantic interpretation of urban waste. Informatics 13(4), 57 (2026)",
-    "Wang, B., Avellaneda, J.: An intelligent mobile application to promote and inform users on "
-    "waste allocation and sustainability using AI-powered image recognition and interactive "
-    "education-based gamification. In: Computer Science & Information Technology (CS & IT), "
-    "CSCP 2025, pp. 111-122. AIRCC (2025)",
-    "Michie, S., van Stralen, M.M., West, R.: The behaviour change wheel: a new method for "
-    "characterising and designing behaviour change interventions. Implement. Sci. 6, 42 (2011)",
-    "Ajzen, I.: The theory of planned behavior. Organ. Behav. Hum. Decis. Process. 50(2), 179-211 (1991)",
+_REFERENCES_IN_ORDER = [
+    ("who",
+     "World Health Organization: Throwing away our health. "
+     "https://www.who.int/news/item/16-12-2025-who-highlights-health-risks-and-opportunities-in-the-global-waste-crisis (2025)"),
+    ("krystosik",
+     "Krystosik, A., Njoroge, G., Odhiambo, L., Forsyth, J.E., Mutuku, F., LaBeaud, A.D.: Solid wastes "
+     "provide breeding sites, burrows, and food for biological disease vectors, and urban zoonotic "
+     "reservoirs: a call to action for solutions-based research. Front. Public Health 7, 405 (2020)"),
+    ("castro",
+     "Castro, M.C., Kanamori, S., Kannady, K., Mkude, S., Killeen, G.F., Fillinger, U.: The importance "
+     "of drains for the larval development of lymphatic filariasis and malaria vectors in Dar es "
+     "Salaam, United Republic of Tanzania. PLoS Negl. Trop. Dis. 4(5), e693 (2010)"),
+    ("tearfund",
+     "Tearfund, Resource Futures: Plastic Pollution and Flooding. "
+     "https://learn.tearfund.org/en/resources/research-report/plastic-pollution-and-flooding (2023)"),
+    ("trushna",
+     "Trushna, T., Krishnan, K., Soni, R., Singh, S., Kalyanasundaram, M., Annerstedt, K.S., Pathak, A., "
+     "Purohit, M., Stålsby Lundborg, C., Sabde, Y., Atkins, S., Sahoo, K.C., Rousta, K., Diwan, V.: "
+     "Interventions to promote household waste segregation: a systematic review. Heliyon 10(2), "
+     "e24332 (2024)"),
+    ("taco",
+     "Proença, P.F., Simões, P.: TACO: Trash Annotations in Context for litter detection. "
+     "arXiv:2003.06975 (2020)"),
+    ("trashnet",
+     "Thung, G., Yang, M.: Classification of trash for recyclability status. CS229 course project "
+     "report, Stanford University (2016)"),
+    ("yolo_original",
+     "Redmon, J., Divvala, S., Girshick, R., Farhadi, A.: You only look once: unified, real-time "
+     "object detection. In: Proceedings of the IEEE Conference on Computer Vision and Pattern "
+     "Recognition (CVPR), pp. 779-788 (2016)"),
+    ("waste_sorting_survey",
+     "Sayem, F.R., Islam, M.S.B., Naznine, M., Nashbat, M., Hasan-Zia, M., Kunju, A.K.A., Khandakar, A., "
+     "Ashraf, A., Majid, M.E., Kashem, S.B.A., Chowdhury, M.E.H.: Enhancing waste sorting and recycling "
+     "efficiency: robust deep learning-based approach for classification and detection. Neural Comput. "
+     "Appl. 37, 4567-4583 (2025)"),
+    ("cleancity",
+     "MIT Solve: Clean City. https://solve.mit.edu/solutions/83460 (n.d.)"),
+    ("osei",
+     "Osei, H.A., Osei, C.T., Asobayire, D.Y.: Learning from waste: machine learning for health risk "
+     "prediction and computer vision-based sorting in Ghana. arXiv:2608.25759 (2026)"),
+    ("rag_original",
+     "Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Küttler, H., Lewis, M., "
+     "Yih, W., Rocktäschel, T., Riedel, S., Kiela, D.: Retrieval-augmented generation for "
+     "knowledge-intensive NLP tasks. In: Advances in Neural Information Processing Systems 33 "
+     "(NeurIPS 2020). arXiv:2005.11401 (2020)"),
+    ("recycleright",
+     "UC Berkeley School of Information: RecycleRight. MIDS capstone project. "
+     "https://www.ischool.berkeley.edu/projects/2024/recycleright (2024)"),
+    ("misimi",
+     "Misimi Jonuzi, V.: A multimodal vision-language framework for intelligent detection and "
+     "semantic interpretation of urban waste. Informatics 13(4), 57 (2026)"),
+    ("ecowise",
+     "Wang, B., Avellaneda, J.: An intelligent mobile application to promote and inform users on "
+     "waste allocation and sustainability using AI-powered image recognition and interactive "
+     "education-based gamification. In: Computer Science & Information Technology (CS & IT), "
+     "CSCP 2025, pp. 111-122. AIRCC (2025)"),
+    ("combwheel",
+     "Michie, S., van Stralen, M.M., West, R.: The behaviour change wheel: a new method for "
+     "characterising and designing behaviour change interventions. Implement. Sci. 6, 42 (2011)"),
+    ("tpb",
+     "Ajzen, I.: The theory of planned behavior. Organ. Behav. Hum. Decis. Process. 50(2), 179-211 (1991)"),
+    ("yolo_ultralytics",
+     "Jocher, G., Chaurasia, A., Qiu, J.: Ultralytics YOLOv8 (version 8.0.0) [Software]. "
+     "https://github.com/ultralytics/ultralytics (2023)"),
+    ("nasa_power",
+     "NASA Langley Research Center: Prediction Of Worldwide Energy Resources (POWER) Project. "
+     "https://power.larc.nasa.gov (n.d.)"),
+    ("osm",
+     "OpenStreetMap contributors: Planet dump. https://www.openstreetmap.org (2026)"),
+    ("sbert",
+     "Reimers, N., Gurevych, I.: Sentence-BERT: sentence embeddings using Siamese BERT-networks. In: "
+     "Proceedings of EMNLP-IJCNLP 2019, pp. 3982-3992. ACL (2019)"),
+    ("faiss",
+     "Johnson, J., Douze, M., Jégou, H.: Billion-scale similarity search with GPUs. IEEE Trans. Big "
+     "Data 7(3), 535-547 (2019)"),
+    ("flesch",
+     "Flesch, R.: A new readability yardstick. J. Appl. Psychol. 32(3), 221-233 (1948)"),
+    ("michie_bct",
+     "Michie, S., Richardson, M., Johnston, M., Abraham, C., Francis, J., Hardeman, W., Eccles, M.P., "
+     "Cane, J., Wood, C.E.: The behavior change technique taxonomy (v1) of 93 hierarchically clustered "
+     "techniques: building an international consensus for the reporting of behavior change "
+     "interventions. Ann. Behav. Med. 46(1), 81-95 (2013)"),
 ]
-REF_INDEX = {
-    "who": 1, "krystosik": 2, "castro": 3, "tearfund": 4, "trushna": 5, "taco": 6, "trashnet": 7,
-    "cleancity": 8, "osei": 9, "recycleright": 10, "misimi": 11, "ecowise": 12, "combwheel": 13, "tpb": 14,
-}
+REFERENCES = [text for _key, text in _REFERENCES_IN_ORDER]
+REF_INDEX = {key: i + 1 for i, (key, _text) in enumerate(_REFERENCES_IN_ORDER)}
 
 
 def cite(*keys) -> str:
@@ -300,8 +350,11 @@ add_para(
     "across 60 fine-grained categories, photographed in natural rather than studio settings. "
     "TrashNet " + cite("trashnet") + " is commonly used but shows individual items against "
     "controlled backgrounds and is not equivalent to roadside-litter imagery. A large body of "
-    "YOLO-, Faster R-CNN-, and Mask R-CNN-based work has been trained on datasets of this kind; "
-    "this body of work addresses visual recognition only."
+    "work, beginning with the original YOLO formulation " + cite("yolo_original")
+    + " and extending through Faster R-CNN- and Mask R-CNN-based detectors, has been trained on "
+    "datasets of this kind; a recent example specific to waste sorting reports a deep-learning "
+    "classification-and-detection pipeline evaluated across 28 recyclable categories "
+    + cite("waste_sorting_survey") + ". This body of work addresses visual recognition only."
 )
 add_para(
     "Environmental and health-linked systems. Few systems connect detection to environmental-health "
@@ -313,7 +366,10 @@ add_para(
     "than a built integration."
 )
 add_para(
-    "Retrieval-augmented and generative communication. The RecycleRight capstone " + cite("recycleright")
+    "Retrieval-augmented and generative communication. Retrieval-augmented generation " + cite("rag_original")
+    + " conditions a generative model's output on retrieved passages rather than its parameters alone; "
+    "this paper's evidence engine departs from that technique's usual form by removing the generative "
+    "model from the output path entirely (Sect. 3.4). The RecycleRight capstone " + cite("recycleright")
     + " is the closest architectural precedent for evidence-grounded generation: image classification, "
     "bin classification, and instruction generation using retrieval-augmented generation over two "
     "municipal recycling guides, with a similarity threshold that withholds guidance for unlisted "
@@ -360,8 +416,10 @@ add_figure(FIG_DIR / "fig1_pipeline.png", "Fig. 1. The six-stage pipeline. The t
 
 add_heading("3.2 Computer Vision and the Capacity Experiment", level=2)
 add_para(
-    "Detection uses a YOLO object detector (Ultralytics implementation) under PyTorch with CUDA "
-    "support for Blackwell-generation GPUs. From detections, the system computes a Litter Coverage "
+    "Detection uses a YOLO object detector " + cite("yolo_original")
+    + " via its Ultralytics implementation " + cite("yolo_ultralytics")
+    + " under PyTorch with CUDA support for Blackwell-generation GPUs. From detections, the system "
+    "computes a Litter Coverage "
     "Ratio (the percentage of image pixels covered by detected bounding boxes) and a per-category "
     "item count, both documented in-code and in-interface as a bounding-box approximation of visible "
     "coverage, not a measurement of waste volume or severity."
@@ -378,9 +436,10 @@ add_para(
 
 add_heading("3.3 Environmental Context", level=2)
 add_para(
-    "Two public, no-API-key sources provide optional context when a location is supplied: NASA POWER "
-    "for daily precipitation, meaned over a seven-day lookback, and OpenStreetMap, queried through "
-    "the Overpass API, for distance to the nearest mapped waterway or drainage feature within a 500 m "
+    "Two public, no-API-key sources provide optional context when a location is supplied: NASA "
+    "POWER " + cite("nasa_power") + " for daily precipitation, meaned over a seven-day lookback, and "
+    "OpenStreetMap " + cite("osm") + ", queried through the Overpass API, for distance to the "
+    "nearest mapped waterway or drainage feature within a 500 m "
     "radius. Both lookups return an explicit unavailable-with-reason result on failure rather than a "
     "default or interpolated value; the public Overpass instances are rate-limited and intermittently "
     "slow or unavailable, which this system treats as an expected property of a shared public "
@@ -391,7 +450,8 @@ add_heading("3.4 Evidence Retrieval and Explanation", level=2)
 add_para(
     "The evidence library is a small, manually curated, provenance-verified set of sources, each "
     "carrying a study-design and limitations caveat in plain language alongside its citation. "
-    "Retrieval uses sentence-transformer embeddings and a FAISS similarity index; a fixed similarity "
+    "Retrieval uses sentence-transformer embeddings " + cite("sbert") + " and a FAISS similarity "
+    "index " + cite("faiss") + "; a fixed similarity "
     "threshold gates acceptance, so a query that does not clear it returns an empty result set rather "
     "than a weak match. The explanation stage assembles output from exactly two sources, retrieved "
     "evidence text and a small set of static, category-based disposal recommendations, with no "
@@ -511,9 +571,10 @@ add_para(
     f"A {acqi['A_generic_non_ai']:.1f}%, C {acqi['C_evidence_grounded_ai']:.1f}%, "
     f"B {acqi['B_evidence_free_static']:.1f}%. Per-dimension means (Fig. 4) show why: evidence "
     "traceability and actionability both separate the arms as intended, but comprehensibility "
-    "(Flesch Reading Ease) favours the shortest, plainest arm by construction, and behavioural "
-    "framing scores 0.00 for every arm, since no template is yet tagged to a named behavioural-"
-    "science construct. This discrepancy is reported as a finding about composite-metric design, an "
+    "(Flesch Reading Ease " + cite("flesch") + ") favours the shortest, plainest arm by construction, "
+    "and behavioural framing scores 0.00 for every arm, since no template is yet tagged to a named "
+    "behavioural-science construct such as the Behaviour Change Technique taxonomy " + cite("michie_bct")
+    + ". This discrepancy is reported as a finding about composite-metric design, an "
     "unweighted index that mixes readability with traceability will reward saying little unless its "
     "dimensions are weighted for a specific deployment, not as a result to explain away."
 )

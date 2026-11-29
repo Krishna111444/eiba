@@ -1,0 +1,21 @@
+# Keep the deployed image small: only api/, cleansight/, web/, configs/,
+# data/weights/, and data/evidence_library/ are needed at runtime.
+data/raw/
+data/processed/
+experiments/
+documents/
+scripts/
+tests/
+app/
+logo/
+.git/
+.github/
+.pytest_cache/
+.claude/
+*.pyc
+__pycache__/
+Comments.docx
+comments and imrovements.docx
+APP-UI-Feedback.docx
+idea.docx
+requirements-lock.txt
