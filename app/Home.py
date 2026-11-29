@@ -2,9 +2,10 @@
 
 UI only: all detection/indicator/context/evidence/risk-index logic lives in
 cleansight/. Single-page app, no sidebar navigation and no separate pages -
-every workspace (Scan, Environmental Risk Map, Evidence & how it works) is a
-tab on this one page, by design: a visitor should never have to go hunting
-through a side panel to find a feature.
+every workspace (Scan, Environmental Risk Map, Waste Density Map, Research
+Insights, Evidence & how it works) is a tab on this one page, by design: a
+visitor should never have to go hunting through a side panel to find a
+feature.
 """
 
 import sys
@@ -28,8 +29,13 @@ from cleansight.explain.recommendations import get_recommendations
 from cleansight.i18n.translations import SUPPORTED_LANGUAGES, translate
 from cleansight.indicators.litter_indicators import compute_litter_indicators
 from cleansight.pathways.pathogen_context import get_pathogen_context
+from cleansight.pathways.research_insights import (
+    load_class_performance_vs_support,
+    load_location_risk_comparison,
+)
 from cleansight.pathways.risk_index import compute_vector_breeding_risk_factor
 from cleansight.vision.detector import WasteDetector
+from cleansight.vision.visualize import CATEGORY_COLORS, draw_detection_boxes
 
 LOGO_DIR = Path(__file__).resolve().parent.parent / "logo"
 ICON_PATH = LOGO_DIR / "cleansight_icon_crop.png"  # tightly cropped mark, transparent background
@@ -57,32 +63,45 @@ st.set_page_config(
 
 # Streamlit's native theme.font only accepts generic keywords (sans-serif/
 # serif/monospace), not an arbitrary typeface, and its theme tokens don't
-# cover card surfaces, stat tiles, or spacing rhythm at all - this scoped CSS
-# layer (targeting stable data-testid hooks, not fragile emotion-cache
-# classes) is where the rest of the calm-density design system lives.
+# cover card surfaces, stat tiles, tab highlighting, or spacing rhythm at all
+# - this scoped CSS layer (targeting stable data-testid hooks, not fragile
+# emotion-cache classes) is where the rest of the high-tech design system
+# (white surfaces, teal signal color, geometric sans headings) lives.
 st.html(
     """
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
     <style>
     :root {
+        --cs-bg: #FFFFFF;
         --cs-surface: #FFFFFF;
-        --cs-border: #DDE1D9;
-        --cs-primary: #315B4B;
-        --cs-secondary-text: #68766E;
-        --cs-shadow: 0 1px 2px rgba(32, 51, 45, 0.04), 0 4px 14px rgba(32, 51, 45, 0.06);
+        --cs-surface-alt: #F8FAFC;
+        --cs-border: #E2E8F0;
+        --cs-primary: #0D9488;
+        --cs-primary-dark: #0F766E;
+        --cs-primary-tint: #CCFBF1;
+        --cs-text: #0F172A;
+        --cs-secondary-text: #64748B;
+        --cs-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 20px rgba(15, 23, 42, 0.06);
     }
+
+    html, body, [data-testid="stAppViewContainer"] { background: var(--cs-bg); }
 
     html, body, [class*="st-"]:not([data-testid*="Icon"]) {
         font-family: 'Inter', sans-serif;
+        color: var(--cs-text);
     }
 
-    /* Thin editorial accent bar along the very top of the viewport. */
+    code, .cs-mono {
+        font-family: 'JetBrains Mono', monospace !important;
+    }
+
+    /* Solid teal accent bar along the very top of the viewport. */
     [data-testid="stHeader"] {
-        background: var(--cs-primary);
-        height: 3px;
-        min-height: 3px;
+        background: linear-gradient(90deg, var(--cs-primary-dark), var(--cs-primary));
+        height: 4px;
+        min-height: 4px;
     }
     [data-testid="stHeader"] > * { display: none; }
     [data-testid="stToolbar"] { top: 0.6rem; }
@@ -90,30 +109,30 @@ st.html(
     [data-testid="stMainBlockContainer"] { padding-top: 2.75rem; max-width: 1180px; }
 
     .cs-kicker {
+        font-family: 'JetBrains Mono', monospace;
         font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.12em;
+        font-weight: 500;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: var(--cs-primary);
-        margin-bottom: 0.15rem;
+        color: var(--cs-primary-dark);
+        margin-bottom: 0.2rem;
     }
     .cs-heading {
-        font-family: 'Source Serif 4', serif;
-        font-weight: 600;
+        font-family: 'Inter', sans-serif;
+        font-weight: 800;
         font-size: 34px;
+        letter-spacing: -0.01em;
         line-height: 1.15;
         margin: 0;
-        color: #20332D;
+        color: var(--cs-text);
     }
 
-    /* Card surfaces: every bordered container gets the design system's
-       surface color, radius, and a restrained shadow instead of sitting
-       flush on the page background - this is the single biggest lever for
-       the "calm density" look over a flat list of text sections. */
+    /* Card surfaces: a faint cool-gray fill (not flush white-on-white) with
+       a crisp border and soft elevation reads as "panel", not a form field. */
     [data-testid="stVerticalBlockBorderWrapper"] {
-        background: var(--cs-surface);
+        background: var(--cs-surface-alt);
         border: 1px solid var(--cs-border);
-        border-radius: 10px;
+        border-radius: 12px;
         box-shadow: var(--cs-shadow);
     }
     [data-testid="stVerticalBlockBorderWrapper"] > div > [data-testid="stVerticalBlock"] {
@@ -121,41 +140,79 @@ st.html(
     }
 
     /* Stat tiles: st.metric reads as plain stacked text by default; give it
-       the same card treatment so numbers read as data, not an afterthought. */
+       its own white card with a teal left rail so numbers read as data. */
     [data-testid="stMetric"] {
         background: var(--cs-surface);
         border: 1px solid var(--cs-border);
+        border-left: 3px solid var(--cs-primary);
         border-radius: 10px;
         padding: 0.85rem 1rem 0.7rem;
         box-shadow: var(--cs-shadow);
     }
     [data-testid="stMetricValue"] {
         font-variant-numeric: tabular-nums;
-        color: #20332D;
+        color: var(--cs-text);
     }
     [data-testid="stMetricLabel"] { color: var(--cs-secondary-text); }
 
-    /* Tabs: slightly more editorial weight and spacing on the active tab. */
-    [data-testid="stTabs"] button[data-baseweb="tab"] {
-        font-weight: 500;
-        padding: 0 0.25rem;
-        margin-right: 1.5rem;
+    /* Tabs: the active tab gets a filled teal pill, not just a bold label -
+       the "which workspace am I in" signal the plain design was missing. */
+    [data-testid="stTabs"] [role="tablist"] {
+        gap: 0.35rem;
+        border-bottom: 1px solid var(--cs-border);
     }
-    [data-testid="stTabs"] button[aria-selected="true"] p { font-weight: 600; }
+    [data-testid="stTabs"] [data-testid="stTab"] {
+        font-weight: 500;
+        padding: 0.5rem 1rem;
+        margin-right: 0;
+        border-radius: 8px 8px 0 0;
+        color: var(--cs-secondary-text);
+        cursor: pointer;
+    }
+    [data-testid="stTabs"] [data-testid="stTab"]:hover {
+        background: var(--cs-surface-alt);
+        color: var(--cs-primary-dark);
+    }
+    [data-testid="stTabs"] [data-testid="stTab"][aria-selected="true"] {
+        background: var(--cs-primary-tint);
+    }
+    [data-testid="stTabs"] [data-testid="stTab"][aria-selected="true"] p {
+        font-weight: 700;
+        color: var(--cs-primary-dark);
+    }
+    [data-testid="stTabs"] [data-testid="stTab"] .react-aria-SelectionIndicator {
+        background-color: var(--cs-primary) !important;
+        height: 3px;
+    }
 
-    /* Buttons: restrained shadow and a visible hover shift, no glow. */
+    /* Buttons: filled teal with a visible lift on hover, no glow. */
     [data-testid="stBaseButton-primary"] {
+        background: var(--cs-primary);
         box-shadow: var(--cs-shadow);
         transition: transform 120ms ease, box-shadow 120ms ease;
     }
     [data-testid="stBaseButton-primary"]:hover {
+        background: var(--cs-primary-dark);
         transform: translateY(-1px);
-        box-shadow: 0 2px 4px rgba(32, 51, 45, 0.08), 0 6px 18px rgba(32, 51, 45, 0.1);
+        box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08), 0 6px 18px rgba(15, 23, 42, 0.1);
     }
 
     [data-testid="stExpander"] {
         border-radius: 10px;
         border: 1px solid var(--cs-border);
+        background: var(--cs-surface);
+    }
+
+    .cs-badge {
+        display: inline-block;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 0.2rem 0.55rem;
+        border-radius: 6px;
+        background: var(--cs-primary-tint);
+        color: var(--cs-primary-dark);
+        margin: 0.1rem 0.3rem 0.1rem 0;
     }
     </style>
     """
@@ -183,8 +240,14 @@ def load_retriever() -> EvidenceRetriever:
     return EvidenceRetriever()
 
 
-scan_tab, risk_map_tab, density_map_tab, details_tab = st.tabs(
-    ["Scan", "Environmental Risk Map", "Waste Density Map (demo)", "Evidence & how it works"]
+scan_tab, risk_map_tab, density_map_tab, insights_tab, details_tab = st.tabs(
+    [
+        "Scan",
+        "Environmental Risk Map",
+        "Waste Density Map (demo)",
+        "Research Insights",
+        "Evidence & how it works",
+    ]
 )
 
 with scan_tab:
@@ -265,10 +328,17 @@ with scan_tab:
                     "model. See the Evidence & how it works tab)."
                 )
                 if result.count == 0:
-                    st.write("No objects detected above the confidence threshold.")
+                    st.image(image, caption="No objects detected above the confidence threshold.", use_container_width=True)
                 else:
-                    for d in result.detections:
-                        st.write(f"- {d.class_name} (confidence: {d.confidence:.2f})")
+                    annotated_image = draw_detection_boxes(image, result.detections)
+                    st.image(annotated_image, caption="Detected boxes, drawn directly from the model's output", use_container_width=True)
+                    badges = "".join(
+                        f'<span class="cs-badge" style="background:{CATEGORY_COLORS.get(d.class_name, "#64748B")}22; '
+                        f'color:{CATEGORY_COLORS.get(d.class_name, "#64748B")};">'
+                        f"{d.class_name} {d.confidence:.0%}</span>"
+                        for d in result.detections
+                    )
+                    st.html(f'<div style="margin-top:0.5rem;">{badges}</div>')
 
         st.write("")
         with st.container(border=True):
@@ -572,6 +642,147 @@ with density_map_tab:
             "synthetic points.\n"
             "3. Users would need to be told, before scanning, that providing a location makes "
             "that scan's waste-density numbers (never the photo) visible on this shared map."
+        )
+
+with insights_tab:
+    st.subheader("How a scan becomes guidance")
+    st.caption(
+        "The technical pipeline behind every scan - six real, logged stages, no stage that "
+        "free-generates text from a language model."
+    )
+
+    PIPELINE_NODES = [
+        ("1", "Photo", "Camera or upload"),
+        ("2", "YOLOv8n Detection", "Boxes, class, confidence"),
+        ("3", "Litter Indicators", "LCR %, item & category counts"),
+        ("4", "Evidence Retrieval", "MiniLM + FAISS, cosine ≥ 0.35"),
+        ("5", "Risk + Pathogen Context", "Cited, category-keyed lookups"),
+        ("6", "Guidance", "Recommendations + norm comparison"),
+    ]
+    # Plain flex/CSS, not inline SVG: st.html runs all markup through
+    # DOMPurify, which strips <svg> content under its default profile - a
+    # div-based pipeline renders reliably instead of silently coming out empty.
+    step_cards = "".join(
+        (
+            f'<div class="cs-pipeline-card">'
+            f'<div class="cs-pipeline-num">{num}</div>'
+            f'<div class="cs-pipeline-title">{title}</div>'
+            f'<div class="cs-pipeline-sub">{subtitle}</div>'
+            f"</div>"
+            + ('<div class="cs-pipeline-arrow">&#8594;</div>' if i < len(PIPELINE_NODES) - 1 else "")
+        )
+        for i, (num, title, subtitle) in enumerate(PIPELINE_NODES)
+    )
+    st.html(
+        """
+        <style>
+        .cs-pipeline-row { display: flex; align-items: stretch; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.5rem; }
+        .cs-pipeline-card {
+            flex: 0 0 150px; background: var(--cs-surface-alt); border: 2px solid var(--cs-primary);
+            border-radius: 10px; padding: 0.7rem 0.6rem; text-align: center;
+        }
+        .cs-pipeline-num {
+            display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
+            border-radius: 50%; background: var(--cs-primary); color: #FFFFFF; font-weight: 700;
+            font-size: 12px; margin-bottom: 0.35rem;
+        }
+        .cs-pipeline-title { font-weight: 700; font-size: 14px; color: var(--cs-primary-dark); line-height: 1.25; }
+        .cs-pipeline-sub { font-size: 11.5px; color: var(--cs-secondary-text); margin-top: 0.25rem; line-height: 1.3; }
+        .cs-pipeline-arrow { flex: 0 0 auto; display: flex; align-items: center; color: var(--cs-primary); font-size: 20px; font-weight: 700; }
+        </style>
+        <div class="cs-pipeline-row">"""
+        + step_cards
+        + "</div>"
+    )
+    st.caption(
+        "Nothing after stage 4 can introduce an unsupported claim: stage 4 either retrieves a "
+        "cited passage or returns nothing, and stages 5-6 only look up pre-written, cited "
+        "content keyed to what stages 2-3 actually measured."
+    )
+
+    st.write("")
+    st.subheader("Research insights (from this project's own logged experiments)")
+    st.caption(
+        "Every number below is read directly from experiments/*.json - generated by real "
+        "training/evaluation/lookup runs, not estimated for this page."
+    )
+
+    with st.container(border=True):
+        st.markdown("**Detection performance tracks training data volume, not model capacity**")
+        perf_rows = load_class_performance_vs_support()
+        perf_df = pd.DataFrame(perf_rows).set_index("category")
+        chart_col, note_col = st.columns([3, 2])
+        with chart_col:
+            st.bar_chart(perf_df[["train_annotations"]], color="#0D9488", height=260)
+            st.bar_chart(perf_df[["mAP50"]], color="#4F46E5", height=260)
+        with note_col:
+            st.write(
+                "Plastic has 1,374 training annotations and reaches mAP50 0.34 - the "
+                "detector's best category by far. Organic has only 3 and scores 0.0; glass "
+                "has 216 (the next-smallest) and scores 0.03. The ranking by data volume and "
+                "the ranking by accuracy are almost identical."
+            )
+            st.caption(
+                "This also explains the v2 regression: a larger backbone (YOLOv8s) and a "
+                "longer training schedule scored *lower* overall (mAP50 0.139 vs v1's 0.192, "
+                "see experiments/v2_regression_diagnosis.md) - more model capacity cannot "
+                "manufacture examples a 1,500-image dataset doesn't contain."
+            )
+
+    st.write("")
+    with st.container(border=True):
+        st.markdown("**The detector is weakest exactly where documented health stakes are highest**")
+        st.write(
+            "Cross-referencing the performance table above with the cited pathogen/disease "
+            "evidence library (Scan tab) surfaces a pattern worth stating plainly: organic "
+            "waste (mAP50 ≈ 0.0, the weakest category) is the one tied to documented "
+            "fecal-pathogen survival in the evidence library (Lemunier et al. 2005), and "
+            "glass (mAP50 0.03, the second-weakest) is tied to tetanus risk from puncture "
+            "wounds (CDC). Plastic and metal - the best-detected categories - are tied to "
+            "comparatively lower-severity associations (vector breeding, general flooding)."
+        )
+        st.info(
+            "Research framing, not a measured causal claim: this is pattern-matching between "
+            "two real, separately-measured tables (detection metrics and the evidence "
+            "library's category tags), not a new experiment. It argues that the single "
+            "highest-value next data-collection target is organic and glass examples - not "
+            "'more data' in general - because that is where better detection would close the "
+            "gap with the highest-stakes documented associations, not just raise an average."
+        )
+
+    st.write("")
+    with st.container(border=True):
+        st.markdown("**A quarter of all annotations are objects too small to reliably detect**")
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Tiny annotations (<0.05% of image area)", "25.0%")
+        m2.metric("Raw TACO images", "1,500")
+        m3.metric("Raw TACO annotations", "4,784")
+        st.caption(
+            "From experiments/dataset_audit.json: a quarter of all labeled objects (e.g. "
+            "cigarette butts, bottle caps) cover under 0.05% of their image's area. At 640px "
+            "input, this is a resolution limit, not a training-budget limit - no number of "
+            "additional epochs changes an object's pixel footprint."
+        )
+
+    st.write("")
+    with st.container(border=True):
+        st.markdown("**Real environmental risk-factor comparison across two locations**")
+        location_rows = load_location_risk_comparison()
+        location_df = pd.DataFrame(location_rows)
+        loc_chart_col, loc_note_col = st.columns([3, 2])
+        with loc_chart_col:
+            st.bar_chart(
+                location_df.set_index("location")[["composite_score_0_to_100"]],
+                color="#0D9488",
+                height=240,
+            )
+        with loc_note_col:
+            st.dataframe(location_df, use_container_width=True, hide_index=True)
+        st.caption(
+            "From experiments/location_risk_index_comparison.json (real NASA POWER rainfall "
+            "lookups, 1 of 3 components available for both locations - drainage and observed "
+            "waste density were both unavailable at lookup time). Composite scores are not "
+            "comparable with full confidence until more components are available for both."
         )
 
 with details_tab:

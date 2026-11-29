@@ -1,23 +1,24 @@
-# CleanSight design system -- calm-density, editorial scientific interface.
-# Values match the approved design spec (warm ivory / forest-ink / sage),
-# not an AI-generic dark/neon dashboard. See app/Home.py for the small,
-# scoped CSS addition (Inter typeface) that this native theming can't set.
+# CleanSight design system -- high-tech scientific interface: white surfaces,
+# a teal signal color for active/interactive elements, and slate text, set
+# per explicit design direction (moved on from the earlier warm-ivory/sage
+# palette). See app/Home.py for the scoped CSS layer (typeface, tab
+# highlighting, card treatment) that this native theming can't set.
 
 [theme]
 base = "light"
-primaryColor = "#315B4B"
-backgroundColor = "#F2F1EB"
-secondaryBackgroundColor = "#EAECE5"
-textColor = "#20332D"
+primaryColor = "#0D9488"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F9"
+textColor = "#0F172A"
 font = "sans-serif"
 baseFontSize = 15
-baseRadius = "0.35rem"
-buttonRadius = "0.35rem"
-borderColor = "#DDE1D9"
+baseRadius = "0.5rem"
+buttonRadius = "0.5rem"
+borderColor = "#E2E8F0"
 showWidgetBorder = false
 
 [theme.sidebar]
-backgroundColor = "#EAECE5"
-secondaryBackgroundColor = "#F2F1EB"
-textColor = "#20332D"
-primaryColor = "#315B4B"
+backgroundColor = "#F1F5F9"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F172A"
+primaryColor = "#0D9488"
