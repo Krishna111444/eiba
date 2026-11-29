@@ -6,7 +6,7 @@
 - **Selection**: entries were chosen to cover the waste categories and exposure
   pathways this prototype discusses (drainage blockage, vector breeding, flooding,
   general WHO guidance, behavioural intervention evidence). This is a small, curated
-  set for a research prototype — not a systematic literature search in itself.
+  set for a research prototype - not a systematic literature search in itself.
 - **Text field**: each `text` field is an original summary written from the source's
   abstract/reported findings, not a verbatim reproduction. Numeric findings quoted
   (e.g. odds ratios, percentages) are attributed to the specific study and should not
@@ -19,6 +19,6 @@
   sufficient to demonstrate the evidence-grounded retrieval and explanation
   architecture, not to provide comprehensive coverage. Expanding it (more sources,
   more categories, non-English sources) is explicitly out of scope for Day 3 and
-  should be a separate, reviewed task — do not let an LLM invent additional entries.
+  should be a separate, reviewed task - do not let an LLM invent additional entries.
 - **Maintenance**: adding a new entry requires manually verifying the citation against
   its primary source and filling every field below, matching the existing schema.

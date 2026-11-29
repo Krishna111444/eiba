@@ -6,7 +6,7 @@ kept negative result, that increasing model capacity and training budget
 test-set mAP50 worse (0.192 → 0.139), not better. The paper's Discussion
 attributed this to plausible overfitting on a small (1,050-image training
 set) dataset. This note goes further: it re-reads the existing training log
-(`experiments/train_v2_log.txt`, already produced by the original run — no
+(`experiments/train_v2_log.txt`, already produced by the original run - no
 retraining was done for this analysis) epoch by epoch to check that
 explanation against the actual numbers, and to identify a second, more
 specific mechanism the original write-up did not call out.
@@ -34,8 +34,8 @@ with no sustained climb for the remaining ~100 epochs.
 (Full 119-point series extracted from `experiments/train_v2_log.txt`; cls_loss
 fell a further ~24% between epoch 79 and epoch 119 while val mAP50 moved
 within noise of its epoch-79 value.) This is a textbook overfitting
-signature — the model keeps fitting the training set after it has stopped
-finding anything that transfers to held-out images — which supports the
+signature - the model keeps fitting the training set after it has stopped
+finding anything that transfers to held-out images - which supports the
 paper's existing explanation.
 
 ## A second mechanism: checkpoint selection on a 225-image validation set
@@ -45,7 +45,7 @@ highest point in a noisy series that spends most of its time at
 0.15–0.18, with other local peaks nearly as high (e.g. epoch 40: 0.164,
 well below 0.197, but values in the high-0.16s to 0.18s recur throughout).
 Ultralytics' default checkpoint selection (`best.pt`) picks the single
-epoch with the best validation fitness across the whole run — effectively
+epoch with the best validation fitness across the whole run - effectively
 the maximum of ~119 noisy draws from a metric computed on only 225
 validation images. Picking a maximum over many noisy samples is expected
 to be optimistic: the chosen epoch's validation score is more likely than
@@ -54,7 +54,7 @@ than a genuinely better model state.
 
 This is consistent with what was actually measured: the selected
 checkpoint's own validation mAP50 was 0.197, but the *same, frozen*
-checkpoint's test-set mAP50 was 0.139 — a drop of roughly 29% relative,
+checkpoint's test-set mAP50 was 0.139 - a drop of roughly 29% relative,
 evaluated on a different 225-image split the model never influenced
 checkpoint selection on. Some gap between validation and test performance
 is normal; a gap this large, on a model whose validation score was itself
@@ -69,7 +69,7 @@ versus 119 with scheduled continuation to 250.
 ## What this does, and does not, change about the paper's conclusion
 
 This does not overturn the existing conclusion that dataset size, not model
-capacity, is the binding constraint for this task — that conclusion is
+capacity, is the binding constraint for this task - that conclusion is
 unaffected by this note and is independently supported by
 `experiments/dataset_audit.json` (e.g., only 8 `Food waste` instances in
 the full TACO set, 25% of all annotations under 0.05% image area). What
@@ -87,7 +87,7 @@ runs this note's analysis-only scope excludes) would train with a fixed,
 short schedule and no early-stopping-driven checkpoint search (removing the
 selection-bias mechanism), and separately evaluate the same single
 checkpoint on multiple independent test-like splits (to quantify validation
-noise directly) — neither of which has been done yet. Until then, this
+noise directly) - neither of which has been done yet. Until then, this
 note's split between "overfitting" and "checkpoint-selection noise on a
 small validation set" should be read as the most specific explanation the
 existing log supports, not as independently isolated and measured

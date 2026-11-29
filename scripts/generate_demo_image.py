@@ -5,7 +5,7 @@ Important: this is NOT a real waste photograph. It exists only to exercise
 the pipeline end-to-end when no licensed real-world sample is available
 locally. Sourcing a real litter photo (e.g. from the TACO dataset, CC BY
 4.0) with verified license/provenance is a separate task, intentionally
-deferred beyond this 4-day MVP sprint — see README limitations. Using a
+deferred beyond this 4-day MVP sprint - see README limitations. Using a
 random image here, rather than a stock "trash" photo pulled from the web
 without checked provenance, keeps the project's own data-provenance rule
 from being violated by its own demo assets.

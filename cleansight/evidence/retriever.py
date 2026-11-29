@@ -45,7 +45,7 @@ class EvidenceRetriever:
         similarity_threshold: float = DEFAULT_SIMILARITY_THRESHOLD,
     ) -> list[tuple[EvidenceEntry, float]]:
         """Returns up to top_k (entry, similarity) pairs above the threshold.
-        Returns an empty list if nothing clears the threshold — callers must
+        Returns an empty list if nothing clears the threshold - callers must
         treat that as "no relevant evidence", not retry with a lower bar.
         """
         query_embedding = self.model.encode([query], normalize_embeddings=True).astype("float32")

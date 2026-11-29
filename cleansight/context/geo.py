@@ -2,13 +2,13 @@
 (via the public Overpass API, no API key required).
 
 This reports distance to the nearest *mapped* feature only. Absence of a
-nearby result means no matching feature is mapped in OSM for that area —
+nearby result means no matching feature is mapped in OSM for that area -
 it does not mean no drainage exists on the ground.
 
 Known limitation: the public Overpass instances (overpass-api.de and the
 kumi.systems mirror) are shared, rate-limited, best-effort services with no
 uptime guarantee and routinely return 502s or time out under load. This is
-expected and handled — a failed lookup reports "unavailable" with the real
+expected and handled - a failed lookup reports "unavailable" with the real
 reason rather than fabricating a distance. A self-hosted Overpass instance
 would remove this flakiness if reliability becomes a requirement later.
 """
@@ -51,7 +51,7 @@ def fetch_nearest_drainage_m(lat: float, lon: float) -> tuple[float | None, str]
     """Returns (distance in meters to nearest mapped drainage feature, source note).
 
     Returns (None, reason) if the request fails or nothing is mapped within
-    SEARCH_RADIUS_M — never fabricates a distance.
+    SEARCH_RADIUS_M - never fabricates a distance.
     """
     query = WATERWAY_QUERY_TEMPLATE.format(radius=SEARCH_RADIUS_M, lat=lat, lon=lon)
 

@@ -4,7 +4,7 @@ Hard rule: the generated text is built only from (a) observed/measured data,
 (b) retrieved evidence snippets with their citations, and (c) static
 recommendation templates (eiba/explain/recommendations.py). Nothing here
 calls a free-form text-generation model, so there is nothing to hallucinate
-a pathway, reference, or risk score — if no evidence is retrieved, the
+a pathway, reference, or risk score - if no evidence is retrieved, the
 output says so explicitly instead of producing unsupported prose.
 
 Evidence text/citations are always shown in English regardless of `lang`

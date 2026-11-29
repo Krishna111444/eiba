@@ -1,6 +1,6 @@
 """Image-based litter quantification indicators.
 
-These are measured, image-derived quantities — not risk scores. See
+These are measured, image-derived quantities - not risk scores. See
 eiba/common/schemas.py:LitterIndicators for the explicit distinction this
 project maintains between observed data, model predictions, and
 evidence-based interpretation.

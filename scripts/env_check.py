@@ -28,7 +28,7 @@ def main() -> int:
 
     if capability[0] < 12:
         print(
-            "WARNING: compute capability below 12.0 — this script expects a "
+            "WARNING: compute capability below 12.0 - this script expects a "
             "Blackwell GPU (RTX 50-series); results below are still informative."
         )
 

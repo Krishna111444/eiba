@@ -20,7 +20,7 @@ REQUEST_TIMEOUT_S = 10
 def fetch_recent_rainfall_mm(lat: float, lon: float, as_of: date | None = None) -> tuple[float | None, str]:
     """Returns (mean daily rainfall over the last LOOKBACK_DAYS in mm, source note).
 
-    Returns (None, reason) if the request fails or no data is returned —
+    Returns (None, reason) if the request fails or no data is returned -
     never fabricates a value.
     """
     as_of = as_of or date.today()

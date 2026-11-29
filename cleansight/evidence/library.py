@@ -1,5 +1,5 @@
 """Loads the curated evidence library. See data/evidence_library/PROVENANCE.md
-for how entries are sourced and verified — this module only reads what's
+for how entries are sourced and verified - this module only reads what's
 already there; it never generates or fabricates entries.
 """
 

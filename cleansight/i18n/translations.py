@@ -2,12 +2,12 @@
 
 Deliberate design choice: scientific evidence text and citations are never
 machine-translated at runtime (translating a scientific claim on the fly is
-exactly the kind of uncontrolled text generation this project avoids —
+exactly the kind of uncontrolled text generation this project avoids -
 mistranslation could alter a causal claim or a caveat). Evidence snippets
 are always shown in English with a note explaining why. Only the fixed
 template strings below (headers, recommendations, the no-evidence message)
 are translated, and they were translated by this project's own (non-native,
-machine-assisted) effort — they must be reviewed by a native speaker before
+machine-assisted) effort - they must be reviewed by a native speaker before
 any real community-facing use. See README limitations.
 """
 

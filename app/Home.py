@@ -1,16 +1,17 @@
 """CleanSight Streamlit shell.
 
-UI only: all detection/indicator/context/evidence logic lives in cleansight/. This
-page wires upload -> detection -> indicators -> context -> evidence
-retrieval -> explanation, and renders results in three explicitly labeled
-tiers (observed data / model prediction / evidence-based interpretation),
-per the project's scientific safeguards.
+UI only: all detection/indicator/context/evidence/risk-index logic lives in
+cleansight/. Single-page app, no sidebar navigation and no separate pages -
+every workspace (Scan, Environmental Risk Map, Evidence & how it works) is a
+tab on this one page, by design: a visitor should never have to go hunting
+through a side panel to find a feature.
 """
 
 import sys
 import uuid
 from pathlib import Path
 
+import pandas as pd
 import streamlit as st
 import torch
 import yaml
@@ -25,17 +26,21 @@ from cleansight.explain.engine import generate_explanation
 from cleansight.explain.recommendations import get_recommendations
 from cleansight.i18n.translations import SUPPORTED_LANGUAGES, translate
 from cleansight.indicators.litter_indicators import compute_litter_indicators
+from cleansight.pathways.risk_index import compute_vector_breeding_risk_factor
 from cleansight.vision.detector import WasteDetector
+
+LOGO_DIR = Path(__file__).resolve().parent.parent / "logo"
+ICON_PATH = LOGO_DIR / "cleansight_icon_crop.png"  # tightly cropped mark, transparent background
 
 st.set_page_config(
     page_title="CleanSight",
     layout="wide",
-    page_icon=":material/eco:",
-    initial_sidebar_state="expanded",
+    page_icon=str(ICON_PATH) if ICON_PATH.exists() else ":material/eco:",
+    initial_sidebar_state="collapsed",
 )
 
 # Streamlit's native theme.font only accepts generic keywords (sans-serif/
-# serif/monospace), not an arbitrary typeface -- this is the one place the
+# serif/monospace), not an arbitrary typeface - this is the one place the
 # design system needs scoped CSS rather than .streamlit/config.toml.
 st.markdown(
     """
@@ -51,55 +56,15 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.title("CleanSight — Scan waste, get science-backed guidance")
-st.caption(
-    "Take a photo or upload one of any litter/waste item. CleanSight detects it, measures how "
-    "much visible waste is in the frame, and shows disposal guidance grounded in cited evidence "
-    "— never a diagnosis or a fabricated risk score."
-)
+header_logo_col, header_text_col = st.columns([1, 6], vertical_alignment="center")
+with header_logo_col:
+    if ICON_PATH.exists():
+        st.image(str(ICON_PATH), width=64)
+with header_text_col:
+    st.markdown("## CleanSight")
+    st.caption("Scan waste, get science-backed guidance - never a diagnosis or a fabricated risk score.")
 
-scan_tab, details_tab = st.tabs(["Scan", "Evidence & how it works"])
-
-with details_tab:
-    with open("configs/model.yaml", encoding="utf-8") as f:
-        model_config = yaml.safe_load(f)
-    detector_cfg = model_config.get("detector", {})
-
-    st.subheader("Detection model")
-    st.write(
-        f"A YOLOv8n object detector, fine-tuned on the TACO litter-detection dataset, running on "
-        f"{'a GPU' if torch.cuda.is_available() else 'CPU'}"
-        + (f" ({torch.cuda.get_device_name(0)})" if torch.cuda.is_available() else "")
-        + f". Detections below {detector_cfg.get('conf_threshold', 0.25):.0%} confidence are not shown."
-    )
-    st.warning(
-        "This is a research prototype, not a validated waste-detection or health-risk tool. "
-        "Test-set accuracy (mAP50 0.192) is modest — a first result from one training run on a "
-        "small dataset. Full numbers are in the project's experiment reports (see \"For "
-        "developers and researchers\" below)."
-    )
-
-    st.subheader("Evidence library (provenance-tracked)")
-    st.caption(
-        "Every scientific statement CleanSight shows is either a direct measurement, or one of the "
-        "passages below with its source — never free-generated text."
-    )
-    entries = load_evidence_library()
-    for entry in entries:
-        with st.expander(f"{entry.title} — {entry.citation.split('.')[0]}"):
-            st.write(entry.text)
-            st.caption(f"Strength: {entry.evidence_strength}")
-            st.caption(f"Citation: {entry.citation}")
-            st.caption(f"Applies to: {', '.join(entry.applies_to_categories)}")
-
-    with st.expander("For developers and researchers (reproducibility)"):
-        st.write(
-            "Run `python scripts/run_validation.py` to regenerate a timestamped "
-            "environment-check + test-suite log under `experiments/validation_log/`. "
-            "Run `python scripts/run_demo.py` for a full-pipeline demonstration report "
-            "under `experiments/`. Full model configuration, weights path, and dataset "
-            "provenance are documented in the project README and `experiments/` reports."
-        )
+st.divider()
 
 
 @st.cache_resource
@@ -112,26 +77,30 @@ def load_retriever() -> EvidenceRetriever:
     return EvidenceRetriever()
 
 
-with st.sidebar:
-    st.subheader("Language")
-    lang_code = st.selectbox(
-        "Output language for recommendations",
-        options=list(SUPPORTED_LANGUAGES.keys()),
-        format_func=lambda code: SUPPORTED_LANGUAGES[code],
-    )
-    st.caption(
-        "Only the recommendation/template text is translated. Scientific "
-        "evidence citations are always shown in English (see README)."
-    )
+scan_tab, risk_map_tab, details_tab = st.tabs(
+    ["Scan", "Environmental Risk Map", "Evidence & how it works"]
+)
 
 with scan_tab:
+    options_col, lang_col = st.columns([3, 1])
+    with lang_col:
+        lang_code = st.selectbox(
+            "Output language",
+            options=list(SUPPORTED_LANGUAGES.keys()),
+            format_func=lambda code: SUPPORTED_LANGUAGES[code],
+            help=(
+                "Only the recommendation/template text is translated. Scientific evidence "
+                "citations are always shown in English (see README)."
+            ),
+        )
+
     with st.expander(
-        "Add your location (optional) — adds rainfall and drainage context",
+        "Add your location (optional) - adds rainfall and drainage context",
         icon=":material/location_on:",
     ):
         st.caption(
             "Looks up recent rainfall (NASA POWER) and proximity to mapped drainage "
-            "(OpenStreetMap). Both are public, best-effort lookups — shown as unavailable "
+            "(OpenStreetMap). Both are public, best-effort lookups - shown as unavailable "
             "if the data can't be retrieved. Nothing is inferred from this alone."
         )
         use_location = st.checkbox("Provide location", value=False)
@@ -183,7 +152,7 @@ with scan_tab:
         with col2:
             st.subheader("Model predictions")
             st.caption(
-                "Model: YOLOv8n, fine-tuned on TACO (test-set mAP50 0.192 — a first, "
+                "Model: YOLOv8n, fine-tuned on TACO (test-set mAP50 0.192 - a first, "
                 "modest result from one 80-epoch run, not a tuned or production-ready "
                 "model. See the Evidence & how it works tab)."
             )
@@ -203,7 +172,7 @@ with scan_tab:
         st.subheader("Environmental context")
         context = None
         if not use_location:
-            st.write("No location provided — environmental context not looked up.")
+            st.write("No location provided - environmental context not looked up.")
         else:
             with st.spinner("Looking up rainfall and mapped drainage context..."):
                 context = get_environmental_context(lat, lon)
@@ -211,17 +180,17 @@ with scan_tab:
             if context.rainfall_mm is not None:
                 st.metric("Recent mean daily rainfall", f"{context.rainfall_mm} mm")
             else:
-                st.write("Rainfall: unavailable —", context.source_notes.get("rainfall_mm"))
+                st.write("Rainfall: unavailable -", context.source_notes.get("rainfall_mm"))
 
             if context.nearest_drainage_m is not None:
                 st.metric("Nearest mapped drainage feature", f"{context.nearest_drainage_m} m")
             else:
                 st.write(
-                    "Nearest drainage: unavailable —", context.source_notes.get("nearest_drainage_m")
+                    "Nearest drainage: unavailable -", context.source_notes.get("nearest_drainage_m")
                 )
 
             st.caption(
-                "Context only — not a risk assessment. No causal link between "
+                "Context only - not a risk assessment. No causal link between "
                 "rainfall/drainage proximity and the detected waste is implied here."
             )
 
@@ -248,3 +217,148 @@ with scan_tab:
                 st.write(f"- **{category}**: {text}")
     else:
         st.info("Take a photo or upload an image above to scan it.")
+
+with risk_map_tab:
+    st.subheader("Environmental vector-breeding risk-factor map")
+    st.caption(
+        "Compares real rainfall and drainage-proximity data across locations using a "
+        "transparent, cited scoring method."
+    )
+
+    st.warning(
+        "This is NOT a disease, infection, or contagion map. It estimates how favourable a "
+        "location's rainfall and drainage conditions are for disease-vector breeding habitat, "
+        "based on published research (see the citations below) - the same category of model "
+        "public-health agencies use to prioritise where to inspect, not a substitute for actual "
+        "surveillance, case data, or pathogen testing. No waste-scan or health data exists for "
+        "any location in this prototype; the waste-density component below is always reported "
+        "as unavailable until CleanSight has real community scan data to draw on."
+    )
+
+    PRESET_LOCATIONS = {
+        "Puttaparthi, Andhra Pradesh, India": (14.1646, 77.8107),
+        "Dar es Salaam, Tanzania (site of the Castro et al. 2010 drainage study this index cites)": (
+            -6.7924,
+            39.2083,
+        ),
+    }
+
+    st.markdown("**Choose locations to compare**")
+    selected = st.multiselect(
+        "Preset locations",
+        options=list(PRESET_LOCATIONS.keys()),
+        default=list(PRESET_LOCATIONS.keys()),
+        label_visibility="collapsed",
+    )
+
+    with st.expander("Add a custom location (latitude/longitude)"):
+        custom_name = st.text_input("Label for this location", value="")
+        custom_lat = st.number_input(
+            "Latitude", min_value=-90.0, max_value=90.0, value=0.0, format="%.6f", key="risk_lat"
+        )
+        custom_lon = st.number_input(
+            "Longitude", min_value=-180.0, max_value=180.0, value=0.0, format="%.6f", key="risk_lon"
+        )
+        add_custom = st.checkbox("Include this custom location", value=False)
+
+    risk_locations = {name: PRESET_LOCATIONS[name] for name in selected}
+    if add_custom and custom_name:
+        risk_locations[custom_name] = (custom_lat, custom_lon)
+
+    if not risk_locations:
+        st.info("Select at least one location above.")
+    elif st.button("Fetch environmental data and compute the index", type="primary"):
+        rows = []
+        map_points = []
+        for name, (loc_lat, loc_lon) in risk_locations.items():
+            with st.spinner(f"Looking up rainfall and drainage context for {name}..."):
+                loc_context = get_environmental_context(loc_lat, loc_lon)
+            risk = compute_vector_breeding_risk_factor(
+                rainfall_mm=loc_context.rainfall_mm,
+                nearest_drainage_m=loc_context.nearest_drainage_m,
+                litter_coverage_ratio_pct=None,
+            )
+            rows.append(
+                {
+                    "Location": name,
+                    "Rainfall (mm)": loc_context.rainfall_mm,
+                    "Nearest drainage (m)": loc_context.nearest_drainage_m,
+                    "Components available": f"{risk.components_available}/3",
+                    "Composite score (0-100)": risk.composite_score_0_to_100,
+                    "Band": risk.band,
+                }
+            )
+            map_points.append({"lat": loc_lat, "lon": loc_lon})
+
+        st.session_state["risk_results"] = rows
+        st.session_state["risk_map_points"] = map_points
+
+    if "risk_results" in st.session_state:
+        st.markdown("**Comparison**")
+        st.dataframe(
+            pd.DataFrame(st.session_state["risk_results"]), use_container_width=True, hide_index=True
+        )
+        st.caption(
+            "\"Components available\" counts how many of rainfall, drainage proximity, and "
+            "observed waste density actually had data - a score built from 1 of 3 components is "
+            "a weaker signal than one built from all 3, and this column is how you can tell the "
+            "difference."
+        )
+
+        st.map(pd.DataFrame(st.session_state["risk_map_points"]), size=200)
+
+        st.markdown("**Methodology and citations**")
+        st.write(
+            "- **Rainfall** (NASA POWER): higher recent rainfall increases standing-water "
+            "potential where drainage is blocked or absent. Cited to Tearfund & Resource "
+            "Futures (2023), *Plastic Pollution and Flooding*.\n"
+            "- **Drainage proximity** (OpenStreetMap/Overpass): proximity to a mapped drain "
+            "makes that drain's water state relevant, not a claim that it is blocked. Cited to "
+            "Castro et al. (2010), on stagnant drainage water and mosquito larval development "
+            "in Dar es Salaam.\n"
+            "- **Observed waste density**: would use CleanSight's own community scan data once "
+            "that exists; always unavailable today."
+        )
+    else:
+        st.info("Press the button above to fetch real environmental data for the selected locations.")
+
+with details_tab:
+    with open("configs/model.yaml", encoding="utf-8") as f:
+        model_config = yaml.safe_load(f)
+    detector_cfg = model_config.get("detector", {})
+
+    st.subheader("Detection model")
+    st.write(
+        f"A YOLOv8n object detector, fine-tuned on the TACO litter-detection dataset, running on "
+        f"{'a GPU' if torch.cuda.is_available() else 'CPU'}"
+        + (f" ({torch.cuda.get_device_name(0)})" if torch.cuda.is_available() else "")
+        + f". Detections below {detector_cfg.get('conf_threshold', 0.25):.0%} confidence are not shown."
+    )
+    st.warning(
+        "This is a research prototype, not a validated waste-detection or health-risk tool. "
+        "Test-set accuracy (mAP50 0.192) is modest - a first result from one training run on a "
+        "small dataset. Full numbers are in the project's experiment reports (see \"For "
+        "developers and researchers\" below)."
+    )
+
+    st.subheader("Evidence library (provenance-tracked)")
+    st.caption(
+        "Every scientific statement CleanSight shows is either a direct measurement, or one of "
+        "the passages below with its source - never free-generated text."
+    )
+    entries = load_evidence_library()
+    for entry in entries:
+        with st.expander(f"{entry.title} - {entry.citation.split('.')[0]}"):
+            st.write(entry.text)
+            st.caption(f"Strength: {entry.evidence_strength}")
+            st.caption(f"Citation: {entry.citation}")
+            st.caption(f"Applies to: {', '.join(entry.applies_to_categories)}")
+
+    with st.expander("For developers and researchers (reproducibility)"):
+        st.write(
+            "Run `python scripts/run_validation.py` to regenerate a timestamped "
+            "environment-check + test-suite log under `experiments/validation_log/`. "
+            "Run `python scripts/run_demo.py` for a full-pipeline demonstration report "
+            "under `experiments/`. Full model configuration, weights path, and dataset "
+            "provenance are documented in the project README and `experiments/` reports."
+        )

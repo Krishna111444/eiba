@@ -1,4 +1,4 @@
-# CleanSight (formerly EIBA) — Environmental Intelligence to Behavioural Action
+# CleanSight (formerly EIBA) - Environmental Intelligence to Behavioural Action
 
 Research-grade prototype for AI-assisted sustainable waste management and
 community environmental awareness. Built as a 4-day MVP sprint; see
@@ -13,7 +13,7 @@ Concretely, as of Day 4:
 
 - The detector is **YOLOv8n fine-tuned on TACO** (6 consolidated categories).
   Real, measured test-set results: mAP50 0.192, mAP50-95 0.137, precision
-  0.557, recall 0.197 (`experiments/taco_detection_metrics.json`) — a first,
+  0.557, recall 0.197 (`experiments/taco_detection_metrics.json`) - a first,
   modest result from one 80-epoch run on a small dataset, not a tuned or
   production-ready model. Performance varies sharply by category; `organic`
   has too few test instances (3) to be meaningful yet.
@@ -22,7 +22,7 @@ Concretely, as of Day 4:
 - Every environmental-health statement the app shows is either (a) a
   directly measured/retrieved value with its source, or (b) a passage from
   the curated, provenance-tracked evidence library with its citation and
-  explicit evidence-strength caveat — never free-form generated text.
+  explicit evidence-strength caveat - never free-form generated text.
 
 ## Architecture
 
@@ -49,13 +49,13 @@ Image ──▶ [Vision: YOLO detector] ──▶ detections (boxes, classes, co
 ```
 
 Each stage is a separate module under `cleansight/` with no business logic in
-`app/` — a bad detection can't silently reach the explanation layer without
+`app/` - a bad detection can't silently reach the explanation layer without
 going through the indicator/evidence stages explicitly.
 
 ## Repository structure
 
 ```
-app/                    Streamlit UI only — no business logic
+app/                    Streamlit UI only - no business logic
 cleansight/
   vision/                YOLO detector wrapper
   indicators/            Image-based litter indicators (LCR, counts)
@@ -82,7 +82,7 @@ configs/                  Model config (YAML)
   as-is from before the CleanSight rename so it doesn't need recreating),
   physically at `D:\SAIDOCK\envs\eiba` (this machine's `.condarc` puts
   `D:\SAIDOCK\envs` first in `envs_dirs`)
-- PyTorch: 2.11.0+cu128 — **required**: older cu12x wheels lack sm_120
+- PyTorch: 2.11.0+cu128 - **required**: older cu12x wheels lack sm_120
   kernels and will fail or silently fall back to slow JIT compilation on
   this GPU.
 
@@ -107,7 +107,7 @@ For an exact, frozen reproduction of the working environment, use
 `documents/` holds artefacts meant to be read outside this repo:
 `CleanSight_Research_Paper.docx` (the conference paper, exported from its living
 Claude Doc) and `ARCHITECTURE_AUDIT_AND_ROADMAP.md` (an audit responding to
-external review feedback — maps the existing codebase to a proposed
+external review feedback - maps the existing codebase to a proposed
 Research-Mode/Community-Mode platform redesign and scopes a phased path to
 it; no rebuild has started pending approval).
 
@@ -126,7 +126,7 @@ streamlit run app/Home.py
 ### Run the demo pipeline (no UI)
 
 ```powershell
-python scripts/generate_demo_image.py   # writes a synthetic placeholder image — see note below
+python scripts/generate_demo_image.py   # writes a synthetic placeholder image - see note below
 python scripts/run_demo.py              # runs detection -> indicators -> evidence -> explanation, writes a JSON report to experiments/
 python scripts/run_demo.py --lat 51.5074 --lon -0.1278 --lang hi   # with environmental context + Hindi output
 ```
@@ -147,31 +147,31 @@ pytest tests/ -v
 
 ## Day-by-day status
 
-- **Day 1** — scaffolding, GPU/CUDA verification, YOLO baseline (generic
+- **Day 1** - scaffolding, GPU/CUDA verification, YOLO baseline (generic
   pretrained checkpoint), Streamlit shell with three-tier output. Done.
-- **Post-Day-4** — fine-tuned YOLOv8n on the official TACO dataset (CC BY 4.0,
+- **Post-Day-4** - fine-tuned YOLOv8n on the official TACO dataset (CC BY 4.0,
   checksum-verified), consolidated to 6 categories via a documented mapping
   (`data/raw/TACO/category_mapping.json`), with a reproducible image-level
   70/15/15 split. Real test-set results: overall mAP50 0.192, mAP50-95 0.137,
   precision 0.557, recall 0.197 (see `experiments/taco_detection_metrics.json`
   for full per-category numbers). This is a first real result from one
-  80-epoch run on a small (1,500-image) dataset — modest, not tuned, and
+  80-epoch run on a small (1,500-image) dataset - modest, not tuned, and
   reported as such; `organic` in particular has too few test instances (3) to
   mean anything. Also ran a 3-arm ablation + single-rater BCQS screening
   (`scripts/run_ablation.py`, `experiments/ablation_bcqs.json`).
-- **Capacity/schedule experiment (negative result, kept for honesty)** — to
+- **Capacity/schedule experiment (negative result, kept for honesty)** - to
   test whether the first result above was capacity-limited, re-ran
   fine-tuning with a larger backbone (YOLOv8s), a longer cosine-LR schedule,
   and early stopping (250-epoch budget, stopped at epoch 119) on the
   *identical* dataset/split/seed (`scripts/train_taco_detector_v2.py`). It
   performed worse, not better: test-set mAP50 fell to 0.139
   (`experiments/taco_detection_metrics_v2.json`). This is reported as a
-  genuine negative scaling result, not discarded — it indicates the ~1,500
+  genuine negative scaling result, not discarded - it indicates the ~1,500
   image dataset size is the binding constraint, not model capacity, which is
   why the app and `configs/model.yaml` still default to the v1
   (`data/weights/taco_yolov8n.pt`) weights, the better-performing run.
-- **Dataset/annotation audit** — confirmed with real numbers (not assumption) that `organic`'s failure is a TACO-dataset property (only 8 `Food waste` annotations in the full 1,500-image set, before any splitting), not a split or model artefact; also found ~25% of all annotations are very small objects (<0.05% of image area), a plausible contributor to low recall. Full numbers: `experiments/dataset_audit.json`.
-- **Automated Communication-Quality Index (ACQI)** — replaced the single-rater
+- **Dataset/annotation audit** - confirmed with real numbers (not assumption) that `organic`'s failure is a TACO-dataset property (only 8 `Food waste` annotations in the full 1,500-image set, before any splitting), not a split or model artefact; also found ~25% of all annotations are very small objects (<0.05% of image area), a plausible contributor to low recall. Full numbers: `experiments/dataset_audit.json`.
+- **Automated Communication-Quality Index (ACQI)** - replaced the single-rater
   BCQS scoring's six hand-assigned-per-arm constants with five dimensions
   computed directly from each response's text by a fixed, documented formula
   (`scripts/run_ablation_v2.py`, `experiments/ablation_bcqs_v2.json`); the one
@@ -180,18 +180,18 @@ pytest tests/ -v
   nuanced than BCQS v1's clean ordering: evidence-grounded output clearly
   wins on traceability and actionability, but a terse generic message wins
   on raw readability, so the unweighted aggregate narrowly favours the
-  generic message — reported as a finding about metric design, not smoothed
+  generic message - reported as a finding about metric design, not smoothed
   over.
-- **Day 2** — environmental context: NASA POWER rainfall (reliable) and
+- **Day 2** - environmental context: NASA POWER rainfall (reliable) and
   OSM/Overpass drainage proximity (public instance is rate-limited/flaky by
-  nature — this is expected and handled by reporting "unavailable" with the
+  nature - this is expected and handled by reporting "unavailable" with the
   real reason, never a fabricated value). Done.
-- **Day 3** — evidence-grounded explanation engine: 5-source curated,
+- **Day 3** - evidence-grounded explanation engine: 5-source curated,
   provenance-verified evidence library; sentence-transformers + FAISS
   retrieval with a similarity threshold; template-only text assembly (no
   generative LLM in this path); English/Hindi/Telugu/Tamil output for fixed
   template strings (evidence citations always stay in English). Done.
-- **Day 4** — integration (minimal Research mode exposing model config,
+- **Day 4** - integration (minimal Research mode exposing model config,
   runtime environment, and the evidence library for transparency),
   detector unit tests, a scripted end-to-end demo report generator, a
   validation-log script, frozen dependency versions, and this README. Done.
@@ -199,10 +199,10 @@ pytest tests/ -v
 ## Known limitations (read before using this for anything beyond a demo)
 
 - **Detection accuracy is modest, and more capacity didn't help.** The
-  production model is YOLOv8n fine-tuned on TACO (mAP50 0.192 — see
+  production model is YOLOv8n fine-tuned on TACO (mAP50 0.192 - see
   `experiments/taco_detection_metrics.json`); a second run with a larger
   backbone and a longer schedule on the same data performed worse (mAP50
-  0.139 — see `experiments/taco_detection_metrics_v2.json`), suggesting
+  0.139 - see `experiments/taco_detection_metrics_v2.json`), suggesting
   dataset size, not model capacity, is the current bottleneck. Expanding the
   training data is future work (see `idea.docx` Module 1 / Phase 2–3).
 - **No real waste photo is bundled.** `scripts/generate_demo_image.py`
@@ -220,14 +220,14 @@ pytest tests/ -v
   API has no uptime guarantee; failures are shown honestly, not retried
   indefinitely or faked.
 - **No behavioural-outcome measurement.** Nothing in this system measures
-  or claims to have measured actual behaviour change — see `idea.docx`
+  or claims to have measured actual behaviour change - see `idea.docx`
   section 5 for why that would require independently collected data this
   prototype does not have.
 
 ## Non-negotiable scientific safeguards
 
 - Never diagnoses disease or infers pathogens from images.
-- Never fabricates environmental risk scores — every indicator is
+- Never fabricates environmental risk scores - every indicator is
   image-based or sourced from a cited, provenance-tracked dataset.
 - Every generated explanation is constrained to retrieved evidence; if no
   evidence is retrieved, the system says so instead of generating

@@ -1,5 +1,5 @@
 """Runs the environment check and full test suite, and writes a timestamped
-validation log to experiments/validation_log/ — the "Research Validation and
+validation log to experiments/validation_log/ - the "Research Validation and
 Experiment Reporting" record for reproducibility.
 
 Run with: python scripts/run_validation.py
@@ -26,7 +26,7 @@ def main() -> int:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out_path = REPORT_DIR / f"validation_{stamp}.md"
 
-    content = f"""# CleanSight validation log — {stamp}
+    content = f"""# CleanSight validation log - {stamp}
 
 ## Environment check (exit code {env_code})
 

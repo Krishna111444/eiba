@@ -1,7 +1,7 @@
 """Static, category-based waste-management recommendations.
 
 These are general operational guidance (not health claims), so they are not
-evidence-cited the way environmental-pathway statements are — they reflect
+evidence-cited the way environmental-pathway statements are - they reflect
 common circular-economy practice, not a specific study's finding. They are
 placeholders until a module validates them against locally applicable
 collection/processing infrastructure (see idea.docx section 4, Module 5),
