@@ -7,7 +7,7 @@ from datetime import date, timedelta
 
 import requests
 
-from eiba.common.logging_config import get_logger
+from cleansight.common.logging_config import get_logger
 
 logger = get_logger(__name__)
 

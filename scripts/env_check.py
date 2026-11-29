@@ -1,4 +1,4 @@
-"""Verify Python, PyTorch, and GPU setup for EIBA.
+"""Verify Python, PyTorch, and GPU setup for CleanSight.
 
 Run with: python scripts/env_check.py
 """

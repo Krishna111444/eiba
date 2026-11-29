@@ -12,8 +12,8 @@ from pathlib import Path
 import torch
 from ultralytics import YOLO
 
-from eiba.common.logging_config import get_logger
-from eiba.common.schemas import Detection, DetectionResult
+from cleansight.common.logging_config import get_logger
+from cleansight.common.schemas import Detection, DetectionResult
 
 logger = get_logger(__name__)
 

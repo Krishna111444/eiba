@@ -7,8 +7,8 @@ sources are relevant to a query. It never generates new text.
 
 import numpy as np
 
-from eiba.common.logging_config import get_logger
-from eiba.evidence.library import EvidenceEntry, load_evidence_library
+from cleansight.common.logging_config import get_logger
+from cleansight.evidence.library import EvidenceEntry, load_evidence_library
 
 logger = get_logger(__name__)
 

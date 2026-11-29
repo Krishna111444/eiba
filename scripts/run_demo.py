@@ -1,4 +1,4 @@
-"""Runs the full EIBA pipeline (detection -> indicators -> context ->
+"""Runs the full CleanSight pipeline (detection -> indicators -> context ->
 evidence retrieval -> explanation) on a demo image and writes a timestamped
 report to experiments/. Demonstrates the pipeline is wired together
 correctly; it is not a model-performance evaluation (see
@@ -15,11 +15,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from eiba.context import get_environmental_context
-from eiba.evidence.retriever import EvidenceRetriever
-from eiba.explain.engine import generate_explanation
-from eiba.indicators.litter_indicators import compute_litter_indicators
-from eiba.vision.detector import WasteDetector
+from cleansight.context import get_environmental_context
+from cleansight.evidence.retriever import EvidenceRetriever
+from cleansight.explain.engine import generate_explanation
+from cleansight.indicators.litter_indicators import compute_litter_indicators
+from cleansight.vision.detector import WasteDetector
 
 DEFAULT_IMAGE = Path("data/raw/demo/synthetic_placeholder.jpg")
 REPORT_DIR = Path("experiments")

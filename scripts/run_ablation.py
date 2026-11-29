@@ -1,10 +1,10 @@
 """Three-arm comparison of waste-disposal messaging, run against the actual
-EIBA engine for two of the three arms (not simulated).
+CleanSight engine for two of the three arms (not simulated).
 
 Arms:
   A. Generic non-AI message (static, no evidence, no system involvement) --
      the "Message A" style baseline from the project's own planning notes.
-  B. Evidence-free static recommendation -- what eiba.explain.engine produces
+  B. Evidence-free static recommendation -- what cleansight.explain.engine produces
      when retrieval returns no evidence (category recommendations only).
   C. Evidence-grounded AI output -- the full engine, evidence retrieved.
 
@@ -36,9 +36,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from eiba.common.schemas import EnvironmentalContext, LitterIndicators
-from eiba.evidence.retriever import EvidenceRetriever
-from eiba.explain.engine import generate_explanation
+from cleansight.common.schemas import EnvironmentalContext, LitterIndicators
+from cleansight.evidence.retriever import EvidenceRetriever
+from cleansight.explain.engine import generate_explanation
 
 REPORT_PATH = Path("experiments/ablation_bcqs.json")
 
@@ -182,7 +182,7 @@ def main() -> None:
         # by querying something generic enough to plausibly miss, OR by directly
         # using the recommendations module -- we use the real no-evidence text
         # the engine itself produces when nothing is retrieved).
-        from eiba.explain.recommendations import get_recommendations
+        from cleansight.explain.recommendations import get_recommendations
 
         recs = get_recommendations(categories or ["other"], "en")
         arm_b_text = "Recommendations:\n" + "\n".join(f"- {c}: {t}" for c, t in recs.items())

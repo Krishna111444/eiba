@@ -2,8 +2,8 @@ from datetime import date
 
 import responses
 
-from eiba.context.geo import OVERPASS_URL, fetch_nearest_drainage_m
-from eiba.context.weather import POWER_URL, fetch_recent_rainfall_mm
+from cleansight.context.geo import OVERPASS_URL, fetch_nearest_drainage_m
+from cleansight.context.weather import POWER_URL, fetch_recent_rainfall_mm
 
 
 @responses.activate

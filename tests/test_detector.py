@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from eiba.common.schemas import DetectionResult
-from eiba.vision.detector import WasteDetector
+from cleansight.common.schemas import DetectionResult
+from cleansight.vision.detector import WasteDetector
 
 
 @pytest.fixture(scope="module")

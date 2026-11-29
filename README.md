@@ -1,4 +1,4 @@
-# EIBA — Environmental Intelligence to Behavioural Action
+# CleanSight (formerly EIBA) — Environmental Intelligence to Behavioural Action
 
 Research-grade prototype for AI-assisted sustainable waste management and
 community environmental awareness. Built as a 4-day MVP sprint; see
@@ -48,7 +48,7 @@ Image ──▶ [Vision: YOLO detector] ──▶ detections (boxes, classes, co
                          Streamlit UI (Demo / Research mode)
 ```
 
-Each stage is a separate module under `eiba/` with no business logic in
+Each stage is a separate module under `cleansight/` with no business logic in
 `app/` — a bad detection can't silently reach the explanation layer without
 going through the indicator/evidence stages explicitly.
 
@@ -56,7 +56,7 @@ going through the indicator/evidence stages explicitly.
 
 ```
 app/                    Streamlit UI only — no business logic
-eiba/
+cleansight/
   vision/                YOLO detector wrapper
   indicators/            Image-based litter indicators (LCR, counts)
   context/                NASA POWER (rainfall) + OSM/Overpass (drainage) lookups
@@ -78,8 +78,10 @@ configs/                  Model config (YAML)
 ## Environment
 
 - GPU: NVIDIA RTX 5090 (Blackwell, compute capability 12.0 / sm_120)
-- Conda env: `eiba` (Python 3.11), physically at `D:\SAIDOCK\envs\eiba`
-  (this machine's `.condarc` puts `D:\SAIDOCK\envs` first in `envs_dirs`)
+- Conda env: `eiba` (Python 3.11, this project's dev environment name; kept
+  as-is from before the CleanSight rename so it doesn't need recreating),
+  physically at `D:\SAIDOCK\envs\eiba` (this machine's `.condarc` puts
+  `D:\SAIDOCK\envs` first in `envs_dirs`)
 - PyTorch: 2.11.0+cu128 — **required**: older cu12x wheels lack sm_120
   kernels and will fail or silently fall back to slow JIT compilation on
   this GPU.
@@ -103,7 +105,7 @@ For an exact, frozen reproduction of the working environment, use
 ## Documents
 
 `documents/` holds artefacts meant to be read outside this repo:
-`EIBA_Research_Paper.docx` (the conference paper, exported from its living
+`CleanSight_Research_Paper.docx` (the conference paper, exported from its living
 Claude Doc) and `ARCHITECTURE_AUDIT_AND_ROADMAP.md` (an audit responding to
 external review feedback — maps the existing codebase to a proposed
 Research-Mode/Community-Mode platform redesign and scopes a phased path to

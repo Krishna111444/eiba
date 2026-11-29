@@ -1,6 +1,6 @@
-"""EIBA Streamlit shell.
+"""CleanSight Streamlit shell.
 
-UI only: all detection/indicator/context/evidence logic lives in eiba/. This
+UI only: all detection/indicator/context/evidence logic lives in cleansight/. This
 page wires upload -> detection -> indicators -> context -> evidence
 retrieval -> explanation, and renders results in three explicitly labeled
 tiers (observed data / model prediction / evidence-based interpretation),
@@ -18,24 +18,24 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from eiba.context import get_environmental_context
-from eiba.evidence.library import load_evidence_library
-from eiba.evidence.retriever import EvidenceRetriever
-from eiba.explain.engine import generate_explanation
-from eiba.explain.recommendations import get_recommendations
-from eiba.i18n.translations import SUPPORTED_LANGUAGES, translate
-from eiba.indicators.litter_indicators import compute_litter_indicators
-from eiba.vision.detector import WasteDetector
+from cleansight.context import get_environmental_context
+from cleansight.evidence.library import load_evidence_library
+from cleansight.evidence.retriever import EvidenceRetriever
+from cleansight.explain.engine import generate_explanation
+from cleansight.explain.recommendations import get_recommendations
+from cleansight.i18n.translations import SUPPORTED_LANGUAGES, translate
+from cleansight.indicators.litter_indicators import compute_litter_indicators
+from cleansight.vision.detector import WasteDetector
 
 st.set_page_config(
-    page_title="EIBA", layout="wide", page_icon="♻️", initial_sidebar_state="expanded"
+    page_title="CleanSight", layout="wide", page_icon="♻️", initial_sidebar_state="expanded"
 )
 
-st.title("♻️ EIBA — Scan waste, get science-backed guidance")
+st.title("♻️ CleanSight — Scan waste, get science-backed guidance")
 st.caption(
-    "Take a photo or upload one of any litter/waste item. EIBA detects it, measures how much "
-    "visible waste is in the frame, and shows disposal guidance grounded in cited evidence — "
-    "never a diagnosis or a fabricated risk score."
+    "Take a photo or upload one of any litter/waste item. CleanSight detects it, measures how "
+    "much visible waste is in the frame, and shows disposal guidance grounded in cited evidence "
+    "— never a diagnosis or a fabricated risk score."
 )
 
 scan_tab, details_tab = st.tabs(["🔍 Scan", "🔬 Evidence & how it works"])
@@ -61,7 +61,7 @@ with details_tab:
 
     st.subheader("Evidence library (provenance-tracked)")
     st.caption(
-        "Every scientific statement EIBA shows is either a direct measurement, or one of the "
+        "Every scientific statement CleanSight shows is either a direct measurement, or one of the "
         "passages below with its source — never free-generated text."
     )
     entries = load_evidence_library()

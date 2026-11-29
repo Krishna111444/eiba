@@ -61,10 +61,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from eiba.common.schemas import EnvironmentalContext, LitterIndicators
-from eiba.evidence.retriever import EvidenceRetriever
-from eiba.explain.engine import generate_explanation
-from eiba.explain.recommendations import get_recommendations
+from cleansight.common.schemas import EnvironmentalContext, LitterIndicators
+from cleansight.evidence.retriever import EvidenceRetriever
+from cleansight.explain.engine import generate_explanation
+from cleansight.explain.recommendations import get_recommendations
 
 REPORT_PATH = Path("experiments/ablation_bcqs_v2.json")
 

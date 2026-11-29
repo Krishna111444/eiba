@@ -9,7 +9,7 @@ which this prototype does not yet model. Text itself lives in
 eiba/i18n/translations.py so it can be shown in the selected language.
 """
 
-from eiba.i18n.translations import translate
+from cleansight.i18n.translations import translate
 
 CATEGORY_TO_KEY = {
     "plastic": "recommendation_plastic",

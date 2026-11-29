@@ -1,5 +1,5 @@
-from eiba.common.schemas import Detection, DetectionResult
-from eiba.indicators.litter_indicators import compute_litter_indicators
+from cleansight.common.schemas import Detection, DetectionResult
+from cleansight.indicators.litter_indicators import compute_litter_indicators
 
 
 def test_lcr_zero_when_no_detections():

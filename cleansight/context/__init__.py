@@ -1,8 +1,8 @@
 from datetime import date
 
-from eiba.common.schemas import EnvironmentalContext
-from eiba.context.geo import fetch_nearest_drainage_m
-from eiba.context.weather import fetch_recent_rainfall_mm
+from cleansight.common.schemas import EnvironmentalContext
+from cleansight.context.geo import fetch_nearest_drainage_m
+from cleansight.context.weather import fetch_recent_rainfall_mm
 
 
 def get_environmental_context(lat: float, lon: float, as_of: date | None = None) -> EnvironmentalContext:

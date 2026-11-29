@@ -12,11 +12,11 @@ Evidence text/citations are always shown in English regardless of `lang`
 strings are localized.
 """
 
-from eiba.common.schemas import EnvironmentalContext, EvidenceSnippet, Explanation, LitterIndicators
-from eiba.evidence.retriever import EvidenceRetriever
-from eiba.explain.query_builder import build_query
-from eiba.explain.recommendations import get_recommendations
-from eiba.i18n.translations import translate
+from cleansight.common.schemas import EnvironmentalContext, EvidenceSnippet, Explanation, LitterIndicators
+from cleansight.evidence.retriever import EvidenceRetriever
+from cleansight.explain.query_builder import build_query
+from cleansight.explain.recommendations import get_recommendations
+from cleansight.i18n.translations import translate
 
 
 def generate_explanation(

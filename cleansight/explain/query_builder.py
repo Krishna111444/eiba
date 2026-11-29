@@ -3,7 +3,7 @@ categories + available environmental context). Never includes model
 confidence scores or unrelated text in the query.
 """
 
-from eiba.common.schemas import EnvironmentalContext, LitterIndicators
+from cleansight.common.schemas import EnvironmentalContext, LitterIndicators
 
 RAINFALL_MENTION_THRESHOLD_MM = 2.0
 DRAINAGE_PROXIMITY_THRESHOLD_M = 50.0

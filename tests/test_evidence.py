@@ -1,10 +1,10 @@
 import pytest
 
-from eiba.common.schemas import LitterIndicators
-from eiba.evidence.library import EvidenceEntry, load_evidence_library
-from eiba.evidence.retriever import EvidenceRetriever
-from eiba.explain.engine import generate_explanation
-from eiba.explain.query_builder import build_query
+from cleansight.common.schemas import LitterIndicators
+from cleansight.evidence.library import EvidenceEntry, load_evidence_library
+from cleansight.evidence.retriever import EvidenceRetriever
+from cleansight.explain.engine import generate_explanation
+from cleansight.explain.query_builder import build_query
 
 
 def test_load_evidence_library_has_entries():

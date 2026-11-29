@@ -26,7 +26,7 @@ def main() -> int:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out_path = REPORT_DIR / f"validation_{stamp}.md"
 
-    content = f"""# EIBA validation log — {stamp}
+    content = f"""# CleanSight validation log — {stamp}
 
 ## Environment check (exit code {env_code})
 

@@ -6,7 +6,7 @@ project maintains between observed data, model predictions, and
 evidence-based interpretation.
 """
 
-from eiba.common.schemas import DetectionResult, LitterIndicators
+from cleansight.common.schemas import DetectionResult, LitterIndicators
 
 
 def box_area(box_xyxy: tuple[float, float, float, float]) -> float:

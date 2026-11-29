@@ -17,7 +17,7 @@ import math
 
 import requests
 
-from eiba.common.logging_config import get_logger
+from cleansight.common.logging_config import get_logger
 
 logger = get_logger(__name__)
 
@@ -25,7 +25,7 @@ OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 OVERPASS_MIRROR_URL = "https://overpass.kumi.systems/api/interpreter"
 SEARCH_RADIUS_M = 500
 REQUEST_TIMEOUT_S = 20
-HEADERS = {"User-Agent": "EIBA-research-prototype/0.1 (local development, not deployed)"}
+HEADERS = {"User-Agent": "CleanSight-research-prototype/0.1 (local development, not deployed)"}
 
 # OSM tags that plausibly represent drainage/waterway features.
 WATERWAY_QUERY_TEMPLATE = """
