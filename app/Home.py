@@ -28,17 +28,37 @@ from cleansight.indicators.litter_indicators import compute_litter_indicators
 from cleansight.vision.detector import WasteDetector
 
 st.set_page_config(
-    page_title="CleanSight", layout="wide", page_icon="♻️", initial_sidebar_state="expanded"
+    page_title="CleanSight",
+    layout="wide",
+    page_icon=":material/eco:",
+    initial_sidebar_state="expanded",
 )
 
-st.title("♻️ CleanSight — Scan waste, get science-backed guidance")
+# Streamlit's native theme.font only accepts generic keywords (sans-serif/
+# serif/monospace), not an arbitrary typeface -- this is the one place the
+# design system needs scoped CSS rather than .streamlit/config.toml.
+st.markdown(
+    """
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+    html, body, [class*="st-"]:not([data-testid*="Icon"]) {
+        font-family: 'Inter', sans-serif;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.title("CleanSight — Scan waste, get science-backed guidance")
 st.caption(
     "Take a photo or upload one of any litter/waste item. CleanSight detects it, measures how "
     "much visible waste is in the frame, and shows disposal guidance grounded in cited evidence "
     "— never a diagnosis or a fabricated risk score."
 )
 
-scan_tab, details_tab = st.tabs(["🔍 Scan", "🔬 Evidence & how it works"])
+scan_tab, details_tab = st.tabs(["Scan", "Evidence & how it works"])
 
 with details_tab:
     with open("configs/model.yaml", encoding="utf-8") as f:
@@ -105,7 +125,10 @@ with st.sidebar:
     )
 
 with scan_tab:
-    with st.expander("📍 Add your location (optional) — adds rainfall and drainage context"):
+    with st.expander(
+        "Add your location (optional) — adds rainfall and drainage context",
+        icon=":material/location_on:",
+    ):
         st.caption(
             "Looks up recent rainfall (NASA POWER) and proximity to mapped drainage "
             "(OpenStreetMap). Both are public, best-effort lookups — shown as unavailable "
