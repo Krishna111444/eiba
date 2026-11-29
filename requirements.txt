@@ -24,3 +24,7 @@ requests
 responses
 sentence-transformers
 faiss-cpu
+fastapi
+uvicorn
+python-multipart
+httpx

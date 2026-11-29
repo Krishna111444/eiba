@@ -55,13 +55,16 @@ going through the indicator/evidence stages explicitly.
 ## Repository structure
 
 ```
-app/                    Streamlit UI only - no business logic
+web/                    Custom frontend (HTML/CSS/JS) - no business logic, calls api/
+api/                    FastAPI wrapper over cleansight/ - no business logic of its own
+app/                    Streamlit UI (research/debug) - no business logic
 cleansight/
   vision/                YOLO detector wrapper
   indicators/            Image-based litter indicators (LCR, counts)
   context/                NASA POWER (rainfall) + OSM/Overpass (drainage) lookups
   evidence/               Curated evidence library + FAISS/sentence-transformer retrieval
   explain/                Template-only, evidence-grounded explanation engine
+  pathways/               Vector-breeding environmental risk-factor index (not a disease map)
   i18n/                   Static multilingual template translations
   common/                 Shared schemas, logging
 data/
@@ -70,7 +73,7 @@ data/
   evidence_library/       Curated sources + PROVENANCE.md
   weights/                Cached model weights
 experiments/              Demo run reports + validation logs (generated)
-tests/                    Unit tests (20, all passing as of Day 4)
+tests/                    Unit tests (34, all passing)
 scripts/                  env_check, run_demo, run_validation, generate_demo_image
 configs/                  Model config (YAML)
 ```
@@ -118,6 +121,22 @@ python scripts/env_check.py
 ```
 
 ### Run the app
+
+Two interfaces exist, sharing the exact same `cleansight/` scientific logic
+through no code duplication - the web app calls it via `api/main.py`, a thin
+FastAPI wrapper with no logic of its own; the Streamlit app calls it directly.
+
+**Custom web app** (default, built for a real product look - custom
+HTML/CSS/JS frontend in `web/`, served by FastAPI):
+
+```powershell
+uvicorn api.main:app --port 8000
+```
+
+Then open <http://localhost:8000>.
+
+**Streamlit app** (kept for quick local research/debugging - the Technical
+details view, config JSON, etc.):
 
 ```powershell
 streamlit run app/Home.py

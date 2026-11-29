@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CleanSight - Environmental Intelligence</title>
+  <meta name="description" content="Scan waste, get science-backed guidance. Research prototype: never a diagnosis or a fabricated risk score." />
+  <link rel="icon" type="image/png" href="/assets/cleansight_icon_crop.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="topbar"></div>
+
+  <header class="site-header">
+    <div class="shell site-header__row">
+      <a class="brand" href="#top">
+        <img src="/assets/cleansight_icon_crop.png" alt="" class="brand__mark" />
+        <span class="brand__word">CleanSight</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <button class="nav__link is-active" data-panel="scan" type="button">Scan</button>
+        <button class="nav__link" data-panel="risk" type="button">Environmental Intelligence</button>
+        <button class="nav__link" data-panel="evidence" type="button">Evidence</button>
+      </nav>
+      <button class="nav__toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero shell">
+      <p class="kicker">Environmental Intelligence</p>
+      <h1 class="hero__title">See what's there.<br />Understand what it means.</h1>
+      <p class="hero__lede">
+        CleanSight detects visible waste, grounds any environmental-health statement in cited
+        scientific evidence, and never fabricates a diagnosis or a risk score. A research
+        prototype, built to be scientifically honest first.
+      </p>
+      <div class="hero__stats">
+        <div class="stat">
+          <span class="stat__value">6</span>
+          <span class="stat__label">waste categories detected</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value">5</span>
+          <span class="stat__label">provenance-tracked sources</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value">4</span>
+          <span class="stat__label">languages supported</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SCAN PANEL ===================== -->
+    <section class="panel is-active shell" id="panel-scan" data-panel-section>
+      <div class="panel-grid">
+        <div class="card upload-card">
+          <h2 class="card__title">Scan a photo</h2>
+          <p class="card__hint">Upload or drag in an image of litter or waste. Detection runs locally.</p>
+
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload an image">
+            <input type="file" id="fileInput" accept="image/png, image/jpeg" hidden />
+            <svg class="dropzone__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 16V4m0 0 4 4m-4-4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <p class="dropzone__text"><strong>Click to upload</strong> or drag an image here</p>
+            <p class="dropzone__meta">JPG or PNG</p>
+          </div>
+
+          <details class="options">
+            <summary>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-7-4.35-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.65-9.5 9-9.5 9Z" stroke="currentColor" stroke-width="1.5"/></svg>
+              Add your location (optional) - adds rainfall and drainage context
+            </summary>
+            <div class="options__body">
+              <p class="muted">Looks up recent rainfall (NASA POWER) and proximity to mapped drainage (OpenStreetMap). Public, best-effort lookups - shown as unavailable if the data can't be retrieved.</p>
+              <div class="field-row">
+                <label>Latitude <input type="number" id="scanLat" step="0.0001" placeholder="e.g. 14.1646" /></label>
+                <label>Longitude <input type="number" id="scanLon" step="0.0001" placeholder="e.g. 77.8107" /></label>
+              </div>
+            </div>
+          </details>
+
+          <div class="field-row field-row--lang">
+            <label>Output language
+              <select id="langSelect"></select>
+            </label>
+          </div>
+
+          <button class="btn btn--primary" id="scanButton" type="button" disabled>Run scan</button>
+        </div>
+
+        <div class="card result-card" id="resultCard" hidden>
+          <h2 class="card__title">Observed data</h2>
+          <div class="image-stage">
+            <canvas id="overlayCanvas"></canvas>
+          </div>
+          <p class="muted" id="modelCaption"></p>
+
+          <div class="tier" id="indicatorsTier">
+            <h3 class="tier__title">Image-based indicators <span class="tier__badge">measured, not a risk score</span></h3>
+            <div class="stat-grid" id="statGrid"></div>
+          </div>
+
+          <div class="tier" id="contextTier" hidden>
+            <h3 class="tier__title">Environmental context</h3>
+            <div class="stat-grid" id="contextGrid"></div>
+            <p class="muted">Context only - not a risk assessment. No causal link between rainfall/drainage proximity and the detected waste is implied here.</p>
+          </div>
+
+          <div class="tier" id="evidenceTier">
+            <h3 class="tier__title">Evidence-based interpretation</h3>
+            <div id="evidenceOutput"></div>
+          </div>
+
+          <div class="tier" id="recommendationsTier" hidden>
+            <h3 class="tier__title" id="recommendationsHeading">Recommendations</h3>
+            <ul class="recommend-list" id="recommendList"></ul>
+          </div>
+        </div>
+
+        <div class="card result-card result-card--empty" id="emptyState">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="empty-icon"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <p>Upload a photo to see detection results, measured indicators, and cited evidence here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== RISK MAP PANEL ===================== -->
+    <section class="panel shell" id="panel-risk" data-panel-section hidden>
+      <h2 class="section-title">Environmental vector-breeding risk-factor map</h2>
+      <p class="section-lede">Compares real rainfall and drainage-proximity data across locations using a transparent, cited scoring method.</p>
+
+      <div class="callout callout--warning">
+        <strong>This is NOT a disease, infection, or contagion map.</strong> It estimates how
+        favourable a location's rainfall and drainage conditions are for disease-vector breeding
+        habitat, based on published research - the same category of model public-health agencies
+        use to prioritise where to inspect, never a substitute for actual surveillance, case
+        data, or pathogen testing. No waste-scan or health data exists for any location in this
+        prototype; the waste-density component is always reported as unavailable until
+        CleanSight has real community scan data to draw on.
+      </div>
+
+      <div class="panel-grid panel-grid--risk">
+        <div class="card">
+          <h3 class="card__title">Choose locations to compare</h3>
+          <div class="chip-select" id="locationChips"></div>
+          <details class="options">
+            <summary>Add a custom location</summary>
+            <div class="options__body">
+              <div class="field-row">
+                <label>Label <input type="text" id="customLocName" placeholder="e.g. My town" /></label>
+              </div>
+              <div class="field-row">
+                <label>Latitude <input type="number" id="customLocLat" step="0.0001" /></label>
+                <label>Longitude <input type="number" id="customLocLon" step="0.0001" /></label>
+              </div>
+              <button class="btn btn--secondary" id="addCustomLoc" type="button">Add location</button>
+            </div>
+          </details>
+          <button class="btn btn--primary" id="fetchRiskButton" type="button">Fetch environmental data and compute the index</button>
+        </div>
+
+        <div class="card">
+          <h3 class="card__title">Map</h3>
+          <div id="riskMap" class="leaflet-box"></div>
+        </div>
+      </div>
+
+      <div class="card" id="riskResultsCard" hidden>
+        <h3 class="card__title">Comparison</h3>
+        <div class="table-wrap">
+          <table class="data-table" id="riskTable"></table>
+        </div>
+        <p class="muted">"Components available" counts how many of rainfall, drainage proximity, and observed waste density actually had data - a score built from 1 of 3 components is a weaker signal than one built from all 3.</p>
+      </div>
+
+      <div class="card">
+        <h3 class="card__title">Methodology and citations</h3>
+        <ul class="method-list">
+          <li><strong>Rainfall</strong> (NASA POWER): higher recent rainfall increases standing-water potential where drainage is blocked or absent. Cited to Tearfund &amp; Resource Futures (2023), <em>Plastic Pollution and Flooding</em>.</li>
+          <li><strong>Drainage proximity</strong> (OpenStreetMap/Overpass): proximity to a mapped drain makes that drain's water state relevant, not a claim that it is blocked. Cited to Castro et al. (2010), on stagnant drainage water and mosquito larval development in Dar es Salaam.</li>
+          <li><strong>Observed waste density</strong>: would use CleanSight's own community scan data once that exists; always unavailable today.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== EVIDENCE PANEL ===================== -->
+    <section class="panel shell" id="panel-evidence" data-panel-section hidden>
+      <h2 class="section-title">Evidence &amp; how it works</h2>
+
+      <div class="card">
+        <h3 class="card__title">Detection model</h3>
+        <p id="modelInfoText" class="muted">Loading...</p>
+        <div class="callout callout--warning" id="modelWarning"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card__title">Evidence library (provenance-tracked)</h3>
+        <p class="muted">Every scientific statement CleanSight shows is either a direct measurement, or one of the passages below with its source - never free-generated text.</p>
+        <div id="evidenceLibrary" class="accordion"></div>
+      </div>
+
+      <details class="options">
+        <summary>For developers and researchers (reproducibility)</summary>
+        <div class="options__body">
+          <p class="muted">Run <code>python scripts/run_validation.py</code> to regenerate a timestamped environment-check + test-suite log under <code>experiments/validation_log/</code>. Run <code>python scripts/run_demo.py</code> for a full-pipeline demonstration report under <code>experiments/</code>. Full model configuration, weights path, and dataset provenance are documented in the project README and <code>experiments/</code> reports.</p>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell site-footer__row">
+      <p>CleanSight is a research prototype demonstrating an architecture, not a validated waste-detection or health-risk tool.</p>
+      <p class="muted">Never diagnoses disease or infers pathogens from images. Never fabricates an environmental risk score.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

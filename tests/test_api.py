@@ -1,0 +1,94 @@
+"""Smoke tests for the FastAPI layer (api/main.py). These check that the API
+wraps cleansight/ correctly -- they are not a second copy of the scientific
+logic tests, which already live in test_evidence.py, test_detector.py, etc.
+"""
+
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from api.main import app
+
+client = TestClient(app)
+
+
+def test_health():
+    r = client.get("/api/health")
+    assert r.status_code == 200
+    assert r.json()["status"] == "ok"
+
+
+def test_languages_includes_all_four():
+    r = client.get("/api/languages")
+    assert r.status_code == 200
+    codes = set(r.json().keys())
+    assert codes == {"en", "hi", "te", "ta"}
+
+
+def test_model_info():
+    r = client.get("/api/model-info")
+    assert r.status_code == 200
+    body = r.json()
+    assert "detector" in body
+    assert "research prototype" in body["note"].lower()
+
+
+def test_evidence_has_entries():
+    r = client.get("/api/evidence")
+    assert r.status_code == 200
+    entries = r.json()
+    assert len(entries) >= 5
+    assert all("citation" in e for e in entries)
+
+
+def test_scan_zero_detection_does_not_fabricate():
+    # A synthetic noise image should not be interpreted as containing waste;
+    # the response must say so explicitly rather than inventing evidence.
+    from PIL import Image
+    import io
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+    arr = rng.integers(0, 255, (64, 64, 3), dtype="uint8")
+    buf = io.BytesIO()
+    Image.fromarray(arr).save(buf, format="JPEG")
+    buf.seek(0)
+
+    r = client.post(
+        "/api/scan",
+        files={"image": ("noise.jpg", buf, "image/jpeg")},
+        data={"lang": "en"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    if body["model_predictions"]["count"] == 0:
+        assert body["evidence_based_interpretation"]["is_grounded"] is False
+        assert "No waste was detected" in body["evidence_based_interpretation"]["text"]
+        assert body["recommendations"] == {}
+
+
+def test_scan_rejects_unsupported_language():
+    from PIL import Image
+    import io
+
+    buf = io.BytesIO()
+    Image.new("RGB", (32, 32)).save(buf, format="JPEG")
+    buf.seek(0)
+    r = client.post(
+        "/api/scan",
+        files={"image": ("x.jpg", buf, "image/jpeg")},
+        data={"lang": "fr"},
+    )
+    assert r.status_code == 400
+
+
+def test_risk_index_endpoint_shape():
+    r = client.post(
+        "/api/risk-index",
+        json={"locations": [{"name": "Test", "lat": 14.1646, "lon": 77.8107}]},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert len(body) == 1
+    assert "disclaimer" in body[0]
+    assert "not a measurement of disease" in body[0]["disclaimer"].lower()
