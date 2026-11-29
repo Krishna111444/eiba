@@ -187,7 +187,7 @@ pytest tests/ -v
 - **Day 3** — evidence-grounded explanation engine: 5-source curated,
   provenance-verified evidence library; sentence-transformers + FAISS
   retrieval with a similarity threshold; template-only text assembly (no
-  generative LLM in this path); English/Hindi/Telugu output for fixed
+  generative LLM in this path); English/Hindi/Telugu/Tamil output for fixed
   template strings (evidence citations always stay in English). Done.
 - **Day 4** — integration (minimal Research mode exposing model config,
   runtime environment, and the evidence library for transparency),
