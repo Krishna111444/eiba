@@ -27,11 +27,26 @@ from cleansight.explain.engine import generate_explanation
 from cleansight.explain.recommendations import get_recommendations
 from cleansight.i18n.translations import SUPPORTED_LANGUAGES, translate
 from cleansight.indicators.litter_indicators import compute_litter_indicators
+from cleansight.pathways.pathogen_context import get_pathogen_context
 from cleansight.pathways.risk_index import compute_vector_breeding_risk_factor
 from cleansight.vision.detector import WasteDetector
 
 LOGO_DIR = Path(__file__).resolve().parent.parent / "logo"
 ICON_PATH = LOGO_DIR / "cleansight_icon_crop.png"  # tightly cropped mark, transparent background
+
+
+@st.cache_data
+def _demo_lcr_norm_sample():
+    """Illustrative litter-coverage-ratio distribution for a social-norm comparison.
+
+    CleanSight does not yet persist real scan results (see the Waste Density
+    Map tab), so there is no real community distribution to compare against
+    yet. This is a fixed-seed synthetic sample standing in for one, used only
+    to preview the norm-message feature - never shown as if it were real
+    community data.
+    """
+    rng = np.random.default_rng(7)
+    return rng.gamma(shape=2.0, scale=4.0, size=200)  # right-skewed: most scans mostly clean, a long litter tail
 
 st.set_page_config(
     page_title="CleanSight",
@@ -317,6 +332,65 @@ with scan_tab:
                 st.subheader(translate("recommendations_heading", lang_code))
                 for category, text in recommendations.items():
                     st.write(f"- **{category}**: {text}")
+
+        if indicators.item_count > 0:
+            st.write("")
+            with st.container(border=True):
+                st.subheader("Pathogens and disease context")
+                st.caption(
+                    "General, scientifically documented associations for the waste "
+                    "*categories* detected - not a diagnosis of this photo. CleanSight "
+                    "cannot detect a pathogen or disease in an image; it can only "
+                    "surface what the cited evidence below says is generally "
+                    "documented for this kind of waste."
+                )
+                categories_detected = list(indicators.category_counts.keys())
+                pathogen_context = get_pathogen_context(categories_detected)
+                if not pathogen_context:
+                    st.info(
+                        "No cited pathogen/disease associations in the current evidence "
+                        "library apply to the detected categories "
+                        f"({', '.join(categories_detected)})."
+                    )
+                else:
+                    for category, context_entries in pathogen_context.items():
+                        st.markdown(f"**{category}**")
+                        for entry in context_entries:
+                            with st.expander(entry.citation):
+                                st.write(entry.text)
+                                st.caption(f"Evidence strength: {entry.evidence_strength}")
+                                st.caption(entry.url)
+
+            st.write("")
+            with st.container(border=True):
+                st.subheader("How this compares")
+                st.warning(
+                    "Demo feature: CleanSight does not yet save scan results, so there "
+                    "is no real community data to compare against. The percentile below "
+                    "is computed against a fixed, synthetic illustrative sample, not "
+                    "real nearby scans. Treat it as a preview of the feature, not a "
+                    "real social statistic."
+                )
+                demo_sample = _demo_lcr_norm_sample()
+                percentile = float((demo_sample < indicators.litter_coverage_ratio).mean() * 100)
+                cleaner_than_pct = 100 - percentile
+                st.metric(
+                    "This scan's litter coverage vs. the illustrative sample",
+                    f"{percentile:.0f}th percentile",
+                    help="Higher means more litter than most of the illustrative sample.",
+                )
+                st.write(
+                    f"In this illustrative sample, {cleaner_than_pct:.0f}% of scans showed "
+                    "less litter than this one."
+                )
+                st.caption(
+                    "Why show this at all: Cialdini, Reno & Kallgren (1990) found across "
+                    "five field experiments that making a descriptive norm salient - "
+                    "showing people how a setting's condition compares to others - "
+                    "measurably changed littering behaviour, distinct from simply warning "
+                    "that littering is harmful. Journal of Personality and Social "
+                    "Psychology, 58(6):1015-1026."
+                )
     else:
         st.info("Take a photo or upload an image above to scan it.")
 
