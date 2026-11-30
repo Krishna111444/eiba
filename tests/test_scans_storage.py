@@ -1,4 +1,5 @@
 from cleansight.storage.scans import (
+    _resolve_url,
     count_located_scans,
     count_scans,
     get_lcr_sample,
@@ -100,3 +101,36 @@ def test_category_counts_round_trip_as_a_dict(tmp_path):
     assert located == 2
     [scan] = get_located_scans(db_path=db_path)
     assert scan.category_counts == {"plastic": 2, "paper": 1}
+
+
+def test_resolve_url_prefers_explicit_path_over_database_url_env_var(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://example-should-not-be-used")
+
+    url = _resolve_url(tmp_path / "scans.db")
+
+    assert url.startswith("sqlite:///")
+
+
+def test_resolve_url_falls_back_to_database_url_env_var_when_no_path_given(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:pw@example.invalid/db")
+
+    url = _resolve_url(None)
+
+    assert url == "postgresql://user:pw@example.invalid/db"
+
+
+def test_resolve_url_defaults_to_local_sqlite_without_database_url(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+
+    url = _resolve_url(None)
+
+    assert url.startswith("sqlite:///")
+    assert "data" in url and "community" in url
+
+
+def test_record_scan_works_through_a_bare_string_sqlite_path(tmp_path):
+    db_path_str = str(tmp_path / "scans.db")
+
+    record_scan(litter_coverage_ratio=1.5, item_count=1, category_counts={}, db_path=db_path_str)
+
+    assert count_scans(db_path=db_path_str) == 1

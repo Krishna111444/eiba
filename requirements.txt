@@ -29,3 +29,11 @@ fastapi
 uvicorn
 python-multipart
 httpx
+
+# Community-scan persistence (cleansight/storage/): SQLAlchemy Core talks to
+# a local SQLite file by default, or a Postgres database (e.g. a free Neon
+# project) when the DATABASE_URL environment variable / Streamlit secret is
+# set -- psycopg2-binary is the driver for that second case, unused but
+# harmless to install otherwise.
+sqlalchemy
+psycopg2-binary

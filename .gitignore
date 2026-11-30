@@ -38,5 +38,8 @@ Thumbs.db
 .env
 .streamlit/secrets.toml
 
+# Word lock files (created while a .docx is open for editing)
+~$*.docx
+
 # Community scan database (user-generated runtime data)
 data/community/

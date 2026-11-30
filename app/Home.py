@@ -9,6 +9,7 @@ feature.
 """
 
 import hashlib
+import os
 import sys
 import uuid
 from pathlib import Path
@@ -21,6 +22,17 @@ import yaml
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+# If a DATABASE_URL secret is configured (Settings > Secrets on Streamlit
+# Community Cloud, or .streamlit/secrets.toml locally), use it for durable
+# community-scan storage (see cleansight/storage/scans.py) instead of the
+# local SQLite fallback. st.secrets raises if no secrets file exists at
+# all, which is the normal case for local development without one.
+if "DATABASE_URL" not in os.environ:
+    try:
+        os.environ["DATABASE_URL"] = st.secrets["DATABASE_URL"]
+    except Exception:  # noqa: BLE001 - no secrets.toml at all is the normal local case
+        pass
 
 from cleansight.context import get_environmental_context
 from cleansight.evidence.library import load_evidence_library
