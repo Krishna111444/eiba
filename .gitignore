@@ -37,3 +37,6 @@ Thumbs.db
 # Secrets
 .env
 .streamlit/secrets.toml
+
+# Community scan database (user-generated runtime data)
+data/community/

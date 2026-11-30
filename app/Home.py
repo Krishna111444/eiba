@@ -8,6 +8,7 @@ visitor should never have to go hunting through a side panel to find a
 feature.
 """
 
+import hashlib
 import sys
 import uuid
 from pathlib import Path
@@ -34,6 +35,15 @@ from cleansight.pathways.research_insights import (
     load_location_risk_comparison,
 )
 from cleansight.pathways.risk_index import compute_vector_breeding_risk_factor
+from cleansight.storage.scans import (
+    MIN_LOCATED_SAMPLES_FOR_DENSITY_MAP,
+    MIN_SAMPLES_FOR_COMMUNITY_COMPARISON,
+    count_located_scans,
+    get_lcr_sample,
+    get_located_scans,
+    get_mean_lcr_near,
+    record_scan,
+)
 from cleansight.vision.detector import WasteDetector
 from cleansight.vision.visualize import CATEGORY_COLORS, draw_detection_boxes
 
@@ -240,11 +250,18 @@ def load_retriever() -> EvidenceRetriever:
     return EvidenceRetriever()
 
 
+_located_scan_count = count_located_scans()
+_density_tab_label = (
+    "Waste Density Map"
+    if _located_scan_count >= MIN_LOCATED_SAMPLES_FOR_DENSITY_MAP
+    else "Waste Density Map (demo)"
+)
+
 scan_tab, risk_map_tab, density_map_tab, insights_tab, details_tab = st.tabs(
     [
         "Scan",
         "Environmental Risk Map",
-        "Waste Density Map (demo)",
+        _density_tab_label,
         "Research Insights",
         "Evidence & how it works",
     ]
@@ -379,6 +396,37 @@ with scan_tab:
                     "rainfall/drainage proximity and the detected waste is implied here."
                 )
 
+            st.divider()
+            contribute = st.checkbox(
+                "Help build real community data: save this scan's litter-coverage "
+                "ratio and detected categories anonymously",
+                value=False,
+                help=(
+                    "Never stores your photo. If you provided a location above, it is "
+                    "stored too, rounded to roughly 100 m, so an individual spot can't "
+                    "be pinpointed. This is what turns the 'How this compares' panel, "
+                    "the Waste Density Map, and the risk map's third component from "
+                    "demo placeholders into real community statistics."
+                ),
+            )
+            scan_hash = hashlib.sha256(image.tobytes()).hexdigest()
+            recorded_hashes = st.session_state.setdefault("recorded_scan_hashes", set())
+            if contribute and scan_hash not in recorded_hashes:
+                record_scan(
+                    litter_coverage_ratio=indicators.litter_coverage_ratio,
+                    item_count=indicators.item_count,
+                    category_counts=indicators.category_counts,
+                    lat=lat if use_location else None,
+                    lon=lon if use_location else None,
+                    rainfall_mm=context.rainfall_mm if context else None,
+                    nearest_drainage_m=context.nearest_drainage_m if context else None,
+                    language=lang_code,
+                )
+                recorded_hashes.add(scan_hash)
+                st.success("Saved anonymously. Thank you - this is now part of the real community dataset.")
+            elif contribute:
+                st.caption("Already saved for this image.")
+
         st.write("")
         with st.container(border=True):
             st.subheader("Evidence-based interpretation")
@@ -434,23 +482,37 @@ with scan_tab:
             st.write("")
             with st.container(border=True):
                 st.subheader("How this compares")
-                st.warning(
-                    "Demo feature: CleanSight does not yet save scan results, so there "
-                    "is no real community data to compare against. The percentile below "
-                    "is computed against a fixed, synthetic illustrative sample, not "
-                    "real nearby scans. Treat it as a preview of the feature, not a "
-                    "real social statistic."
+                real_sample = get_lcr_sample()
+                using_real_data = len(real_sample) >= MIN_SAMPLES_FOR_COMMUNITY_COMPARISON
+                if using_real_data:
+                    st.success(
+                        f"Based on {len(real_sample)} real, anonymously contributed community "
+                        "scans - not a synthetic sample."
+                    )
+                    comparison_sample = real_sample
+                    sample_label = "real community scans"
+                else:
+                    st.warning(
+                        f"Only {len(real_sample)} real community scan(s) saved so far "
+                        f"(need at least {MIN_SAMPLES_FOR_COMMUNITY_COMPARISON} for a real "
+                        "comparison). The percentile below is computed against a fixed, "
+                        "synthetic illustrative sample instead. Check the box above to "
+                        "contribute a real one. Treat this as a preview of the feature, "
+                        "not a real social statistic, until enough real scans exist."
+                    )
+                    comparison_sample = _demo_lcr_norm_sample()
+                    sample_label = "illustrative sample"
+                percentile = float(
+                    (np.asarray(comparison_sample) < indicators.litter_coverage_ratio).mean() * 100
                 )
-                demo_sample = _demo_lcr_norm_sample()
-                percentile = float((demo_sample < indicators.litter_coverage_ratio).mean() * 100)
                 cleaner_than_pct = 100 - percentile
                 st.metric(
-                    "This scan's litter coverage vs. the illustrative sample",
+                    f"This scan's litter coverage vs. the {sample_label}",
                     f"{percentile:.0f}th percentile",
-                    help="Higher means more litter than most of the illustrative sample.",
+                    help=f"Higher means more litter than most of the {sample_label}.",
                 )
                 st.write(
-                    f"In this illustrative sample, {cleaner_than_pct:.0f}% of scans showed "
+                    f"In this {sample_label}, {cleaner_than_pct:.0f}% of scans showed "
                     "less litter than this one."
                 )
                 st.caption(
@@ -471,14 +533,22 @@ with risk_map_tab:
         "transparent, cited scoring method."
     )
 
+    _located_count_for_risk_tab = count_located_scans()
     st.warning(
         "This is NOT a disease, infection, or contagion map. It estimates how favourable a "
         "location's rainfall and drainage conditions are for disease-vector breeding habitat, "
         "based on published research (see the citations below) - the same category of model "
         "public-health agencies use to prioritise where to inspect, not a substitute for actual "
-        "surveillance, case data, or pathogen testing. No waste-scan or health data exists for "
-        "any location in this prototype; the waste-density component below is always reported "
-        "as unavailable until CleanSight has real community scan data to draw on."
+        "surveillance, case data, or pathogen testing. "
+        + (
+            "No community waste-scan data has been contributed yet, so the waste-density "
+            "component below is always reported as unavailable; contribute a scan in the "
+            "Scan tab to start changing that."
+            if _located_count_for_risk_tab == 0
+            else f"The waste-density component below is computed from {_located_count_for_risk_tab} "
+            "real, anonymously contributed community scan(s) near each location, and is "
+            "reported as unavailable only where none fall nearby."
+        )
     )
 
     PRESET_LOCATIONS = {
@@ -524,16 +594,18 @@ with risk_map_tab:
         for name, (loc_lat, loc_lon) in risk_locations.items():
             with st.spinner(f"Looking up rainfall and drainage context for {name}..."):
                 loc_context = get_environmental_context(loc_lat, loc_lon)
+            observed_density = get_mean_lcr_near(loc_lat, loc_lon)
             risk = compute_vector_breeding_risk_factor(
                 rainfall_mm=loc_context.rainfall_mm,
                 nearest_drainage_m=loc_context.nearest_drainage_m,
-                litter_coverage_ratio_pct=None,
+                litter_coverage_ratio_pct=observed_density,
             )
             rows.append(
                 {
                     "Location": name,
                     "Rainfall (mm)": loc_context.rainfall_mm,
                     "Nearest drainage (m)": loc_context.nearest_drainage_m,
+                    "Observed waste density (mean LCR %)": observed_density,
                     "Components available": f"{risk.components_available}/3",
                     "Composite score (0-100)": risk.composite_score_0_to_100,
                     "Band": risk.band,
@@ -570,8 +642,10 @@ with risk_map_tab:
             "makes that drain's water state relevant, not a claim that it is blocked. Cited to "
             "Castro et al. (2010), on stagnant drainage water and mosquito larval development "
             "in Dar es Salaam.\n"
-            "- **Observed waste density**: would use CleanSight's own community scan data once "
-            "that exists; always unavailable today."
+            "- **Observed waste density**: the mean litter-coverage ratio of real, "
+            "anonymously contributed CleanSight scans recorded near each location "
+            "(roughly 15-17 km in each direction); reported as unavailable where no "
+            "contributed scan falls nearby."
         )
     else:
         st.info("Press the button above to fetch real environmental data for the selected locations.")
@@ -584,42 +658,62 @@ with density_map_tab:
         "drainage conditions."
     )
 
-    st.warning(
-        "This tab shows illustrative demo data, not real reports. CleanSight does not yet save "
-        "scan locations anywhere - every scan today is processed and discarded, so there is no "
-        "real waste-density data to show yet. The points below are synthetic placeholders, "
-        "generated to preview what this map will look like once community scanning with location "
-        "tagging is built and people start using it. Treat every number on this map as fictional."
-    )
+    def _color_for(pct):
+        if pct < 34:
+            return "#48765B"  # low - sage/forest green
+        if pct < 67:
+            return "#C28C62"  # medium - earth
+        return "#A64742"  # high - muted red
 
-    @st.cache_data
-    def _demo_waste_density_points():
-        rng = np.random.default_rng(42)  # fixed seed: same illustrative layout on every reload
-        center_lat, center_lon = 14.1646, 77.8107  # Puttaparthi, reused only as a plausible center
-        n = 14
-        lats = center_lat + rng.normal(0, 0.06, n)
-        lons = center_lon + rng.normal(0, 0.06, n)
-        density = rng.integers(5, 95, n)
+    located_scans = get_located_scans()
+    using_real_density_data = len(located_scans) >= MIN_LOCATED_SAMPLES_FOR_DENSITY_MAP
 
-        def color_for(pct):
-            if pct < 34:
-                return "#48765B"  # low - sage/forest green
-            if pct < 67:
-                return "#C28C62"  # medium - earth
-            return "#A64742"  # high - muted red
-
-        return pd.DataFrame(
+    if using_real_density_data:
+        st.success(
+            f"Showing {len(located_scans)} real, anonymously contributed, located community "
+            "scans - not synthetic data."
+        )
+        real_points = pd.DataFrame(
             {
-                "lat": lats,
-                "lon": lons,
-                "demo_waste_density_pct": density,
-                "size": density * 6,
-                "color": [color_for(p) for p in density],
+                "lat": [s.lat for s in located_scans],
+                "lon": [s.lon for s in located_scans],
+                "litter_coverage_ratio_pct": [s.litter_coverage_ratio for s in located_scans],
+                "size": [min(s.litter_coverage_ratio, 20) * 30 + 40 for s in located_scans],
+                "color": [_color_for(s.litter_coverage_ratio) for s in located_scans],
             }
         )
+        st.map(real_points, latitude="lat", longitude="lon", size="size", color="color", zoom=10)
+        legend_labels = ("Low (&lt;34% LCR)", "Medium (34-66% LCR)", "High (67%+ LCR)")
+    else:
+        st.warning(
+            f"Only {len(located_scans)} located real scan(s) contributed so far (need at least "
+            f"{MIN_LOCATED_SAMPLES_FOR_DENSITY_MAP} to show a real map). The points below are "
+            "synthetic placeholders previewing what this map looks like once enough people have "
+            "scanned with a location and opted in on the Scan tab. Treat every number here as "
+            "fictional until the map switches to real data automatically."
+        )
 
-    demo_points = _demo_waste_density_points()
-    st.map(demo_points, latitude="lat", longitude="lon", size="size", color="color", zoom=10)
+        @st.cache_data
+        def _demo_waste_density_points():
+            rng = np.random.default_rng(42)  # fixed seed: same illustrative layout on every reload
+            center_lat, center_lon = 14.1646, 77.8107  # Puttaparthi, reused only as a plausible center
+            n = 14
+            lats = center_lat + rng.normal(0, 0.06, n)
+            lons = center_lon + rng.normal(0, 0.06, n)
+            density = rng.integers(5, 95, n)
+            return pd.DataFrame(
+                {
+                    "lat": lats,
+                    "lon": lons,
+                    "demo_waste_density_pct": density,
+                    "size": density * 6,
+                    "color": [_color_for(p) for p in density],
+                }
+            )
+
+        demo_points = _demo_waste_density_points()
+        st.map(demo_points, latitude="lat", longitude="lon", size="size", color="color", zoom=10)
+        legend_labels = ("Low (demo: &lt;34%)", "Medium (demo: 34-66%)", "High (demo: 67%+)")
 
     def _legend_swatch(color: str, label: str) -> str:
         return (
@@ -629,20 +723,19 @@ with density_map_tab:
         )
 
     legend_col1, legend_col2, legend_col3 = st.columns(3)
-    legend_col1.markdown(_legend_swatch("#48765B", "Low (demo: &lt;34%)"), unsafe_allow_html=True)
-    legend_col2.markdown(_legend_swatch("#C28C62", "Medium (demo: 34-66%)"), unsafe_allow_html=True)
-    legend_col3.markdown(_legend_swatch("#A64742", "High (demo: 67%+)"), unsafe_allow_html=True)
+    legend_col1.markdown(_legend_swatch("#48765B", legend_labels[0]), unsafe_allow_html=True)
+    legend_col2.markdown(_legend_swatch("#C28C62", legend_labels[1]), unsafe_allow_html=True)
+    legend_col3.markdown(_legend_swatch("#A64742", legend_labels[2]), unsafe_allow_html=True)
 
-    with st.expander("What would make this real"):
-        st.write(
-            "1. Every scan that includes a location would need to save (not the photo itself, "
-            "just coordinates, the litter coverage ratio, and category counts) to a small local "
-            "database.\n"
-            "2. This map would then aggregate real saved scans by area instead of generating "
-            "synthetic points.\n"
-            "3. Users would need to be told, before scanning, that providing a location makes "
-            "that scan's waste-density numbers (never the photo) visible on this shared map."
-        )
+    if not using_real_density_data:
+        with st.expander("What makes this real"):
+            st.write(
+                "Check 'Help build real community data' on the Scan tab after scanning with a "
+                "location provided. Once at least "
+                f"{MIN_LOCATED_SAMPLES_FOR_DENSITY_MAP} located scans have been contributed, "
+                "this map switches to showing them directly - coordinates rounded to roughly "
+                "100 m, never the photo itself."
+            )
 
 with insights_tab:
     st.subheader("How a scan becomes guidance")
