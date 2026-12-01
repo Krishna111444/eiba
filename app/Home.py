@@ -9,6 +9,7 @@ feature.
 """
 
 import hashlib
+import json
 import os
 import sys
 import uuid
@@ -47,10 +48,12 @@ from cleansight.pathways.research_insights import (
     load_location_risk_comparison,
 )
 from cleansight.pathways.risk_index import compute_vector_breeding_risk_factor
+from cleansight.storage.export import DATA_DICTIONARY, LICENSE_NOTE, scans_to_csv, scans_to_geojson
 from cleansight.storage.scans import (
     MIN_LOCATED_SAMPLES_FOR_DENSITY_MAP,
     MIN_SAMPLES_FOR_COMMUNITY_COMPARISON,
     count_located_scans,
+    count_scans,
     get_lcr_sample,
     get_located_scans,
     get_mean_lcr_near,
@@ -269,12 +272,13 @@ _density_tab_label = (
     else "Waste Density Map (demo)"
 )
 
-scan_tab, risk_map_tab, density_map_tab, insights_tab, details_tab = st.tabs(
+scan_tab, risk_map_tab, density_map_tab, insights_tab, open_data_tab, details_tab = st.tabs(
     [
         "Scan",
         "Environmental Risk Map",
         _density_tab_label,
         "Research Insights",
+        "Open Data",
         "Evidence & how it works",
     ]
 )
@@ -888,6 +892,75 @@ with insights_tab:
             "lookups, 1 of 3 components available for both locations - drainage and observed "
             "waste density were both unavailable at lookup time). Composite scores are not "
             "comparable with full confidence until more components are available for both."
+        )
+
+with open_data_tab:
+    st.subheader("Open data export")
+    st.caption(
+        "Every scan recorded through the opt-in checkbox on the Scan tab, exported in two "
+        "standard formats a municipal office, NGO, or researcher can pull directly into a "
+        "system they already run, instead of adopting this app."
+    )
+
+    _open_data_scans = get_located_scans()
+    _total_scan_count = count_scans()
+
+    m1, m2 = st.columns(2)
+    m1.metric("Total scans recorded (located + unlocated)", _total_scan_count)
+    m2.metric("Located scans in this export", len(_open_data_scans))
+
+    if not _open_data_scans:
+        st.info(
+            "No located scans recorded yet. Downloads below will still work once scans exist "
+            "- they are generated live from the same storage every other tab reads from."
+        )
+
+    st.write("")
+    dl_col1, dl_col2 = st.columns(2)
+    with dl_col1:
+        st.download_button(
+            "Download GeoJSON",
+            data=json.dumps(scans_to_geojson(_open_data_scans), indent=2),
+            file_name="cleansight_scans.geojson",
+            mime="application/geo+json",
+            use_container_width=True,
+        )
+        st.caption("A GeoJSON FeatureCollection - opens directly in QGIS, ArcGIS, or HDX's map preview.")
+    with dl_col2:
+        st.download_button(
+            "Download CSV",
+            data=scans_to_csv(_open_data_scans),
+            file_name="cleansight_scans.csv",
+            mime="text/csv",
+            use_container_width=True,
+        )
+        st.caption("One row per scan - opens in any spreadsheet or statistics tool.")
+
+    st.write("")
+    with st.container(border=True):
+        st.markdown("**Why this exists**")
+        st.write(
+            "SDG Indicator 11.6.1 (UN-Habitat) tracks the proportion of municipal solid waste "
+            "collected and managed in controlled facilities - one of the most poorly measured "
+            "SDG indicators globally, because most municipalities have no systematic way to "
+            "observe uncollected or mismanaged waste on the ground. A geolocated, photo-verified, "
+            "privacy-respecting crowdsourced dataset is a concrete contribution toward that "
+            "measurement gap - but only if the data itself is portable, documented, and openly "
+            "licensed rather than locked inside one app."
+        )
+
+    with st.expander("Data dictionary and licence"):
+        st.caption(LICENSE_NOTE)
+        st.table(pd.DataFrame(DATA_DICTIONARY.items(), columns=["Field", "Description"]))
+
+    with st.expander("Programmatic access (API)"):
+        st.write(
+            "The same exports are available over HTTP for machine-to-machine ingestion, via "
+            "`api/main.py` (run with `uvicorn api.main:app --reload --port 8000`):"
+        )
+        st.code(
+            "GET /api/open-data/geojson\nGET /api/open-data/csv",
+            language="text",
         )
 
 with details_tab:

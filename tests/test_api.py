@@ -41,6 +41,24 @@ def test_evidence_has_entries():
     assert all("citation" in e for e in entries)
 
 
+def test_open_data_geojson_is_a_valid_feature_collection():
+    r = client.get("/api/open-data/geojson")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["type"] == "FeatureCollection"
+    assert "license" in body["metadata"]
+    assert isinstance(body["features"], list)
+
+
+def test_open_data_csv_has_the_documented_header():
+    r = client.get("/api/open-data/csv")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/csv")
+    header_line = r.text.splitlines()[0]
+    assert "litter_coverage_ratio" in header_line
+    assert "category_counts" in header_line
+
+
 def test_scan_zero_detection_does_not_fabricate():
     # A synthetic noise image should not be interpreted as containing waste;
     # the response must say so explicitly rather than inventing evidence.

@@ -18,7 +18,7 @@ from pathlib import Path
 import yaml
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -32,6 +32,8 @@ from cleansight.explain.recommendations import get_recommendations
 from cleansight.i18n.translations import SUPPORTED_LANGUAGES
 from cleansight.indicators.litter_indicators import compute_litter_indicators
 from cleansight.pathways.risk_index import compute_vector_breeding_risk_factor
+from cleansight.storage.export import scans_to_csv, scans_to_geojson
+from cleansight.storage.scans import get_located_scans
 from cleansight.vision.detector import WasteDetector
 
 app = FastAPI(title="CleanSight API")
@@ -97,6 +99,23 @@ def model_info() -> dict:
 @app.get("/api/evidence")
 def evidence() -> list[dict]:
     return [asdict(entry) for entry in load_evidence_library()]
+
+
+@app.get("/api/open-data/geojson")
+def open_data_geojson() -> JSONResponse:
+    """Every located, opted-in community scan, as a GeoJSON FeatureCollection
+    -- see cleansight/storage/export.py for the format and licence."""
+    return JSONResponse(scans_to_geojson(get_located_scans()))
+
+
+@app.get("/api/open-data/csv")
+def open_data_csv() -> PlainTextResponse:
+    """The same scans as a CSV, one row per scan."""
+    return PlainTextResponse(
+        scans_to_csv(get_located_scans()),
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=cleansight_scans.csv"},
+    )
 
 
 @app.post("/api/scan")
