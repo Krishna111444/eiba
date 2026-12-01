@@ -952,6 +952,10 @@ with open_data_tab:
     with st.expander("Data dictionary and licence"):
         st.caption(LICENSE_NOTE)
         st.table(pd.DataFrame(DATA_DICTIONARY.items(), columns=["Field", "Description"]))
+        st.caption(
+            "For how this data is validated, governed, and limited end-to-end, see the full "
+            "Methodology & Ethics document in the \"Evidence & how it works\" tab."
+        )
 
     with st.expander("Programmatic access (API)"):
         st.write(
@@ -983,6 +987,18 @@ with details_tab:
             "a small dataset. Full numbers are in the project's experiment reports (see \"For "
             "developers and researchers\" below)."
         )
+
+    st.write("")
+    with st.container(border=True):
+        st.subheader("Methodology & Ethics")
+        st.caption(
+            "The canonical document describing what CleanSight measures, what it does not, "
+            "how it handles community data, and its stated limitations - the one document a "
+            "partner organization should read before citing or integrating this project."
+        )
+        with st.expander("Read the full Methodology & Ethics document"):
+            _methodology_path = Path(__file__).resolve().parent.parent / "METHODOLOGY_AND_ETHICS.md"
+            st.markdown(_methodology_path.read_text(encoding="utf-8"))
 
     st.write("")
     with st.container(border=True):
