@@ -53,6 +53,13 @@ would help most.
 collected outside the TACO dataset. A precision/recall study against
 real-world ground truth is the single most important open validation step
 before any accuracy claim should be cited by a partner organization.
+`FIELD_VALIDATION_PROTOCOL.md` defines exactly how that study is to be run
+(sampling plan, annotation protocol, and the evaluation script,
+`scripts/run_field_validation.py`, which reports per-category precision,
+recall, and mAP with a Wilson score confidence interval rather than a bare
+point estimate); as of this version, no round of it has been executed, so
+this section will be updated with a dated result, not rewritten
+retroactively, once one has.
 
 ## 3. Evidence and explanation grounding
 

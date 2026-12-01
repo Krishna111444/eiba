@@ -1,0 +1,13 @@
+# Dataset config for scripts/run_field_validation.py.
+#
+# Unlike data/processed/taco_yolo/data.yaml, this does NOT point at a split
+# of the TACO training data -- it points at an independently collected,
+# hand-annotated set of real street-scene photos, assembled per
+# FIELD_VALIDATION_PROTOCOL.md. "val" is the only split this project ever
+# reads; "train" is set to the same path purely because Ultralytics
+# requires the key to be present -- scripts/run_field_validation.py never
+# calls .train(), so no training happens against it.
+path: data/field_validation
+train: images
+val: images
+names: ['plastic', 'paper', 'metal', 'glass', 'organic', 'other']

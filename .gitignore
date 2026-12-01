@@ -41,5 +41,11 @@ Thumbs.db
 # Word lock files (created while a .docx is open for editing)
 ~$*.docx
 
+
 # Community scan database (user-generated runtime data)
 data/community/
+
+# Field-validation photos/labels (see FIELD_VALIDATION_PROTOCOL.md) -- may
+# contain real street scenes; only the generated metrics report under
+# experiments/field_validation_log/ is committed.
+data/field_validation/
