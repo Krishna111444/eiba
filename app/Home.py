@@ -21,6 +21,7 @@ import streamlit as st
 import torch
 import yaml
 from PIL import Image
+from sqlalchemy.exc import SQLAlchemyError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -49,6 +50,7 @@ from cleansight.pathways.research_insights import (
 )
 from cleansight.pathways.risk_index import compute_vector_breeding_risk_factor
 from cleansight.storage.export import DATA_DICTIONARY, LICENSE_NOTE, scans_to_csv, scans_to_geojson
+from cleansight.storage.offline_queue import count_pending_scans, enqueue_pending_scan, sync_pending_scans
 from cleansight.storage.scans import (
     MIN_LOCATED_SAMPLES_FOR_DENSITY_MAP,
     MIN_SAMPLES_FOR_COMMUNITY_COMPARISON,
@@ -64,6 +66,19 @@ from cleansight.vision.visualize import CATEGORY_COLORS, draw_detection_boxes
 
 LOGO_DIR = Path(__file__).resolve().parent.parent / "logo"
 ICON_PATH = LOGO_DIR / "cleansight_icon_crop.png"  # tightly cropped mark, transparent background
+
+# Opportunistic, once-per-session drain of any scans that couldn't reach the
+# durable backend earlier (see cleansight/storage/offline_queue.py) -- e.g.
+# recorded while offline, or while a Neon free-tier project was suspended.
+# A failed attempt here just means still-no-connectivity; it is silent and
+# never blocks the page, since this is the expected case, not an error.
+if "offline_sync_attempted" not in st.session_state:
+    st.session_state["offline_sync_attempted"] = True
+    try:
+        if count_pending_scans() > 0:
+            sync_pending_scans()
+    except SQLAlchemyError:
+        pass
 
 
 @st.cache_data
@@ -286,14 +301,16 @@ scan_tab, risk_map_tab, density_map_tab, insights_tab, open_data_tab, details_ta
 with scan_tab:
     options_col, lang_col = st.columns([3, 1])
     with lang_col:
+        _prior_lang_code = st.session_state.get("lang_code_select", "en")
         lang_code = st.selectbox(
-            "Output language",
+            translate("output_language_label", _prior_lang_code),
             options=list(SUPPORTED_LANGUAGES.keys()),
             format_func=lambda code: SUPPORTED_LANGUAGES[code],
             help=(
                 "Only the recommendation/template text is translated. Scientific evidence "
                 "citations are always shown in English (see README)."
             ),
+            key="lang_code_select",
         )
 
     with st.expander(
@@ -305,7 +322,7 @@ with scan_tab:
             "(OpenStreetMap). Both are public, best-effort lookups - shown as unavailable "
             "if the data can't be retrieved. Nothing is inferred from this alone."
         )
-        use_location = st.checkbox("Provide location", value=False)
+        use_location = st.checkbox(translate("provide_location_label", lang_code), value=False)
         lat = lon = None
         if use_location:
             lat = st.number_input(
@@ -414,8 +431,7 @@ with scan_tab:
 
             st.divider()
             contribute = st.checkbox(
-                "Help build real community data: save this scan's litter-coverage "
-                "ratio and detected categories anonymously",
+                translate("consent_checkbox_label", lang_code),
                 value=False,
                 help=(
                     "Never stores your photo. If you provided a location above, it is "
@@ -428,7 +444,7 @@ with scan_tab:
             scan_hash = hashlib.sha256(image.tobytes()).hexdigest()
             recorded_hashes = st.session_state.setdefault("recorded_scan_hashes", set())
             if contribute and scan_hash not in recorded_hashes:
-                record_scan(
+                _scan_fields = dict(
                     litter_coverage_ratio=indicators.litter_coverage_ratio,
                     item_count=indicators.item_count,
                     category_counts=indicators.category_counts,
@@ -438,10 +454,15 @@ with scan_tab:
                     nearest_drainage_m=context.nearest_drainage_m if context else None,
                     language=lang_code,
                 )
+                try:
+                    record_scan(**_scan_fields)
+                    st.success(translate("consent_saved_message", lang_code))
+                except SQLAlchemyError:
+                    enqueue_pending_scan(**_scan_fields)
+                    st.warning(translate("offline_queued_message", lang_code))
                 recorded_hashes.add(scan_hash)
-                st.success("Saved anonymously. Thank you - this is now part of the real community dataset.")
             elif contribute:
-                st.caption("Already saved for this image.")
+                st.caption(translate("consent_already_saved_message", lang_code))
 
         st.write("")
         with st.container(border=True):
@@ -914,6 +935,21 @@ with open_data_tab:
             "No located scans recorded yet. Downloads below will still work once scans exist "
             "- they are generated live from the same storage every other tab reads from."
         )
+
+    _pending_count = count_pending_scans()
+    if _pending_count > 0:
+        pending_col, sync_col = st.columns([4, 1])
+        pending_col.warning(
+            f"{_pending_count} scan(s) saved on this device while the server was unreachable, "
+            "not yet included in the export above."
+        )
+        if sync_col.button("Sync now", use_container_width=True):
+            _sync_result = sync_pending_scans()
+            if _sync_result["synced"] > 0:
+                st.success(f"Synced {_sync_result['synced']} scan(s).")
+            if _sync_result["failed"] > 0:
+                st.warning(f"{_sync_result['failed']} scan(s) still could not be synced.")
+            st.rerun()
 
     st.write("")
     dl_col1, dl_col2 = st.columns(2)

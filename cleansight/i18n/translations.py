@@ -42,6 +42,18 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "recommendation_glass": "Dispose of in a recyclable-material collection stream where available.",
         "recommendation_organic": "Dispose of via composting or biomethanation facilities where available; segregate from dry waste.",
         "recommendation_other": "Dispose of at a designated waste-collection point; avoid open dumping or burning.",
+        "output_language_label": "Output language",
+        "provide_location_label": "Provide location",
+        "consent_checkbox_label": (
+            "Help build real community data: save this scan's litter-coverage ratio and "
+            "detected categories anonymously"
+        ),
+        "consent_saved_message": "Saved anonymously. Thank you - this is now part of the real community dataset.",
+        "consent_already_saved_message": "Already saved for this image.",
+        "offline_queued_message": (
+            "Could not reach the server right now. Your scan was saved on this device and "
+            "will sync automatically once connectivity returns."
+        ),
     },
     "hi": {
         "no_detection_message": (
@@ -61,6 +73,18 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "recommendation_glass": "जहाँ उपलब्ध हो वहाँ पुनर्चक्रण योग्य सामग्री संग्रह व्यवस्था में निपटान करें।",
         "recommendation_organic": "जहाँ उपलब्ध हो वहाँ कंपोस्टिंग या बायोमीथेनेशन सुविधा में निपटान करें; सूखे कचरे से अलग करें।",
         "recommendation_other": "निर्दिष्ट कचरा संग्रहण स्थल पर निपटान करें; खुले में फेंकने या जलाने से बचें।",
+        "output_language_label": "आउटपुट भाषा",
+        "provide_location_label": "स्थान प्रदान करें",
+        "consent_checkbox_label": (
+            "वास्तविक सामुदायिक डेटा बनाने में मदद करें: इस स्कैन का कचरा-कवरेज अनुपात और पहचानी "
+            "गई श्रेणियाँ गुमनाम रूप से सहेजें"
+        ),
+        "consent_saved_message": "गुमनाम रूप से सहेजा गया। धन्यवाद - यह अब वास्तविक सामुदायिक डेटासेट का हिस्सा है।",
+        "consent_already_saved_message": "इस छवि के लिए पहले से सहेजा गया है।",
+        "offline_queued_message": (
+            "अभी सर्वर से संपर्क नहीं हो सका। आपका स्कैन इस डिवाइस पर सहेजा गया है और कनेक्टिविटी "
+            "वापस आने पर स्वचालित रूप से सिंक हो जाएगा।"
+        ),
     },
     "te": {
         "no_detection_message": (
@@ -80,6 +104,18 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "recommendation_glass": "అందుబాటులో ఉంటే రీసైకిల్ చేయదగిన పదార్థాల సేకరణ విధానంలో పారవేయండి.",
         "recommendation_organic": "అందుబాటులో ఉంటే కంపోస్టింగ్ లేదా బయోమిథనేషన్ సౌకర్యంలో పారవేయండి; పొడి వ్యర్థాల నుండి వేరు చేయండి.",
         "recommendation_other": "నిర్దేశిత వ్యర్థాల సేకరణ కేంద్రంలో పారవేయండి; బహిరంగంగా పడేయడం లేదా కాల్చడం నివారించండి.",
+        "output_language_label": "అవుట్‌పుట్ భాష",
+        "provide_location_label": "స్థానాన్ని అందించండి",
+        "consent_checkbox_label": (
+            "వాస్తవ సామాజిక డేటాను నిర్మించడంలో సహాయం చేయండి: ఈ స్కాన్ యొక్క వ్యర్థ-కవరేజ్ నిష్పత్తి "
+            "మరియు గుర్తించిన వర్గాలను అనామకంగా సేవ్ చేయండి"
+        ),
+        "consent_saved_message": "అనామకంగా సేవ్ చేయబడింది. ధన్యవాదాలు - ఇది ఇప్పుడు వాస్తవ సామాజిక డేటాసెట్‌లో భాగం.",
+        "consent_already_saved_message": "ఈ చిత్రం కోసం ఇప్పటికే సేవ్ చేయబడింది.",
+        "offline_queued_message": (
+            "ఇప్పుడు సర్వర్‌ను చేరుకోలేకపోయాం. మీ స్కాన్ ఈ డివైస్‌లో సేవ్ చేయబడింది మరియు కనెక్టివిటీ "
+            "తిరిగి వచ్చినప్పుడు స్వయంచాలకంగా సింక్ అవుతుంది."
+        ),
     },
     "ta": {
         "no_detection_message": (
@@ -108,6 +144,18 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "உலர் கழிவிலிருந்து பிரிக்கவும்.",
         "recommendation_other": "குறிப்பிட்ட கழிவு சேகரிப்பு மையத்தில் அகற்றவும்; திறந்தவெளியில் கொட்டுதல் "
         "அல்லது எரித்தலைத் தவிர்க்கவும்.",
+        "output_language_label": "வெளியீட்டு மொழி",
+        "provide_location_label": "இடத்தை வழங்கவும்",
+        "consent_checkbox_label": (
+            "உண்மையான சமூக தரவை உருவாக்க உதவுங்கள்: இந்த ஸ்கேனின் கழிவு-பரவல் விகிதம் மற்றும் "
+            "கண்டறியப்பட்ட வகைகளை அநாமதேயமாக சேமிக்கவும்"
+        ),
+        "consent_saved_message": "அநாமதேயமாக சேமிக்கப்பட்டது. நன்றி - இது இப்போது உண்மையான சமூக தரவுத்தொகுப்பின் ஒரு பகுதி.",
+        "consent_already_saved_message": "இந்த படத்திற்கு ஏற்கனவே சேமிக்கப்பட்டது.",
+        "offline_queued_message": (
+            "இப்போது சேவையகத்தை அடைய முடியவில்லை. உங்கள் ஸ்கேன் இந்த சாதனத்தில் சேமிக்கப்பட்டது "
+            "மற்றும் இணைப்பு திரும்பியவுடன் தானாகவே ஒத்திசைக்கப்படும்."
+        ),
     },
 }
 

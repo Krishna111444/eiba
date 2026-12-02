@@ -275,6 +275,14 @@ their dashboard; Oracle/a bare VM: `docker build` + `docker run` over SSH).
 - **Multilingual template translations are machine-assisted, not
   native-reviewed.** They must be checked by a native speaker before any
   real community-facing use.
+- **Translation coverage is scoped to the Scan tab's core flow** (language
+  picker, location checkbox, the opt-in consent checkbox and its save
+  confirmation, the detection/recommendation text). Other tabs (Environmental
+  Risk Map, Waste Density Map, Research Insights, Open Data, Evidence & how
+  it works) are English-only; this is a stated limitation, not an oversight
+  - the consent flow and primary result are what every visitor sees and
+  must be able to read in their own language, which secondary/advanced tabs
+  are not.
 - **OSM/Overpass drainage lookups are best-effort.** The public Overpass
   API has no uptime guarantee; failures are shown honestly, not retried
   indefinitely or faked.

@@ -88,6 +88,16 @@ unrounded/precise coordinate. A SHA-256 hash of the uploaded image bytes is
 kept only in the browser session (not the database) to prevent the same
 photo being recorded twice across a Streamlit rerun.
 
+**If the server cannot be reached** (no connectivity, or a durable backend
+temporarily unreachable) when a user opts in, the same record is saved
+instead to a local, device-only queue
+(`cleansight/storage/offline_queue.py`) rather than being lost or raising an
+error to the user. It is synced into the durable backend automatically the
+next time the app opens with connectivity, or on demand from the "Open
+Data" tab. This exists because a real field pilot's normal condition is
+imperfect connectivity, not reliable connectivity - a consented
+contribution should never silently disappear because of it.
+
 ## 5. Minimum-sample honesty thresholds
 
 Two "community" features compare a scan against other recorded scans. Both
@@ -133,6 +143,13 @@ rather than being required to adopt this app.
   as equivalent to a fuller score.
 - This is a research prototype. No part of it is a certified public-health,
   epidemiological, or municipal-compliance tool.
+- Language support (English, Hindi, Telugu, Tamil) covers the Scan tab's
+  core flow - the language picker, location and consent checkboxes, and
+  the detection/recommendation result - because that is the flow every
+  visitor uses and must be able to read and consent to in their own
+  language. Other tabs remain English-only; this is a stated scope, not an
+  oversight, and the translations themselves are machine-assisted and not
+  yet native-reviewed (see `README.md`).
 
 ## 8. Intended use
 
