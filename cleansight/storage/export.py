@@ -24,6 +24,7 @@ import csv
 import io
 import json
 
+from cleansight.interop.wact import CLEANSIGHT_TO_WACT, COUNTS_NOT_WEIGHTS_CAVEAT
 from cleansight.storage.scans import StoredScan
 
 # Describes every exported field, in both formats, for a partner who has
@@ -72,6 +73,17 @@ def scans_to_geojson(scans: list[StoredScan]) -> dict:
             "license": LICENSE_NOTE,
             "data_dictionary": DATA_DICTIONARY,
             "feature_count": len(scans),
+            # For consumers who work in UN-Habitat's WaCT (SDG 11.6.1)
+            # taxonomy: how this dataset's categories relate to WaCT's 12
+            # household sorting categories, and the scope caveat.
+            "wact_interoperability": {
+                "category_mapping": {
+                    cls: {"wact_categories": candidates, "mapping_quality": quality}
+                    for cls, (candidates, quality) in CLEANSIGHT_TO_WACT.items()
+                },
+                "caveat": COUNTS_NOT_WEIGHTS_CAVEAT,
+                "reference": "strategy/03_WACT_ALIGNMENT.md",
+            },
         },
         "features": [
             {
