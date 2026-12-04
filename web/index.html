@@ -23,6 +23,7 @@
       </a>
       <nav class="nav" aria-label="Primary">
         <button class="nav__link is-active" data-panel="scan" type="button">Scan</button>
+        <button class="nav__link" data-panel="municipal" type="button">Municipal dashboard</button>
         <button class="nav__link" data-panel="risk" type="button">Environmental intelligence</button>
         <button class="nav__link" data-panel="evidence" type="button">Evidence &amp; methods</button>
       </nav>
@@ -140,6 +141,82 @@
     </div>
   </section>
 
+  <!-- ================= MUNICIPAL ================= -->
+  <section id="panel-municipal" data-panel-section hidden>
+    <div class="section" style="padding-top:56px">
+      <div class="shell">
+        <p class="section__label">Municipal dashboard</p>
+        <h2 class="section__title">Observed waste conditions, ward by ward</h2>
+        <p class="section__sub">
+          Built only from real, anonymously contributed community scans — never self-reported
+          figures, never simulated data presented as municipal performance. Coordinates are
+          rounded to ~111&nbsp;m before storage, so patterns resolve to neighbourhood scale,
+          never to a doorway.
+        </p>
+
+        <div class="card" id="munGateCard">
+          <h3 class="card__title" id="munGateTitle">Loading community data…</h3>
+          <p class="card__hint" id="munGateText"></p>
+          <div class="scan-actions">
+            <button class="btn btn--ghost" id="munReloadButton" type="button">Reload data</button>
+            <button class="btn btn--ghost" id="munFileButton" type="button">Load a GeoJSON export instead</button>
+            <input type="file" id="munFileInput" accept=".geojson,application/geo+json,application/json" hidden />
+          </div>
+        </div>
+
+        <div id="munContent" hidden>
+          <div class="card">
+            <div class="stat-row" id="munStats"></div>
+            <div id="munCatbarWrap" hidden>
+              <div class="catbar" id="munCatbar"></div>
+              <div class="cat-legend" id="munCatLegend"></div>
+              <p class="muted" style="font-size:12.5px; margin-top:8px">
+                Item counts by detected category — expressed in UN-Habitat WaCT-compatible terms in the
+                open-data export; counts are never WaCT weight fractions.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card__title">Observation map</h3>
+            <p class="card__hint">Circle size and colour follow the litter-coverage ratio measured at each scan.</p>
+            <div class="map-frame"><div id="munMap" style="height:440px"></div></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card__title">Attention areas</h3>
+            <p class="card__hint">
+              Neighbourhood cells (~550 m) where the mean observed litter-coverage ratio exceeds your
+              threshold. An alert states exactly what was observed and from how many scans — nothing more.
+            </p>
+            <div class="scanbar">
+              <div class="field">
+                <label for="munThreshold">LCR alert threshold (%)</label>
+                <input type="number" id="munThreshold" value="5" min="0" max="100" step="0.5" />
+              </div>
+              <div class="field">
+                <label for="munMinScans">Minimum scans per cell</label>
+                <input type="number" id="munMinScans" value="3" min="1" step="1" />
+              </div>
+              <button class="btn btn--primary" id="munApplyButton" type="button">Apply</button>
+            </div>
+            <div id="munAlerts" style="margin-top:14px"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card__title">Take the data with you</h3>
+            <p>
+              Everything on this dashboard is open data (CC&nbsp;BY&nbsp;4.0) with a published data
+              dictionary — pull it into QGIS, ArcGIS, HDX, or a spreadsheet:
+              <a id="munGeojsonLink" href="/api/open-data/geojson">GeoJSON</a> ·
+              <a id="munCsvLink" href="/api/open-data/csv">CSV</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= INTELLIGENCE ================= -->
   <section id="panel-risk" data-panel-section hidden>
     <div class="section" style="padding-top:56px">
@@ -245,5 +322,6 @@
   <script src="js/i18n.js"></script>
   <script src="js/detector.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/dashboard.js"></script>
 </body>
 </html>
