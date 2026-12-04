@@ -8,6 +8,9 @@ data/processed/
 # production model the app actually loads) is intentionally NOT ignored.
 data/weights/yolov8n.pt
 data/weights/taco_yolov8s_v2.pt
+# ONNX export of the production model: regenerable from taco_yolov8n.pt;
+# the served copy lives at web/assets/model/taco_yolov8n.onnx (committed).
+data/weights/taco_yolov8n.onnx
 # Stray base checkpoints auto-downloaded by Ultralytics into the repo root
 # during training runs -- not used by the app at runtime.
 /yolov8n.pt

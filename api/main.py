@@ -118,6 +118,38 @@ def open_data_csv() -> PlainTextResponse:
     )
 
 
+class RecordScanRequest(BaseModel):
+    """Metrics-only community-scan record from a client that ran detection
+    on-device (web/). The photo never reaches this API by design."""
+
+    litter_coverage_ratio: float
+    item_count: int
+    category_counts: dict[str, int]
+    lat: float | None = None
+    lon: float | None = None
+    language: str | None = None
+
+
+@app.post("/api/record-scan")
+def record_scan_endpoint(req: RecordScanRequest) -> dict:
+    """Opt-in storage of one on-device scan's measured indicators -- the
+    same consent-first, no-photo, rounded-coordinate storage the Streamlit
+    app uses (cleansight/storage/scans.py)."""
+    from cleansight.storage.scans import record_scan
+
+    if req.language is not None and req.language not in SUPPORTED_LANGUAGES:
+        raise HTTPException(status_code=400, detail=f"Unsupported language: {req.language}")
+    new_id = record_scan(
+        litter_coverage_ratio=req.litter_coverage_ratio,
+        item_count=req.item_count,
+        category_counts=req.category_counts,
+        lat=req.lat,
+        lon=req.lon,
+        language=req.language,
+    )
+    return {"recorded": True, "id": new_id}
+
+
 @app.post("/api/scan")
 async def scan(
     image: UploadFile = File(...),

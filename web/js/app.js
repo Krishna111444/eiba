@@ -1,47 +1,93 @@
-/* CleanSight frontend logic. No scientific computation happens here -- every
-   number comes from a fetch() call to the API (api/main.py), which itself is
-   a thin wrapper over cleansight/. This file only renders what the API
-   returns and never invents a value the backend didn't send. */
+/* CleanSight frontend. Detection runs ON-DEVICE (js/detector.js) -- the
+   photo never leaves the browser. The research API, when reachable, adds
+   server-side extras (evidence library, risk index, community recording);
+   when it is not, the scan still works fully and consented contributions
+   queue locally. No scientific number is ever invented here. */
 
 const API_BASE = "";
+let API_AVAILABLE = false;
 
-// ---------- Panel navigation ----------
+/* ---------- helpers ---------- */
+const $ = (id) => document.getElementById(id);
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str ?? "";
+  return div.innerHTML;
+}
+let _toastTimer = null;
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("is-visible");
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove("is-visible"), 4200);
+}
+const currentLang = () => $("langSelect").value || "en";
+
+/* ---------- navigation ---------- */
 const navLinks = document.querySelectorAll(".nav__link");
 const panels = document.querySelectorAll("[data-panel-section]");
-const navToggle = document.getElementById("navToggle");
 const nav = document.querySelector(".nav");
-
 function showPanel(name) {
   panels.forEach((p) => { p.hidden = p.id !== `panel-${name}`; });
   navLinks.forEach((l) => l.classList.toggle("is-active", l.dataset.panel === name));
   nav.classList.remove("is-open");
-  if (name === "risk" && !window._leafletInited) initMap();
+  window.scrollTo({ top: 0 });
+  if (name === "risk" && !window._leafletInited && API_AVAILABLE) initMap();
 }
-
-navLinks.forEach((link) => link.addEventListener("click", () => showPanel(link.dataset.panel)));
-navToggle.addEventListener("click", () => {
+navLinks.forEach((l) => l.addEventListener("click", () => showPanel(l.dataset.panel)));
+$("navToggle").addEventListener("click", () => {
   const open = nav.classList.toggle("is-open");
-  navToggle.setAttribute("aria-expanded", String(open));
+  $("navToggle").setAttribute("aria-expanded", String(open));
 });
 
-// ---------- Languages ----------
-async function loadLanguages() {
-  const res = await fetch(`${API_BASE}/api/languages`);
-  const langs = await res.json();
-  const select = document.getElementById("langSelect");
-  select.innerHTML = Object.entries(langs)
+/* ---------- language ---------- */
+function populateLanguages() {
+  $("langSelect").innerHTML = Object.entries(SUPPORTED_LANGUAGES)
     .map(([code, label]) => `<option value="${code}">${label}</option>`)
     .join("");
+  applyLanguage();
+}
+function applyLanguage() {
+  const lang = currentLang();
+  $("langLabel").textContent = t("output_language_label", lang);
+  $("consentTitle").textContent = t("consent_checkbox_label", lang);
+}
+document.addEventListener("change", (e) => {
+  if (e.target.id === "langSelect") applyLanguage();
+});
+
+/* ---------- engine status / model loading ---------- */
+const engineEl = $("engineStatus");
+const engineText = $("engineText");
+async function warmUpDetector() {
+  try {
+    await loadDetector((p) => {
+      engineText.textContent = `Loading on-device model… ${Math.round(p * 100)}%`;
+    });
+    engineEl.classList.remove("is-loading");
+    engineEl.classList.add("is-ready");
+    engineText.textContent = "On-device AI ready — photos stay on this device";
+  } catch (err) {
+    engineEl.classList.remove("is-loading");
+    engineText.textContent = "On-device model failed to load";
+    toast(`Model load failed: ${err.message}`);
+  }
 }
 
-// ---------- Scan panel ----------
-const dropzone = document.getElementById("dropzone");
-const fileInput = document.getElementById("fileInput");
-const scanButton = document.getElementById("scanButton");
-let selectedFile = null;
+/* ---------- file selection & camera ---------- */
+const dropzone = $("dropzone");
+const fileInput = $("fileInput");
+const scanButton = $("scanButton");
+let selectedBlob = null;
 
+function setSelected(blob, label) {
+  selectedBlob = blob;
+  scanButton.disabled = false;
+  $("dropText").innerHTML = `<strong>${escapeHtml(label)}</strong> — ready to scan`;
+}
 dropzone.addEventListener("click", () => fileInput.click());
-dropzone.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") fileInput.click(); });
+dropzone.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); } });
 ["dragenter", "dragover"].forEach((evt) =>
   dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add("is-dragover"); })
 );
@@ -49,156 +95,262 @@ dropzone.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key ===
   dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove("is-dragover"); })
 );
 dropzone.addEventListener("drop", (e) => {
-  const file = e.dataTransfer.files[0];
-  if (file) handleFile(file);
+  const f = e.dataTransfer.files[0];
+  if (f) setSelected(f, f.name);
 });
 fileInput.addEventListener("change", (e) => {
-  if (e.target.files[0]) handleFile(e.target.files[0]);
+  const f = e.target.files[0];
+  if (f) setSelected(f, f.name);
 });
 
-function handleFile(file) {
-  selectedFile = file;
-  scanButton.disabled = false;
-  dropzone.querySelector(".dropzone__text").innerHTML = `<strong>${file.name}</strong> ready to scan`;
+let cameraStream = null;
+$("cameraButton").addEventListener("click", async () => {
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" }, audio: false,
+    });
+    $("cameraVideo").srcObject = cameraStream;
+    $("cameraCard").hidden = false;
+  } catch (err) {
+    toast(`Camera unavailable: ${err.message}`);
+  }
+});
+function closeCamera() {
+  if (cameraStream) cameraStream.getTracks().forEach((tr) => tr.stop());
+  cameraStream = null;
+  $("cameraCard").hidden = true;
 }
+$("closeCameraButton").addEventListener("click", closeCamera);
+$("captureButton").addEventListener("click", () => {
+  const video = $("cameraVideo");
+  const c = document.createElement("canvas");
+  c.width = video.videoWidth;
+  c.height = video.videoHeight;
+  c.getContext("2d").drawImage(video, 0, 0);
+  c.toBlob((blob) => {
+    if (blob) setSelected(blob, "Camera capture");
+    closeCamera();
+  }, "image/jpeg", 0.92);
+});
 
+/* ---------- scan ---------- */
 const CLASS_COLORS = {
-  plastic: "#315B4B",
-  paper: "#C28C62",
-  metal: "#68766E",
-  glass: "#8FA694",
-  organic: "#A64742",
-  other: "#20332D",
+  plastic: getComputedStyle(document.documentElement).getPropertyValue("--cat-plastic").trim() || "#1e4d3b",
+  paper: "#c28c62",
+  metal: "#5c6b64",
+  glass: "#7c96a6",
+  organic: "#a64742",
+  other: "#33423c",
 };
+let lastIndicators = null;
+let lastDetections = null;
 
 scanButton.addEventListener("click", runScan);
-
 async function runScan() {
-  if (!selectedFile) return;
+  if (!selectedBlob) return;
   scanButton.disabled = true;
-  scanButton.textContent = "Scanning...";
-
-  const form = new FormData();
-  form.append("image", selectedFile);
-  form.append("lang", document.getElementById("langSelect").value || "en");
-  const lat = document.getElementById("scanLat").value;
-  const lon = document.getElementById("scanLon").value;
-  if (lat !== "" && lon !== "") {
-    form.append("lat", lat);
-    form.append("lon", lon);
-  }
-
+  scanButton.textContent = "Analysing on this device…";
   try {
-    const res = await fetch(`${API_BASE}/api/scan`, { method: "POST", body: form });
-    if (!res.ok) throw new Error(`Scan failed (${res.status})`);
-    const data = await res.json();
-    renderScanResult(data);
+    const bitmap = await createImageBitmap(selectedBlob);
+    const start = performance.now();
+    const detections = await detectOnDevice(bitmap);
+    const ms = Math.round(performance.now() - start);
+    const indicators = computeIndicators(detections, bitmap.width, bitmap.height);
+    lastIndicators = indicators;
+    lastDetections = detections;
+    renderResult(bitmap, detections, indicators, ms);
   } catch (err) {
-    alert(`Scan failed: ${err.message}`);
+    toast(`Scan failed: ${err.message}`);
   } finally {
     scanButton.disabled = false;
-    scanButton.textContent = "Run scan";
+    scanButton.textContent = "Run on-device scan";
   }
 }
 
-function renderScanResult(data) {
-  document.getElementById("emptyState").hidden = true;
-  const resultCard = document.getElementById("resultCard");
-  resultCard.hidden = false;
+function renderResult(bitmap, detections, indicators, ms) {
+  const lang = currentLang();
+  $("resultCard").hidden = false;
 
-  drawOverlay(selectedFile, data.model_predictions.detections);
+  // overlay
+  const canvas = $("overlayCanvas");
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(bitmap, 0, 0);
+  const lw = Math.max(2, bitmap.width / 400);
+  ctx.font = `600 ${Math.max(14, bitmap.width / 45)}px Inter, sans-serif`;
+  ctx.textBaseline = "top";
+  detections.forEach((d) => {
+    const [x1, y1, x2, y2] = d.box_xyxy;
+    const color = CLASS_COLORS[d.class_name] || "#1e4d3b";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+    const label = `${d.class_name} ${(d.confidence * 100).toFixed(0)}%`;
+    const tw = ctx.measureText(label).width;
+    const lh = Math.max(20, bitmap.width / 38);
+    ctx.fillStyle = color;
+    ctx.fillRect(x1, Math.max(0, y1 - lh), tw + 12, lh);
+    ctx.fillStyle = "#fff";
+    ctx.fillText(label, x1 + 6, Math.max(2, y1 - lh + 3));
+  });
 
-  const count = data.model_predictions.count;
-  document.getElementById("modelCaption").textContent =
-    count === 0
+  $("modelCaption").textContent =
+    detections.length === 0
       ? "No objects detected above the confidence threshold."
-      : `${count} object${count === 1 ? "" : "s"} detected -- YOLOv8n fine-tuned on TACO (test-set mAP50 0.192, a first, modest result from one training run on a small dataset).`;
+      : `${detections.length} object${detections.length === 1 ? "" : "s"} detected in ${ms} ms, on this device. ` +
+        "YOLOv8n fine-tuned on TACO (reference test-set mAP50 0.192 — a modest, honestly-reported first result).";
 
-  const ind = data.indicators;
-  document.getElementById("statGrid").innerHTML = `
-    <div class="mini-stat"><span class="mini-stat__value">${ind.litter_coverage_ratio.toFixed(2)}%</span><span class="mini-stat__label">Litter Coverage Ratio</span></div>
-    <div class="mini-stat"><span class="mini-stat__value">${ind.item_count}</span><span class="mini-stat__label">Detected items</span></div>
+  // stats
+  $("statGrid").innerHTML = `
+    <div class="stat"><div class="stat__value">${indicators.litter_coverage_ratio.toFixed(2)}%</div><div class="stat__label">Litter coverage ratio</div></div>
+    <div class="stat"><div class="stat__value">${indicators.item_count}</div><div class="stat__label">Detected items</div></div>
+    <div class="stat"><div class="stat__value">${ms} ms</div><div class="stat__label">On-device inference</div></div>
   `;
 
-  const contextTier = document.getElementById("contextTier");
-  if (data.environmental_context) {
-    contextTier.hidden = false;
-    const ctx = data.environmental_context;
-    const rainfall = ctx.rainfall_mm != null
-      ? `<div class="mini-stat"><span class="mini-stat__value">${ctx.rainfall_mm} mm</span><span class="mini-stat__label">Recent mean daily rainfall</span></div>`
-      : `<div class="mini-stat"><span class="mini-stat__value">Unavailable</span><span class="mini-stat__label">${escapeHtml(ctx.source_notes.rainfall_mm || "")}</span></div>`;
-    const drainage = ctx.nearest_drainage_m != null
-      ? `<div class="mini-stat"><span class="mini-stat__value">${ctx.nearest_drainage_m} m</span><span class="mini-stat__label">Nearest mapped drainage</span></div>`
-      : `<div class="mini-stat"><span class="mini-stat__value">Unavailable</span><span class="mini-stat__label">${escapeHtml(ctx.source_notes.nearest_drainage_m || "")}</span></div>`;
-    document.getElementById("contextGrid").innerHTML = rainfall + drainage;
-  } else {
-    contextTier.hidden = true;
-  }
-
-  const evOut = document.getElementById("evidenceOutput");
-  const interp = data.evidence_based_interpretation;
-  if (interp.is_grounded) {
-    evOut.innerHTML = interp.evidence
-      .map(
-        (e) => `<div class="evidence-item"><strong>${escapeHtml(e.source)}</strong><p>${escapeHtml(e.text)}</p><div class="evidence-item__citation">${escapeHtml(e.citation)}</div></div>`
-      )
+  // category bar
+  const counts = Object.entries(indicators.category_counts);
+  if (counts.length) {
+    $("catbarWrap").hidden = false;
+    const total = counts.reduce((s, [, n]) => s + n, 0);
+    $("catbar").innerHTML = counts
+      .map(([cat, n]) => `<div class="catbar__seg" style="width:${(n / total) * 100}%;background:${CLASS_COLORS[cat]}"></div>`)
+      .join("");
+    $("catLegend").innerHTML = counts
+      .map(([cat, n]) => `<span><i style="background:${CLASS_COLORS[cat]}"></i>${escapeHtml(cat)} × ${n}</span>`)
       .join("");
   } else {
-    evOut.innerHTML = `<p class="muted">${escapeHtml(interp.text)}</p>`;
+    $("catbarWrap").hidden = true;
+    $("catLegend").innerHTML = "";
   }
 
-  const recTier = document.getElementById("recommendationsTier");
-  const recEntries = Object.entries(data.recommendations || {});
-  if (recEntries.length > 0) {
+  // recommendations
+  const recTier = $("recommendationsTier");
+  if (counts.length) {
     recTier.hidden = false;
-    document.getElementById("recommendList").innerHTML = recEntries
-      .map(([cat, text]) => `<li><strong>${escapeHtml(cat)}</strong>: ${escapeHtml(text)}</li>`)
+    $("recHeading").textContent = t("recommendations_heading", lang);
+    $("recommendList").innerHTML = counts
+      .map(([cat]) => `<li><strong>${escapeHtml(cat)}</strong>: ${escapeHtml(t(`recommendation_${cat}`, lang))}</li>`)
       .join("");
   } else {
     recTier.hidden = true;
   }
 
-  resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  // evidence
+  renderEvidence(Object.keys(indicators.category_counts), lang);
+
+  // contribution
+  $("contributeButton").disabled = !$("consentCheck").checked;
+  $("contributeStatus").textContent = "";
+  $("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function drawOverlay(file, detections) {
-  const canvas = document.getElementById("overlayCanvas");
-  const ctx = canvas.getContext("2d");
-  const img = new Image();
-  img.onload = () => {
-    canvas.width = img.naturalWidth;
-    canvas.height = img.naturalHeight;
-    ctx.drawImage(img, 0, 0);
+async function renderEvidence(categories, lang) {
+  const out = $("evidenceOutput");
+  if (categories.length === 0) {
+    out.innerHTML = `<p class="callout">${escapeHtml(t("no_detection_message", lang))}</p>`;
+    return;
+  }
+  if (!API_AVAILABLE) {
+    out.innerHTML = `<p class="callout callout--warn">Evidence retrieval (semantic matching against the citation-tracked library) runs in the research pipeline, which this page cannot reach right now. No interpretation is generated on-device — CleanSight does not invent scientific text.</p>`;
+    return;
+  }
+  try {
+    const res = await fetch(`${API_BASE}/api/evidence`);
+    const entries = await res.json();
+    const matched = entries.filter((e) => e.applies_to_categories.some((c) => categories.includes(c)));
+    out.innerHTML = matched.length
+      ? `<p class="muted" style="font-size:13px">Category-matched excerpts from the fixed, citation-tracked evidence library (the research pipeline's full semantic retrieval applies a cosine ≥ 0.35 threshold; this page matches by detected category only).</p>` +
+        matched
+          .map((e) => `<div class="evidence-item"><strong>${escapeHtml(e.title)}</strong><p>${escapeHtml(e.text)}</p><div class="evidence-item__citation">${escapeHtml(e.citation)}</div></div>`)
+          .join("")
+      : `<p class="callout">No entry in the current evidence library applies to the detected categories. No interpretation is shown — the library is small (5 sources) and says so.</p>`;
+  } catch {
+    out.innerHTML = `<p class="callout callout--warn">Evidence library unavailable right now.</p>`;
+  }
+}
 
-    const lineWidth = Math.max(2, img.naturalWidth / 400);
-    ctx.font = `${Math.max(14, img.naturalWidth / 45)}px Inter, sans-serif`;
-    ctx.textBaseline = "top";
+/* ---------- contribution (opt-in, metrics only, offline-queued) ---------- */
+const QUEUE_KEY = "cleansight_pending_contributions";
+function readQueue() {
+  try { return JSON.parse(localStorage.getItem(QUEUE_KEY)) || []; } catch { return []; }
+}
+function writeQueue(q) {
+  try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch { /* storage unavailable */ }
+}
 
-    detections.forEach((d) => {
-      const [x1, y1, x2, y2] = d.box_xyxy;
-      const color = CLASS_COLORS[d.class_name] || "#315B4B";
-      ctx.strokeStyle = color;
-      ctx.lineWidth = lineWidth;
-      ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+$("consentCheck").addEventListener("change", (e) => {
+  $("contributeButton").disabled = !e.target.checked || !lastIndicators;
+});
 
-      const label = `${d.class_name} ${(d.confidence * 100).toFixed(0)}%`;
-      const textWidth = ctx.measureText(label).width;
-      ctx.fillStyle = color;
-      ctx.fillRect(x1, Math.max(0, y1 - 24), textWidth + 12, 24);
-      ctx.fillStyle = "#fff";
-      ctx.fillText(label, x1 + 6, Math.max(0, y1 - 22));
-    });
+$("contributeButton").addEventListener("click", async () => {
+  if (!lastIndicators || !$("consentCheck").checked) return;
+  const lat = parseFloat($("scanLat").value);
+  const lon = parseFloat($("scanLon").value);
+  const record = {
+    ...lastIndicators,
+    lat: Number.isFinite(lat) ? lat : null,
+    lon: Number.isFinite(lon) ? lon : null,
+    language: currentLang(),
   };
-  img.src = URL.createObjectURL(file);
+  const ok = await postRecord(record);
+  if (ok) {
+    $("contributeStatus").textContent = t("consent_saved_message", currentLang());
+    toast(t("consent_saved_message", currentLang()));
+  } else {
+    writeQueue([...readQueue(), record]);
+    $("contributeStatus").textContent = t("offline_queued_message", currentLang());
+    toast(t("offline_queued_message", currentLang()));
+  }
+  $("contributeButton").disabled = true;
+});
+
+async function postRecord(record) {
+  try {
+    const res = await fetch(`${API_BASE}/api/record-scan`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(record),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str ?? "";
-  return div.innerHTML;
+async function syncQueue() {
+  const q = readQueue();
+  if (!q.length) return;
+  const remaining = [];
+  for (const record of q) {
+    if (!(await postRecord(record))) remaining.push(record);
+  }
+  writeQueue(remaining);
+  if (remaining.length < q.length) toast(`Synced ${q.length - remaining.length} queued scan(s).`);
 }
 
-// ---------- Risk map panel ----------
+/* ---------- API availability & server-backed extras ---------- */
+async function checkApi() {
+  try {
+    const res = await fetch(`${API_BASE}/api/health`, { signal: AbortSignal.timeout(4000) });
+    API_AVAILABLE = res.ok;
+  } catch {
+    API_AVAILABLE = false;
+  }
+  $("riskServerNote").textContent = API_AVAILABLE
+    ? "Rainfall (NASA POWER) and drainage (OpenStreetMap) are fetched live by the research API — best-effort public services, shown as unavailable when they fail."
+    : "This panel needs the research API server (uvicorn api.main:app), which is not reachable from this page right now. On-device scanning above is unaffected.";
+  $("fetchRiskButton").disabled = !API_AVAILABLE;
+  if (API_AVAILABLE) {
+    syncQueue();
+    loadEvidenceLibrary();
+  } else {
+    $("evidenceLibHint").textContent =
+      "The library lives in the research pipeline (cleansight/evidence/library.py) and loads here when the API is connected.";
+  }
+}
+
+/* ---------- risk panel (API-backed; unchanged scientific contract) ---------- */
 const PRESET_LOCATIONS = [
   { name: "Puttaparthi, Andhra Pradesh, India", lat: 14.1646, lon: 77.8107 },
   { name: "Dar es Salaam, Tanzania (Castro et al. 2010 study site)", lat: -6.7924, lon: 39.2083 },
@@ -208,12 +360,9 @@ let selectedLocationNames = new Set(PRESET_LOCATIONS.map((l) => l.name));
 let map, markersLayer;
 
 function renderLocationChips() {
-  const container = document.getElementById("locationChips");
+  const container = $("locationChips");
   container.innerHTML = riskLocations
-    .map(
-      (loc) =>
-        `<button type="button" class="chip ${selectedLocationNames.has(loc.name) ? "is-selected" : ""}" data-name="${escapeHtml(loc.name)}">${escapeHtml(loc.name)}</button>`
-    )
+    .map((loc) => `<button type="button" class="chip ${selectedLocationNames.has(loc.name) ? "is-selected" : ""}" data-name="${escapeHtml(loc.name)}">${escapeHtml(loc.name)}</button>`)
     .join("");
   container.querySelectorAll(".chip").forEach((chip) => {
     chip.addEventListener("click", () => {
@@ -224,13 +373,12 @@ function renderLocationChips() {
     });
   });
 }
-
-document.getElementById("addCustomLoc").addEventListener("click", () => {
-  const name = document.getElementById("customLocName").value.trim();
-  const lat = parseFloat(document.getElementById("customLocLat").value);
-  const lon = parseFloat(document.getElementById("customLocLon").value);
+$("addCustomLoc").addEventListener("click", () => {
+  const name = $("customLocName").value.trim();
+  const lat = parseFloat($("customLocLat").value);
+  const lon = parseFloat($("customLocLon").value);
   if (!name || Number.isNaN(lat) || Number.isNaN(lon)) {
-    alert("Enter a label, latitude, and longitude.");
+    toast("Enter a label, latitude, and longitude.");
     return;
   }
   riskLocations.push({ name, lat, lon });
@@ -241,34 +389,20 @@ document.getElementById("addCustomLoc").addEventListener("click", () => {
 function initMap() {
   window._leafletInited = true;
   map = L.map("riskMap", { scrollWheelZoom: false }).setView([10, 40], 2);
-  // Esri World Light Gray Base, not raw OSM tiles: free, no API key (unlike
-  // CartoDB's current basemap endpoints, which now require one), and
-  // (unlike base OSM raster tiles, which label each country in its own
-  // local script) it renders place names in Latin/English script
-  // consistently worldwide, which also matches this app's light,
-  // calm-density design system better than OSM's blue-ocean default.
   L.tileLayer(
     "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-    {
-      attribution: "Tiles &copy; Esri - Esri, DeLorme, NAVTEQ",
-      maxZoom: 16,
-    }
+    { attribution: "Tiles &copy; Esri - Esri, DeLorme, NAVTEQ", maxZoom: 16 }
   ).addTo(map);
   markersLayer = L.layerGroup().addTo(map);
 }
 
-document.getElementById("fetchRiskButton").addEventListener("click", fetchRiskIndex);
-
+$("fetchRiskButton").addEventListener("click", fetchRiskIndex);
 async function fetchRiskIndex() {
   const chosen = riskLocations.filter((l) => selectedLocationNames.has(l.name));
-  if (chosen.length === 0) {
-    alert("Select at least one location.");
-    return;
-  }
-  const button = document.getElementById("fetchRiskButton");
+  if (chosen.length === 0) { toast("Select at least one location."); return; }
+  const button = $("fetchRiskButton");
   button.disabled = true;
-  button.textContent = "Fetching real environmental data...";
-
+  button.textContent = "Fetching real environmental data…";
   try {
     const res = await fetch(`${API_BASE}/api/risk-index`, {
       method: "POST",
@@ -276,10 +410,9 @@ async function fetchRiskIndex() {
       body: JSON.stringify({ locations: chosen }),
     });
     if (!res.ok) throw new Error(`Request failed (${res.status})`);
-    const results = await res.json();
-    renderRiskResults(results);
+    renderRiskResults(await res.json());
   } catch (err) {
-    alert(`Could not fetch environmental data: ${err.message}`);
+    toast(`Could not fetch environmental data: ${err.message}`);
   } finally {
     button.disabled = false;
     button.textContent = "Fetch environmental data and compute the index";
@@ -287,75 +420,53 @@ async function fetchRiskIndex() {
 }
 
 function renderRiskResults(results) {
-  const card = document.getElementById("riskResultsCard");
-  card.hidden = false;
-  const table = document.getElementById("riskTable");
-  table.innerHTML = `
-    <thead><tr>
-      <th>Location</th><th>Rainfall (mm)</th><th>Nearest drainage (m)</th>
-      <th>Components</th><th>Score (0-100)</th><th>Band</th>
-    </tr></thead>
-    <tbody>
-      ${results
-        .map(
-          (r) => `<tr>
-            <td>${escapeHtml(r.name)}</td>
-            <td>${r.rainfall_mm ?? "Unavailable"}</td>
-            <td>${r.nearest_drainage_m ?? "Unavailable"}</td>
-            <td>${r.components_available}/3</td>
-            <td>${r.composite_score_0_to_100 ?? "--"}</td>
-            <td>${escapeHtml(r.band)}</td>
-          </tr>`
-        )
-        .join("")}
-    </tbody>
-  `;
-
+  $("riskResultsCard").hidden = false;
+  if (!window._leafletInited) initMap();
+  $("riskTable").innerHTML = `
+    <thead><tr><th>Location</th><th>Rainfall (mm)</th><th>Nearest drainage (m)</th><th>Components</th><th>Score (0–100)</th><th>Band</th></tr></thead>
+    <tbody>${results
+      .map((r) => `<tr>
+        <td>${escapeHtml(r.name)}</td>
+        <td>${r.rainfall_mm ?? "Unavailable"}</td>
+        <td>${r.nearest_drainage_m ?? "Unavailable"}</td>
+        <td>${r.components_available}/3</td>
+        <td>${r.composite_score_0_to_100 ?? "—"}</td>
+        <td>${escapeHtml(r.band)}</td>
+      </tr>`)
+      .join("")}</tbody>`;
   markersLayer.clearLayers();
   const bounds = [];
   results.forEach((r) => {
-    const marker = L.circleMarker([r.lat, r.lon], {
-      radius: 9,
-      color: "#315B4B",
-      fillColor: "#315B4B",
-      fillOpacity: 0.6,
-    }).bindPopup(`<strong>${escapeHtml(r.name)}</strong><br>Score: ${r.composite_score_0_to_100 ?? "n/a"} (${escapeHtml(r.band)})`);
-    marker.addTo(markersLayer);
+    L.circleMarker([r.lat, r.lon], { radius: 9, color: "#1e4d3b", fillColor: "#1e4d3b", fillOpacity: 0.6 })
+      .bindPopup(`<strong>${escapeHtml(r.name)}</strong><br>Score: ${r.composite_score_0_to_100 ?? "n/a"} (${escapeHtml(r.band)})`)
+      .addTo(markersLayer);
     bounds.push([r.lat, r.lon]);
   });
   if (bounds.length) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 6 });
+  setTimeout(() => map.invalidateSize(), 50);
 }
 
-// ---------- Evidence panel ----------
-async function loadModelInfo() {
-  const res = await fetch(`${API_BASE}/api/model-info`);
-  const info = await res.json();
-  const cfg = info.detector || {};
-  document.getElementById("modelInfoText").textContent =
-    `YOLOv8n object detector, fine-tuned on the TACO litter-detection dataset. Detections below ${Math.round((cfg.conf_threshold || 0.25) * 100)}% confidence are not shown.`;
-  document.getElementById("modelWarning").textContent = info.note;
-}
-
+/* ---------- evidence library ---------- */
 async function loadEvidenceLibrary() {
-  const res = await fetch(`${API_BASE}/api/evidence`);
-  const entries = await res.json();
-  document.getElementById("evidenceLibrary").innerHTML = entries
-    .map(
-      (e) => `<details>
-        <summary>${escapeHtml(e.title)} -- ${escapeHtml(e.citation.split(".")[0])}</summary>
-        <div class="accordion__body">
-          <p>${escapeHtml(e.text)}</p>
-          <p class="muted">Strength: ${escapeHtml(e.evidence_strength)}</p>
-          <p class="muted">Citation: ${escapeHtml(e.citation)}</p>
-          <p class="muted">Applies to: ${escapeHtml(e.applies_to_categories.join(", "))}</p>
-        </div>
-      </details>`
-    )
-    .join("");
+  try {
+    const res = await fetch(`${API_BASE}/api/evidence`);
+    const entries = await res.json();
+    $("evidenceLibHint").textContent = `${entries.length} cited entries. Small by design — an architecture demonstration, not a literature review.`;
+    $("evidenceLibrary").innerHTML = entries
+      .map((e) => `<details>
+          <summary>${escapeHtml(e.title)}</summary>
+          <div class="accordion__body">
+            <p>${escapeHtml(e.text)}</p>
+            <p class="muted">Strength: ${escapeHtml(e.evidence_strength)} · Applies to: ${escapeHtml(e.applies_to_categories.join(", "))}</p>
+            <p class="muted">${escapeHtml(e.citation)}</p>
+          </div>
+        </details>`)
+      .join("");
+  } catch { /* hint already set */ }
 }
 
-// ---------- Init ----------
+/* ---------- init ---------- */
+populateLanguages();
 renderLocationChips();
-loadLanguages();
-loadModelInfo();
-loadEvidenceLibrary();
+warmUpDetector();
+checkApi();
