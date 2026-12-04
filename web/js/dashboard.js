@@ -205,7 +205,61 @@ $("munFileInput").addEventListener("change", async (e) => {
 $("munReloadButton").addEventListener("click", munRefresh);
 $("munApplyButton").addEventListener("click", () => { if (munScans) { munRenderAlerts(); } });
 
+/* ---------- Global view: OpenLitterMap snapshot (static asset) ---------- */
+let olmMap = null;
+let olmLoaded = false;
+
+async function olmRender() {
+  if (olmLoaded) { if (olmMap) setTimeout(() => olmMap.invalidateSize(), 60); return; }
+  let snap;
+  try {
+    snap = await (await fetch("assets/data/olm_global_clusters.json")).json();
+  } catch {
+    $("olmMeta").textContent = "The OpenLitterMap snapshot asset is missing — run scripts/fetch_openlittermap_snapshot.py to create it.";
+    return;
+  }
+  olmLoaded = true;
+  $("olmMeta").textContent =
+    `~${snap.total_points_approx.toLocaleString()} geolocated litter observations worldwide — ` +
+    `snapshot of OpenLitterMap's public cluster API, fetched ${snap.fetched_utc.slice(0, 10)}.`;
+  $("olmBias").textContent = snap.bias_note;
+
+  olmMap = L.map("olmMap", { scrollWheelZoom: false, worldCopyJump: true }).setView([18, 15], 2);
+  L.tileLayer(
+    "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    { attribution: "Tiles &copy; Esri · Data &copy; OpenLitterMap contributors (ODbL)", maxZoom: 16 }
+  ).addTo(olmMap);
+
+  const coarse = L.layerGroup();
+  const fine = L.layerGroup();
+  const addClusters = (layerGroup, clusters) => {
+    clusters.forEach((c) => {
+      L.circleMarker([c.lat, c.lon], {
+        radius: Math.min(22, 4 + 2.2 * Math.log10(c.n + 1) * 2),
+        color: "#1e4d3b",
+        fillColor: "#35795f",
+        fillOpacity: 0.45,
+        weight: 1,
+      })
+        .bindPopup(`<strong>${c.n.toLocaleString()}</strong> observation(s) in this cluster`)
+        .addTo(layerGroup);
+    });
+  };
+  addClusters(coarse, snap.layers["3"] || []);
+  addClusters(fine, snap.layers["6"] || []);
+  coarse.addTo(olmMap);
+  olmMap.on("zoomend", () => {
+    const z = olmMap.getZoom();
+    if (z >= 4) { olmMap.removeLayer(coarse); fine.addTo(olmMap); }
+    else { olmMap.removeLayer(fine); coarse.addTo(olmMap); }
+  });
+  setTimeout(() => olmMap.invalidateSize(), 60);
+}
+
 /* lazy init when the panel is opened */
 document.querySelectorAll('.nav__link[data-panel="municipal"]').forEach((btn) =>
-  btn.addEventListener("click", () => { if (munScans === null) munRefresh(); else munRenderMap(); })
+  btn.addEventListener("click", () => {
+    if (munScans === null) munRefresh(); else munRenderMap();
+    olmRender();
+  })
 );
