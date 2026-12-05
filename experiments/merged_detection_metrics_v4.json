@@ -1,0 +1,107 @@
+{
+  "generated_utc": "2026-12-05T10:42:34.753257+00:00",
+  "training_time_hours": 0.873,
+  "base_weights": "yolov8n.pt",
+  "epochs": 100,
+  "image_size": 640,
+  "seed": 42,
+  "dataset": "Merged TACO + pLitterStreet (CC BY 4.0 both); composition, class mapping and pseudo-labelling stats in experiments/merged_dataset_stats.json",
+  "other_class_redefinition": "In v3 training data, 'other' includes generic litter the v1 model could not attribute to a named material (pseudo-label fallback). Its scores are read under that wider definition.",
+  "taco_test_split": {
+    "note": "Same images v1 (mAP50 0.192) and v2 (0.139) were scored on.",
+    "overall": {
+      "mAP50": 0.12478688483088103,
+      "mAP50_95": 0.0801508579818302,
+      "mean_precision": 0.46160901381108194,
+      "mean_recall": 0.14689072441538173
+    },
+    "per_class": {
+      "plastic": {
+        "precision": 0.46119687081415267,
+        "recall": 0.3193548387096774,
+        "mAP50": 0.3091856440470588,
+        "mAP50_95": 0.22267000684640395
+      },
+      "paper": {
+        "precision": 0.2734284157146395,
+        "recall": 0.1568627450980392,
+        "mAP50": 0.10563207590969209,
+        "mAP50_95": 0.06476807377018642
+      },
+      "metal": {
+        "precision": 0.241115761810512,
+        "recall": 0.208955223880597,
+        "mAP50": 0.10523764241563574,
+        "mAP50_95": 0.08437933292170274
+      },
+      "glass": {
+        "precision": 0.5039396797094635,
+        "recall": 0.08695652173913043,
+        "mAP50": 0.11972710134074668,
+        "mAP50_95": 0.03683835484621585
+      },
+      "organic": {
+        "precision": 1.0,
+        "recall": 0.0,
+        "mAP50": 0.0,
+        "mAP50_95": 0.0
+      },
+      "other": {
+        "precision": 0.2899733548177237,
+        "recall": 0.10921501706484642,
+        "mAP50": 0.10893884527215296,
+        "mAP50_95": 0.07224937950647224
+      }
+    }
+  },
+  "merged_val_split": {
+    "overall": {
+      "mAP50": 0.1916259212002784,
+      "mAP50_95": 0.12645231136720278,
+      "mean_precision": 0.4079494834852396,
+      "mean_recall": 0.22137389817954548
+    },
+    "per_class": {
+      "plastic": {
+        "precision": 0.4677105128264096,
+        "recall": 0.4950367745319424,
+        "mAP50": 0.4403298934221963,
+        "mAP50_95": 0.2649580546312437
+      },
+      "paper": {
+        "precision": 0.3030183093511599,
+        "recall": 0.3023255813953488,
+        "mAP50": 0.25044720176562874,
+        "mAP50_95": 0.20426692293359577
+      },
+      "metal": {
+        "precision": 0.2929656246487691,
+        "recall": 0.24437044229156474,
+        "mAP50": 0.2137354287096134,
+        "mAP50_95": 0.1546136923849142
+      },
+      "glass": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "mAP50": 0.018178855159223534,
+        "mAP50_95": 0.009692926053655047
+      },
+      "organic": {
+        "precision": 1.0,
+        "recall": 0.0,
+        "mAP50": 0.0,
+        "mAP50_95": 0.0
+      },
+      "other": {
+        "precision": 0.3840024540850989,
+        "recall": 0.28651059085841696,
+        "mAP50": 0.2270641481450085,
+        "mAP50_95": 0.12518227219980801
+      }
+    }
+  },
+  "baseline_v1_taco_test": {
+    "mAP50": null,
+    "source": "D:\\EIBA\\experiments\\taco_detection_metrics.json"
+  }
+}

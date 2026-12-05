@@ -41,7 +41,12 @@ dataset. Its only measured accuracy is test-set mAP50 0.192 (v1) from one
 80-epoch training run on roughly 1,500 images; a second attempt with a
 larger backbone and longer schedule (v2) scored lower (mAP50 0.139), a
 finding attributed to dataset size rather than model capacity
-(`experiments/v2_regression_diagnosis.md`). Per-category accuracy tracks
+(`experiments/v2_regression_diagnosis.md`). A third line of attempts
+(v3-v5, 2026-12) merged the 13,064-image pLitterStreet street-camera
+dataset into training; none beat the baseline on the TACO test split
+(best 0.125), a negative result attributed to camera-domain mismatch and
+reported in full in `experiments/merged_training_summary.md` rather than
+discarded. Per-category accuracy tracks
 training-data volume closely: plastic (1,374 annotations) reaches mAP50
 0.34, while organic (3 annotations) and glass (216 annotations) score near
 zero. This means the detector is weakest exactly where the documented

@@ -1,0 +1,28 @@
+{
+  "generated_utc": "2026-12-05T09:49:54.122449+00:00",
+  "sources": {
+    "TACO": "CC BY 4.0 (Proenca & Simoes 2020), 6-class labels used as-is",
+    "pLitterStreet": "CC BY 4.0 (Zenodo 8288500), mapped per scripts/prepare_merged_litter.py"
+  },
+  "mapping_note": "plastic bag/bottle/cup/sachet/straw->plastic; face mask/rope/pile->other; trash bin dropped; generic 'litter' pseudo-labelled by the TACO-trained detector (IoU>=0.5, conf>=0.35) with fallback 'other'.",
+  "stats": {
+    "class_other": 3681,
+    "pseudo_dropped": 48745,
+    "images_train": 7188,
+    "pseudo_matched": 3934,
+    "pseudo_as_plastic": 2880,
+    "class_plastic": 17850,
+    "pseudo_as_metal": 374,
+    "class_metal": 374,
+    "pseudo_as_other": 637,
+    "boxes_dropped_trash_bin": 692,
+    "images_skipped_no_labels": 2969,
+    "pseudo_as_glass": 12,
+    "class_glass": 12,
+    "pseudo_as_paper": 31,
+    "class_paper": 31,
+    "taco_images_train": 1050,
+    "images_val": 1420,
+    "taco_images_val": 225
+  }
+}

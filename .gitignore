@@ -11,6 +11,11 @@ data/weights/taco_yolov8s_v2.pt
 # ONNX export of the production model: regenerable from taco_yolov8n.pt;
 # the served copy lives at web/assets/model/taco_yolov8n.onnx (committed).
 data/weights/taco_yolov8n.onnx
+# Experimental merged-corpus checkpoints (v3-v5 negative result; see
+# experiments/merged_training_summary.md) -- regenerable, not production.
+data/weights/taco_merged_*.pt
+# Merged-training run artifacts and the merged dataset builds
+experiments/merged_training/
 # Stray base checkpoints auto-downloaded by Ultralytics into the repo root
 # during training runs -- not used by the app at runtime.
 /yolov8n.pt
