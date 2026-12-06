@@ -118,6 +118,22 @@ refuse to present a small sample as representative:
 Both thresholds are visible in the UI itself (the tab label changes, and
 each panel states which mode it is in), not just in this document.
 
+## 5a. Data integrity of the open dataset
+
+Because the web app analyses photos on-device, its contribution endpoint
+(`POST /api/record-scan`) receives numbers the server cannot verify
+against an image. Three defences keep the open dataset honest: (1)
+server-side bounds validation (coordinate ranges, 0-100 coverage ratio,
+known categories, counts consistent and capped) rejects impossible
+records; (2) per-client rate limiting blunts bulk fabrication; (3) every
+record carries a `source` field, and records from the public endpoint
+are stored as `web_unverified`, excluded by default from municipal
+statistics and dashboards (with the excluded count displayed), and
+labelled in every export so downstream users can apply their own
+integrity threshold. Photos sent to the server-side `/api/scan` endpoint
+are deleted immediately after processing (enforced in code), and are
+never stored.
+
 ## 6. Data governance and open licence
 
 Storage defaults to a local SQLite file; setting the `DATABASE_URL`
