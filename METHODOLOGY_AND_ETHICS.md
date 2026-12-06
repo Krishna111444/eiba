@@ -147,6 +147,16 @@ organization can pull this data into a system it already runs (QGIS,
 ArcGIS, the Humanitarian Data Exchange, ODK/KoboToolbox, a spreadsheet)
 rather than being required to adopt this app.
 
+This practice -- open code (MIT), openly licensed data with a published
+data dictionary, public methodology with stated limitations, published
+negative results, and consent-first citizen participation -- is
+consistent with the principles of the UNESCO Recommendation on Open
+Science (adopted 23 November 2021), whose definition of open science
+includes open scientific knowledge, open science infrastructures, open
+engagement of societal actors, and citizen and participatory science.
+This is a statement of factual alignment only; CleanSight has no
+affiliation with, and no endorsement from, UNESCO.
+
 ## 7. Known limitations, stated plainly
 
 - The detector has not been field-validated outside the TACO dataset (see
