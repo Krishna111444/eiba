@@ -209,6 +209,98 @@ def record_scan_endpoint(req: RecordScanRequest, request: Request) -> dict:
     return {"recorded": True, "id": new_id, "source": "web_unverified"}
 
 
+class SubscriptionRequest(BaseModel):
+    """A council/NGO monitoring subscription: an area and a webhook that
+    receives area alarms when the monitoring run finds threshold or
+    worsening-trend conditions in verified observations."""
+
+    name: str
+    webhook_url: str
+    lat_min: float
+    lat_max: float
+    lon_min: float
+    lon_max: float
+    lcr_threshold: float = 5.0
+    min_scans: int = 3
+
+
+@app.post("/api/monitor/subscriptions")
+def create_monitor_subscription(req: SubscriptionRequest, request: Request) -> dict:
+    from cleansight.alerts.subscriptions import create_subscription, validate_webhook_url
+
+    client_ip = request.client.host if request.client else "unknown"
+    if _rate_limited(client_ip):
+        raise HTTPException(status_code=429, detail="Too many requests; try again later.")
+    if not (1 <= len(req.name.strip()) <= 120):
+        raise HTTPException(status_code=422, detail="name must be 1-120 characters")
+    if not (-90 <= req.lat_min < req.lat_max <= 90 and -180 <= req.lon_min < req.lon_max <= 180):
+        raise HTTPException(status_code=422, detail="invalid bounding box")
+    if not (0 <= req.lcr_threshold <= 100) or not (1 <= req.min_scans <= 100):
+        raise HTTPException(status_code=422, detail="invalid threshold or min_scans")
+    problem = validate_webhook_url(req.webhook_url)
+    if problem:
+        raise HTTPException(status_code=422, detail=problem)
+    sub_id = create_subscription(
+        name=req.name.strip(),
+        webhook_url=req.webhook_url,
+        lat_min=req.lat_min,
+        lat_max=req.lat_max,
+        lon_min=req.lon_min,
+        lon_max=req.lon_max,
+        lcr_threshold=req.lcr_threshold,
+        min_scans=req.min_scans,
+    )
+    return {"created": True, "id": sub_id}
+
+
+@app.get("/api/monitor/subscriptions")
+def get_monitor_subscriptions() -> list[dict]:
+    from cleansight.alerts.subscriptions import list_subscriptions
+
+    return [
+        {
+            "id": s.id,
+            "name": s.name,
+            "bbox": [s.lat_min, s.lon_min, s.lat_max, s.lon_max],
+            "lcr_threshold": s.lcr_threshold,
+            "min_scans": s.min_scans,
+            "created_at_utc": s.created_at_utc,
+        }
+        for s in list_subscriptions()
+    ]
+
+
+@app.post("/api/monitor/run")
+def run_monitoring() -> dict:
+    """One monitoring evaluation: computes area alarms from verified
+    observations and delivers each subscriber's matching alarms to their
+    webhook. Schedule this (cron / Task Scheduler) on a deployment; it is
+    idempotent and stateless between runs."""
+    from cleansight.alerts.engine import evaluate_alerts, filter_alerts_to_bbox
+    from cleansight.alerts.notify import deliver
+    from cleansight.alerts.subscriptions import list_subscriptions
+
+    scans = get_located_scans()
+    deliveries = []
+    total_alerts = 0
+    for sub in list_subscriptions():
+        # Each subscriber's own threshold and minimum-scan settings apply.
+        alerts = evaluate_alerts(
+            scans, lcr_threshold=sub.lcr_threshold, min_scans=sub.min_scans
+        )
+        matching = filter_alerts_to_bbox(
+            alerts, sub.lat_min, sub.lat_max, sub.lon_min, sub.lon_max
+        )
+        total_alerts += len(matching)
+        if matching:
+            deliveries.append(deliver(sub, matching))
+    return {
+        "alerts_delivered": total_alerts,
+        "subscriptions_notified": sum(1 for d in deliveries if d.get("delivered")),
+        "deliveries": deliveries,
+    }
+
+
 @app.post("/api/scan")
 async def scan(
     image: UploadFile = File(...),
