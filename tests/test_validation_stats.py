@@ -1,5 +1,31 @@
 import pytest
 
+from cleansight.validation.stats import cluster_bootstrap_recall_ci
+
+
+def test_bootstrap_ci_contains_point_estimate_and_orders_bounds():
+    per_image = [(3, 4), (1, 2), (0, 3), (2, 2), (4, 5)]
+    point = sum(m for m, _ in per_image) / sum(t for _, t in per_image)
+    lo, hi = cluster_bootstrap_recall_ci(per_image, n_boot=500, seed=1)
+    assert 0.0 <= lo <= point <= hi <= 1.0
+
+
+def test_bootstrap_ci_widens_with_between_image_heterogeneity():
+    homogeneous = [(2, 4)] * 20
+    heterogeneous = [(4, 4), (0, 4)] * 10  # same pooled recall, clustered
+    lo_h, hi_h = cluster_bootstrap_recall_ci(homogeneous, n_boot=800, seed=2)
+    lo_x, hi_x = cluster_bootstrap_recall_ci(heterogeneous, n_boot=800, seed=2)
+    assert (hi_x - lo_x) > (hi_h - lo_h)
+
+
+def test_bootstrap_ci_is_deterministic_for_a_seed_and_none_when_empty():
+    per_image = [(1, 2), (2, 3)]
+    assert cluster_bootstrap_recall_ci(per_image, n_boot=300, seed=7) == cluster_bootstrap_recall_ci(
+        per_image, n_boot=300, seed=7
+    )
+    assert cluster_bootstrap_recall_ci([], n_boot=100) is None
+    assert cluster_bootstrap_recall_ci([(0, 0)], n_boot=100) is None
+
 from cleansight.validation.stats import wilson_score_interval
 
 

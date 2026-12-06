@@ -88,6 +88,14 @@ scans_table = Table(
     Column("rainfall_mm", Float),
     Column("nearest_drainage_m", Float),
     Column("language", String),
+    # Provenance: which surface recorded this row. 'app' = the project's own
+    # interfaces (Streamlit / in-app flows, photo verified in-process);
+    # 'web_unverified' = the public metrics-only API endpoint, where the
+    # server never saw the photo and cannot verify the numbers. Exports and
+    # dashboards label and quarantine 'web_unverified' rows by default --
+    # an open dataset that cannot say where a row came from cannot defend
+    # itself against poisoning.
+    Column("source", String),
 )
 
 
@@ -107,6 +115,7 @@ class StoredScan:
     rainfall_mm: float | None
     nearest_drainage_m: float | None
     language: str | None
+    source: str | None = None
 
 
 def _resolve_url(db_path: Path | str | None) -> str:
@@ -134,6 +143,14 @@ def _get_engine(url: str) -> Engine:
     # surfacing a confusing mid-query error.
     engine = create_engine(url, pool_pre_ping=True, future=True)
     _metadata.create_all(engine, checkfirst=True)
+    # Minimal forward migration: databases created before the provenance
+    # column existed get it added in place (works on SQLite and Postgres;
+    # a failure means the column is already there).
+    try:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE scans ADD COLUMN source VARCHAR"))
+    except Exception:  # noqa: BLE001 - column already exists
+        pass
     return engine
 
 
@@ -150,6 +167,7 @@ def record_scan(
     rainfall_mm: float | None = None,
     nearest_drainage_m: float | None = None,
     language: str | None = None,
+    source: str | None = "app",
     db_path: Path | str | None = None,
 ) -> int:
     """Records one scan's measured indicators. Returns the new row's id.
@@ -173,6 +191,7 @@ def record_scan(
                 rainfall_mm=rainfall_mm,
                 nearest_drainage_m=nearest_drainage_m,
                 language=language,
+                source=source,
             )
         )
         return int(result.inserted_primary_key[0])
@@ -217,7 +236,7 @@ def get_located_scans(db_path: Path | str | None = None, limit: int = 2000) -> l
                 """
                 SELECT id, created_at_utc, litter_coverage_ratio, item_count,
                        category_counts, lat, lon, rainfall_mm, nearest_drainage_m,
-                       language
+                       language, source
                 FROM scans
                 WHERE lat IS NOT NULL AND lon IS NOT NULL
                 ORDER BY id DESC
@@ -238,6 +257,7 @@ def get_located_scans(db_path: Path | str | None = None, limit: int = 2000) -> l
                 rainfall_mm=row[7],
                 nearest_drainage_m=row[8],
                 language=row[9],
+                source=row[10],
             )
             for row in rows
         ]

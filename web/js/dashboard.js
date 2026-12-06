@@ -22,18 +22,28 @@ function munColor(lcr) {
   return "#8fa694";
 }
 
+let munQuarantinedCount = 0;
+
 function munParseGeojson(geo) {
   const feats = (geo.features || []).filter(
     (f) => f?.geometry?.type === "Point" && Array.isArray(f.geometry.coordinates)
   );
-  return feats.map((f) => ({
+  const rows = feats.map((f) => ({
     lon: f.geometry.coordinates[0],
     lat: f.geometry.coordinates[1],
     lcr: Number(f.properties?.litter_coverage_ratio) || 0,
     items: Number(f.properties?.item_count) || 0,
     categories: f.properties?.category_counts || {},
     created: f.properties?.created_at_utc || "",
+    source: f.properties?.source || null,
   }));
+  // Integrity quarantine: rows submitted through the public metrics-only
+  // API ('web_unverified') are excluded from municipal statistics by
+  // default -- the server never saw those photos and cannot verify the
+  // numbers. The count excluded is always displayed, never hidden.
+  const kept = rows.filter((r) => r.source !== "web_unverified");
+  munQuarantinedCount = rows.length - kept.length;
+  return kept;
 }
 
 async function munLoadFromApi() {
@@ -92,6 +102,14 @@ function munRender() {
     <div class="stat"><div class="stat__value">${totalItems}</div><div class="stat__label">Detected items</div></div>
     <div class="stat"><div class="stat__value" style="font-size:16px; line-height:2">${span}</div><div class="stat__label">Observation period</div></div>
   `;
+  if (munQuarantinedCount > 0) {
+    $("munStats").insertAdjacentHTML(
+      "afterend",
+      `<p class="callout callout--warn" style="margin-top:12px">${munQuarantinedCount} unverified ` +
+        `web submission(s) are excluded from these statistics (source "web_unverified" — the ` +
+        `server never saw those photos). They remain in the raw export, labelled.</p>`
+    );
+  }
 
   // category composition
   const totals = {};

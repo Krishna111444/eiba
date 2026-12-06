@@ -41,13 +41,22 @@ DATA_DICTIONARY = {
     "rainfall_mm": "Recent rainfall at this location in millimetres (NASA POWER), if available at scan time.",
     "nearest_drainage_m": "Distance in metres to the nearest mapped drainage feature, if available at scan time.",
     "language": "UI language the scan was recorded in (ISO 639-1 code), if supplied.",
+    "source": (
+        "Provenance: 'app' = recorded by the project's own interfaces with the photo "
+        "verified in-process; 'web_unverified' = submitted through the public metrics-only "
+        "API, where the server never saw the photo. Filter on this field per your "
+        "integrity requirements; dashboards quarantine 'web_unverified' by default."
+    ),
 }
 
 LICENSE_NOTE = (
-    "Released under CC BY 4.0: free to use, share, and adapt, with attribution "
-    "to the CleanSight project. No photo is ever stored; coordinates are "
-    "rounded to roughly 111 m precision; recording a scan's location is "
-    "opt-in by the person who scanned it."
+    "CleanSight-collected records in this export are released under CC BY 4.0: "
+    "free to use, share, and adapt, with attribution to the CleanSight project. "
+    "(This licence covers CleanSight's own records only -- third-party datasets "
+    "shown elsewhere in the app, such as the OpenLitterMap snapshot, keep their "
+    "own licences, e.g. ODbL.) No photo is ever stored; coordinates are rounded "
+    "to roughly 111 m precision; recording a scan's location is opt-in by the "
+    "person who scanned it."
 )
 
 CSV_COLUMNS = [
@@ -61,6 +70,7 @@ CSV_COLUMNS = [
     "rainfall_mm",
     "nearest_drainage_m",
     "language",
+    "source",
 ]
 
 
@@ -98,6 +108,7 @@ def scans_to_geojson(scans: list[StoredScan]) -> dict:
                     "rainfall_mm": scan.rainfall_mm,
                     "nearest_drainage_m": scan.nearest_drainage_m,
                     "language": scan.language,
+                    "source": scan.source,
                 },
             }
             for scan in scans
@@ -125,6 +136,7 @@ def scans_to_csv(scans: list[StoredScan]) -> str:
                 "rainfall_mm": scan.rainfall_mm,
                 "nearest_drainage_m": scan.nearest_drainage_m,
                 "language": scan.language,
+                "source": scan.source,
             }
         )
     return buffer.getvalue()

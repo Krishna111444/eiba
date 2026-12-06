@@ -206,8 +206,9 @@
           <div class="card">
             <h3 class="card__title">Take the data with you</h3>
             <p>
-              Everything on this dashboard is open data (CC&nbsp;BY&nbsp;4.0) with a published data
-              dictionary — pull it into QGIS, ArcGIS, HDX, or a spreadsheet:
+              CleanSight's own community records are open data (CC&nbsp;BY&nbsp;4.0) with a published
+              data dictionary and per-row provenance — pull them into QGIS, ArcGIS, HDX, or a
+              spreadsheet (the OpenLitterMap layer below keeps its own ODbL licence):
               <a id="munGeojsonLink" href="/api/open-data/geojson">GeoJSON</a> ·
               <a id="munCsvLink" href="/api/open-data/csv">CSV</a>.
             </p>
@@ -310,6 +311,13 @@
             Observations are expressed in UN-Habitat WaCT-compatible categories
             (<a href="https://github.com/Krishna111444/eiba/blob/main/strategy/03_WACT_ALIGNMENT.md" target="_blank" rel="noopener">alignment note</a>) —
             with the explicit caveat that image-derived counts are never WaCT weight fractions.
+          </p>
+          <p class="muted" style="font-size:13px">
+            Scope of the privacy claim: on-device analysis applies to <em>this web app</em>. The
+            project's research console and its <code>/api/scan</code> endpoint process photos
+            server-side (deleted immediately after processing, never stored). Contributions
+            submitted from this page carry a "web_unverified" provenance label and are quarantined
+            from municipal statistics until verified.
           </p>
         </div>
       </div>

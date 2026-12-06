@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from ultralytics import YOLO
 
-from cleansight.validation.stats import wilson_score_interval
+from cleansight.validation.stats import cluster_bootstrap_recall_ci, wilson_score_interval
 
 DATA_YAML = Path("configs/field_validation.yaml")
 IMAGES_DIR = Path("data/field_validation/images")
@@ -38,6 +38,78 @@ def _count_ground_truth_instances(class_names: dict[int, str]) -> dict[str, int]
                 continue
             class_idx = int(line.split()[0])
             counts[class_names[class_idx]] += 1
+    return counts
+
+
+def _iou(a, b) -> float:
+    x1, y1 = max(a[0], b[0]), max(a[1], b[1])
+    x2, y2 = min(a[2], b[2]), min(a[3], b[3])
+    inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
+    area_a = (a[2] - a[0]) * (a[3] - a[1])
+    area_b = (b[2] - b[0]) * (b[3] - b[1])
+    return inter / (area_a + area_b - inter + 1e-9)
+
+
+def _per_image_recall_counts(
+    model, class_names: dict[int, str], conf: float = 0.25, iou_min: float = 0.5
+) -> dict[str, list[tuple[int, int]]]:
+    """For every image: how many ground-truth instances (per class, and
+    overall) were matched by a prediction of the same class at the
+    DEPLOYMENT confidence threshold. Feeds the image-level cluster
+    bootstrap -- instances within an image are not independent, so these
+    counts stay grouped by image."""
+    from PIL import Image as PILImage
+
+    counts: dict[str, list[tuple[int, int]]] = {"__overall__": []}
+    for name in class_names.values():
+        counts[name] = []
+    for label_file in sorted(LABELS_DIR.glob("*.txt")):
+        image_path = None
+        for ext in (".jpg", ".jpeg", ".png"):
+            candidate = IMAGES_DIR / (label_file.stem + ext)
+            if candidate.exists():
+                image_path = candidate
+                break
+        if image_path is None:
+            continue
+        with PILImage.open(image_path) as im:
+            iw, ih = im.size
+        gts: list[tuple[int, tuple[float, float, float, float]]] = []
+        for line in label_file.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            parts = line.split()
+            cls = int(parts[0])
+            cx, cy, w, h = (float(v) for v in parts[1:5])
+            gts.append(
+                (cls, ((cx - w / 2) * iw, (cy - h / 2) * ih, (cx + w / 2) * iw, (cy + h / 2) * ih))
+            )
+        result = model.predict(str(image_path), conf=conf, imgsz=IMG_SIZE, verbose=False)[0]
+        preds = [
+            (int(b.cls), tuple(b.xyxy[0].tolist())) for b in result.boxes
+        ]
+        used: set[int] = set()
+        matched_by_class: dict[int, int] = {}
+        total_by_class: dict[int, int] = {}
+        for cls, gt_box in gts:
+            total_by_class[cls] = total_by_class.get(cls, 0) + 1
+            best_j, best_iou = None, iou_min
+            for j, (p_cls, p_box) in enumerate(preds):
+                if j in used or p_cls != cls:
+                    continue
+                current = _iou(gt_box, p_box)
+                if current >= best_iou:
+                    best_j, best_iou = j, current
+            if best_j is not None:
+                used.add(best_j)
+                matched_by_class[cls] = matched_by_class.get(cls, 0) + 1
+        counts["__overall__"].append(
+            (sum(matched_by_class.values()), sum(total_by_class.values()))
+        )
+        for cls_id, name in class_names.items():
+            counts[name].append(
+                (matched_by_class.get(cls_id, 0), total_by_class.get(cls_id, 0))
+            )
     return counts
 
 
@@ -80,10 +152,16 @@ def main() -> int:
             entry["mAP50"] = float(metrics.box.ap50[position])
             entry["mAP50_95"] = float(metrics.box.ap[position])
             if n > 0:
-                entry["recall_95ci"] = list(wilson_score_interval(round(recall * n), n))
+                entry["recall_95ci_wilson"] = list(wilson_score_interval(round(recall * n), n))
         else:
             entry["note"] = "no predictions or instances for this class"
         per_class[name] = entry
+
+    per_image_counts = _per_image_recall_counts(model, class_names)
+    for name, entry in per_class.items():
+        ci = cluster_bootstrap_recall_ci(per_image_counts.get(name, []))
+        if ci is not None:
+            entry["recall_at_conf25_bootstrap_95ci"] = list(ci)
 
     total_instances = sum(instance_counts.values())
     overall_recall = float(metrics.box.mr)
@@ -102,17 +180,24 @@ def main() -> int:
             "mean_precision": float(metrics.box.mp),
             "mean_recall": overall_recall,
         },
-        "overall_recall_95ci": (
+        "overall_recall_95ci_wilson": (
             list(wilson_score_interval(round(overall_recall * total_instances), total_instances))
             if total_instances > 0
             else None
         ),
+        "overall_recall_at_conf25_bootstrap_95ci": (
+            list(ci)
+            if (ci := cluster_bootstrap_recall_ci(per_image_counts["__overall__"])) is not None
+            else None
+        ),
         "per_class_metrics": per_class,
         "note": (
-            "Confidence intervals are Wilson score intervals on recall, using the "
-            "ground-truth instance count as the sample size -- a small n (expected "
-            "for an early field-validation round) will show as a wide interval, "
-            "which is the honest result, not a bug."
+            "Primary intervals are image-level cluster-bootstrap CIs on recall at "
+            "the deployment confidence threshold (0.25): instances cluster within "
+            "images, so they are not independent trials. Wilson intervals (which "
+            "assume independence and therefore run too narrow here) are retained "
+            "as a secondary, labelled figure. Wide intervals at small n are the "
+            "honest result, not a bug."
         ),
     }
 

@@ -16,7 +16,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 import yaml
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
@@ -120,7 +120,12 @@ def open_data_csv() -> PlainTextResponse:
 
 class RecordScanRequest(BaseModel):
     """Metrics-only community-scan record from a client that ran detection
-    on-device (web/). The photo never reaches this API by design."""
+    on-device (web/). The photo never reaches this API by design -- which
+    also means the server CANNOT verify these numbers. Every row stored
+    through this endpoint is therefore bounds-validated here, rate-limited
+    per client, and marked source='web_unverified' so dashboards and
+    exports can quarantine it (see METHODOLOGY_AND_ETHICS.md, data
+    integrity)."""
 
     litter_coverage_ratio: float
     item_count: int
@@ -130,15 +135,68 @@ class RecordScanRequest(BaseModel):
     language: str | None = None
 
 
+VALID_CATEGORIES = {"plastic", "paper", "metal", "glass", "organic", "other"}
+MAX_ITEMS_PER_SCAN = 500
+
+# In-memory sliding-window rate limit: enough to stop a curl loop from
+# flooding the open dataset; not a substitute for infrastructure-level
+# limits on a real deployment.
+RATE_LIMIT_MAX = 10
+RATE_LIMIT_WINDOW_S = 60.0
+_record_request_log: dict[str, list[float]] = {}
+
+
+def _rate_limited(client_ip: str) -> bool:
+    import time as _time
+
+    now = _time.monotonic()
+    log = _record_request_log.setdefault(client_ip, [])
+    log[:] = [t for t in log if now - t < RATE_LIMIT_WINDOW_S]
+    if len(log) >= RATE_LIMIT_MAX:
+        return True
+    log.append(now)
+    return False
+
+
+def _validate_record(req: RecordScanRequest) -> str | None:
+    if not (0.0 <= req.litter_coverage_ratio <= 100.0):
+        return "litter_coverage_ratio must be between 0 and 100"
+    if not (0 <= req.item_count <= MAX_ITEMS_PER_SCAN):
+        return f"item_count must be between 0 and {MAX_ITEMS_PER_SCAN}"
+    if req.lat is not None and not (-90.0 <= req.lat <= 90.0):
+        return "lat out of range"
+    if req.lon is not None and not (-180.0 <= req.lon <= 180.0):
+        return "lon out of range"
+    if (req.lat is None) != (req.lon is None):
+        return "lat and lon must be supplied together"
+    unknown = set(req.category_counts) - VALID_CATEGORIES
+    if unknown:
+        return f"unknown categories: {sorted(unknown)}"
+    if any(
+        (not isinstance(v, int)) or v < 0 or v > MAX_ITEMS_PER_SCAN
+        for v in req.category_counts.values()
+    ):
+        return "category counts must be integers within range"
+    if sum(req.category_counts.values()) != req.item_count:
+        return "category_counts must sum to item_count"
+    if req.language is not None and req.language not in SUPPORTED_LANGUAGES:
+        return f"Unsupported language: {req.language}"
+    return None
+
+
 @app.post("/api/record-scan")
-def record_scan_endpoint(req: RecordScanRequest) -> dict:
+def record_scan_endpoint(req: RecordScanRequest, request: Request) -> dict:
     """Opt-in storage of one on-device scan's measured indicators -- the
     same consent-first, no-photo, rounded-coordinate storage the Streamlit
-    app uses (cleansight/storage/scans.py)."""
+    app uses (cleansight/storage/scans.py), quarantined as unverified."""
     from cleansight.storage.scans import record_scan
 
-    if req.language is not None and req.language not in SUPPORTED_LANGUAGES:
-        raise HTTPException(status_code=400, detail=f"Unsupported language: {req.language}")
+    client_ip = request.client.host if request.client else "unknown"
+    if _rate_limited(client_ip):
+        raise HTTPException(status_code=429, detail="Too many submissions; try again later.")
+    problem = _validate_record(req)
+    if problem:
+        raise HTTPException(status_code=422, detail=problem)
     new_id = record_scan(
         litter_coverage_ratio=req.litter_coverage_ratio,
         item_count=req.item_count,
@@ -146,8 +204,9 @@ def record_scan_endpoint(req: RecordScanRequest) -> dict:
         lat=req.lat,
         lon=req.lon,
         language=req.language,
+        source="web_unverified",
     )
-    return {"recorded": True, "id": new_id}
+    return {"recorded": True, "id": new_id, "source": "web_unverified"}
 
 
 @app.post("/api/scan")

@@ -110,3 +110,50 @@ def test_risk_index_endpoint_shape():
     assert len(body) == 1
     assert "disclaimer" in body[0]
     assert "not a measurement of disease" in body[0]["disclaimer"].lower()
+
+
+def test_record_scan_rejects_impossible_values():
+    from api.main import _record_request_log
+
+    _record_request_log.clear()
+    bad_payloads = [
+        {"litter_coverage_ratio": -5, "item_count": 1, "category_counts": {"plastic": 1}},
+        {"litter_coverage_ratio": 1, "item_count": 1, "category_counts": {"plastic": 1}, "lat": 9999, "lon": 0},
+        {"litter_coverage_ratio": 1, "item_count": 1, "category_counts": {"uranium": 1}},
+        {"litter_coverage_ratio": 1, "item_count": 5, "category_counts": {"plastic": 1}},
+    ]
+    for payload in bad_payloads:
+        r = client.post("/api/record-scan", json=payload)
+        assert r.status_code == 422, payload
+
+
+def test_record_scan_marks_web_submissions_unverified(monkeypatch):
+    from api.main import _record_request_log
+    import cleansight.storage.scans as scans_module
+
+    _record_request_log.clear()
+    captured = {}
+
+    def fake_record_scan(**kwargs):
+        captured.update(kwargs)
+        return 123
+
+    monkeypatch.setattr(scans_module, "record_scan", fake_record_scan)
+    r = client.post(
+        "/api/record-scan",
+        json={"litter_coverage_ratio": 2.5, "item_count": 2, "category_counts": {"plastic": 2}},
+    )
+    assert r.status_code == 200
+    assert r.json() == {"recorded": True, "id": 123, "source": "web_unverified"}
+    assert captured["source"] == "web_unverified"
+
+
+def test_record_scan_rate_limits_flooding():
+    from api.main import RATE_LIMIT_MAX, _record_request_log
+
+    _record_request_log.clear()
+    payload = {"litter_coverage_ratio": -1, "item_count": 0, "category_counts": {}}
+    statuses = [client.post("/api/record-scan", json=payload).status_code for _ in range(RATE_LIMIT_MAX + 1)]
+    assert statuses[:RATE_LIMIT_MAX] == [422] * RATE_LIMIT_MAX
+    assert statuses[-1] == 429
+    _record_request_log.clear()
