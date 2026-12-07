@@ -52,6 +52,15 @@ function applyLanguage() {
   const lang = currentLang();
   $("langLabel").textContent = t("output_language_label", lang);
   $("consentTitle").textContent = t("consent_checkbox_label", lang);
+  if (!selectedBlob) $("dropText").innerHTML = `<strong>${escapeHtml(t("drop_title", lang))}</strong>`;
+  document.querySelector(".dropzone__meta").textContent = t("drop_meta", lang);
+  if (scanButton.textContent !== "Analysing on this device…") {
+    scanButton.textContent = t("scan_button", lang);
+  }
+  $("cameraButton").textContent = t("camera_button", lang);
+  if (engineEl.classList.contains("is-ready")) {
+    engineText.textContent = t("engine_ready", lang);
+  }
 }
 document.addEventListener("change", (e) => {
   if (e.target.id === "langSelect") applyLanguage();
@@ -67,7 +76,7 @@ async function warmUpDetector() {
     });
     engineEl.classList.remove("is-loading");
     engineEl.classList.add("is-ready");
-    engineText.textContent = "On-device AI ready. Photos stay on this device.";
+    engineText.textContent = t("engine_ready", currentLang());
   } catch (err) {
     engineEl.classList.remove("is-loading");
     engineText.textContent = "On-device model failed to load";
@@ -163,7 +172,7 @@ async function runScan() {
     toast(`Scan failed: ${err.message}`);
   } finally {
     scanButton.disabled = false;
-    scanButton.textContent = "Run on-device scan";
+    scanButton.textContent = t("scan_button", currentLang());
   }
 }
 
@@ -339,8 +348,9 @@ async function checkApi() {
   }
   $("riskServerNote").textContent = API_AVAILABLE
     ? "Rainfall (NASA POWER) and drainage (OpenStreetMap) are fetched live by the research API. Both are best-effort public services, shown as unavailable when they fail."
-    : "This panel needs the research API server (uvicorn api.main:app), which is not reachable from this page right now. On-device scanning above is unaffected.";
-  $("fetchRiskButton").disabled = !API_AVAILABLE;
+    : "Rainfall (NASA POWER) and drainage (OpenStreetMap) are fetched directly by your browser from the same public services the research pipeline uses. Both are best-effort; a failed lookup shows as unavailable, never as a guessed number.";
+  $("fetchRiskButton").disabled = false;
+  $("munExportCard").hidden = !API_AVAILABLE;
   if (API_AVAILABLE) {
     syncQueue();
     loadEvidenceLibrary();
@@ -404,13 +414,21 @@ async function fetchRiskIndex() {
   button.disabled = true;
   button.textContent = "Fetching real environmental data…";
   try {
-    const res = await fetch(`${API_BASE}/api/risk-index`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ locations: chosen }),
-    });
-    if (!res.ok) throw new Error(`Request failed (${res.status})`);
-    renderRiskResults(await res.json());
+    let results;
+    if (API_AVAILABLE) {
+      const res = await fetch(`${API_BASE}/api/risk-index`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ locations: chosen }),
+      });
+      if (!res.ok) throw new Error(`Request failed (${res.status})`);
+      results = await res.json();
+    } else {
+      // Static hosting: the browser queries NASA POWER and Overpass
+      // itself and scores with the identical ported formula (js/risk.js).
+      results = await Promise.all(chosen.map(riskForLocation));
+    }
+    renderRiskResults(results);
   } catch (err) {
     toast(`Could not fetch environmental data: ${err.message}`);
   } finally {
@@ -434,6 +452,18 @@ function renderRiskResults(results) {
         <td>${escapeHtml(r.band)}</td>
       </tr>`)
       .join("")}</tbody>`;
+  const disclaimer = results.find((r) => r.disclaimer)?.disclaimer;
+  if (disclaimer) {
+    let el = $("riskDisclaimer");
+    if (!el) {
+      el = document.createElement("p");
+      el.id = "riskDisclaimer";
+      el.className = "callout callout--warn";
+      el.style.marginTop = "14px";
+      $("riskResultsCard").appendChild(el);
+    }
+    el.textContent = disclaimer;
+  }
   markersLayer.clearLayers();
   const bounds = [];
   results.forEach((r) => {

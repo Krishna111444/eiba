@@ -12,6 +12,11 @@ const SUPPORTED_LANGUAGES = {
 
 const I18N = {
   en: {
+    drop_title: "Drop a photo or tap to choose",
+    drop_meta: "JPG / PNG · analysed locally in your browser",
+    scan_button: "Run on-device scan",
+    camera_button: "Use camera",
+    engine_ready: "On-device AI ready. Photos stay on this device.",
     output_language_label: "Output language",
     no_detection_message:
       "No waste was detected in this image above the confidence threshold. No evidence-based interpretation or disposal recommendation is generated, because there is no detected waste category for either to be about.",
@@ -29,6 +34,11 @@ const I18N = {
       "Could not reach the server right now. Your scan was saved on this device and will sync automatically once connectivity returns.",
   },
   hi: {
+    drop_title: "फ़ोटो यहाँ छोड़ें या चुनने के लिए टैप करें",
+    drop_meta: "JPG / PNG · विश्लेषण आपके ब्राउज़र में ही होता है",
+    scan_button: "डिवाइस पर स्कैन करें",
+    camera_button: "कैमरा इस्तेमाल करें",
+    engine_ready: "डिवाइस पर AI तैयार है। फ़ोटो इसी डिवाइस पर रहती हैं।",
     output_language_label: "आउटपुट भाषा",
     no_detection_message:
       "इस छवि में विश्वास सीमा से ऊपर कोई कचरा नहीं मिला। कोई साक्ष्य-आधारित व्याख्या या निपटान सिफारिश नहीं दी जा रही है, क्योंकि कोई पहचाना गया कचरा श्रेणी नहीं है जिसके बारे में बात की जाए।",
@@ -46,6 +56,11 @@ const I18N = {
       "अभी सर्वर से संपर्क नहीं हो सका। आपका स्कैन इस डिवाइस पर सहेजा गया है और कनेक्टिविटी वापस आने पर स्वचालित रूप से सिंक हो जाएगा।",
   },
   te: {
+    drop_title: "ఫోటోను ఇక్కడ వదలండి లేదా ఎంచుకోవడానికి నొక్కండి",
+    drop_meta: "JPG / PNG · విశ్లేషణ మీ బ్రౌజర్‌లోనే జరుగుతుంది",
+    scan_button: "డివైస్‌లోనే స్కాన్ చేయండి",
+    camera_button: "కెమెరా వాడండి",
+    engine_ready: "డివైస్‌లో AI సిద్ధం. ఫోటోలు ఈ డివైస్‌లోనే ఉంటాయి.",
     output_language_label: "అవుట్‌పుట్ భాష",
     no_detection_message:
       "ఈ చిత్రంలో నమ్మక పరిమితి కంటే ఎక్కువగా ఎలాంటి వ్యర్థాలు గుర్తించబడలేదు. గుర్తించిన వ్యర్థ వర్గం లేనందున, ఆధార-ఆధారిత వివరణ లేదా పారవేత సిఫార్సు ఇవ్వబడలేదు.",
@@ -63,6 +78,11 @@ const I18N = {
       "ఇప్పుడు సర్వర్‌ను చేరుకోలేకపోయాం. మీ స్కాన్ ఈ డివైస్‌లో సేవ్ చేయబడింది మరియు కనెక్టివిటీ తిరిగి వచ్చినప్పుడు స్వయంచాలకంగా సింక్ అవుతుంది.",
   },
   ta: {
+    drop_title: "புகைப்படத்தை இங்கே விடவும் அல்லது தேர்வு செய்யத் தட்டவும்",
+    drop_meta: "JPG / PNG · பகுப்பாய்வு உங்கள் உலாவியிலேயே நடக்கும்",
+    scan_button: "சாதனத்திலேயே ஸ்கேன் செய்யவும்",
+    camera_button: "கேமராவைப் பயன்படுத்தவும்",
+    engine_ready: "சாதனத்தில் AI தயார். புகைப்படங்கள் இந்தச் சாதனத்திலேயே இருக்கும்.",
     output_language_label: "வெளியீட்டு மொழி",
     no_detection_message:
       "இந்த படத்தில் நம்பக அளவுக்கு மேல் எந்த கழிவும் கண்டறியப்படவில்லை. கண்டறியப்பட்ட கழிவு வகை இல்லாததால், ஆதார-அடிப்படையிலான விளக்கம் அல்லது அகற்றல் பரிந்துரை எதுவும் வழங்கப்படவில்லை.",

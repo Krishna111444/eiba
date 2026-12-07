@@ -54,6 +54,11 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "Could not reach the server right now. Your scan was saved on this device and "
             "will sync automatically once connectivity returns."
         ),
+        "drop_title": "Drop a photo or tap to choose",
+        "drop_meta": "JPG / PNG · analysed locally in your browser",
+        "scan_button": "Run on-device scan",
+        "camera_button": "Use camera",
+        "engine_ready": "On-device AI ready. Photos stay on this device.",
     },
     "hi": {
         "no_detection_message": (
@@ -85,6 +90,11 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "अभी सर्वर से संपर्क नहीं हो सका। आपका स्कैन इस डिवाइस पर सहेजा गया है और कनेक्टिविटी "
             "वापस आने पर स्वचालित रूप से सिंक हो जाएगा।"
         ),
+        "drop_title": "फ़ोटो यहाँ छोड़ें या चुनने के लिए टैप करें",
+        "drop_meta": "JPG / PNG · विश्लेषण आपके ब्राउज़र में ही होता है",
+        "scan_button": "डिवाइस पर स्कैन करें",
+        "camera_button": "कैमरा इस्तेमाल करें",
+        "engine_ready": "डिवाइस पर AI तैयार है। फ़ोटो इसी डिवाइस पर रहती हैं।",
     },
     "te": {
         "no_detection_message": (
@@ -116,6 +126,11 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "ఇప్పుడు సర్వర్‌ను చేరుకోలేకపోయాం. మీ స్కాన్ ఈ డివైస్‌లో సేవ్ చేయబడింది మరియు కనెక్టివిటీ "
             "తిరిగి వచ్చినప్పుడు స్వయంచాలకంగా సింక్ అవుతుంది."
         ),
+        "drop_title": "ఫోటోను ఇక్కడ వదలండి లేదా ఎంచుకోవడానికి నొక్కండి",
+        "drop_meta": "JPG / PNG · విశ్లేషణ మీ బ్రౌజర్‌లోనే జరుగుతుంది",
+        "scan_button": "డివైస్‌లోనే స్కాన్ చేయండి",
+        "camera_button": "కెమెరా వాడండి",
+        "engine_ready": "డివైస్‌లో AI సిద్ధం. ఫోటోలు ఈ డివైస్‌లోనే ఉంటాయి.",
     },
     "ta": {
         "no_detection_message": (
@@ -156,6 +171,11 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "இப்போது சேவையகத்தை அடைய முடியவில்லை. உங்கள் ஸ்கேன் இந்த சாதனத்தில் சேமிக்கப்பட்டது "
             "மற்றும் இணைப்பு திரும்பியவுடன் தானாகவே ஒத்திசைக்கப்படும்."
         ),
+        "drop_title": "புகைப்படத்தை இங்கே விடவும் அல்லது தேர்வு செய்யத் தட்டவும்",
+        "drop_meta": "JPG / PNG · பகுப்பாய்வு உங்கள் உலாவியிலேயே நடக்கும்",
+        "scan_button": "சாதனத்திலேயே ஸ்கேன் செய்யவும்",
+        "camera_button": "கேமராவைப் பயன்படுத்தவும்",
+        "engine_ready": "சாதனத்தில் AI தயார். புகைப்படங்கள் இந்தச் சாதனத்திலேயே இருக்கும்.",
     },
 }
 
