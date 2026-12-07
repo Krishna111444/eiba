@@ -411,3 +411,11 @@ if WEB_DIR.exists():
     @app.get("/")
     def index():
         return FileResponse(str(WEB_DIR / "index.html"))
+
+    @app.get("/manifest.json")
+    def manifest():
+        return FileResponse(str(WEB_DIR / "manifest.json"), media_type="application/manifest+json")
+
+    @app.get("/sw.js")
+    def service_worker():
+        return FileResponse(str(WEB_DIR / "sw.js"), media_type="text/javascript")

@@ -68,7 +68,7 @@ async function munRefresh() {
     munGate(
       "No data source connected",
       "The research API is not reachable from this page, and no GeoJSON export has been loaded. " +
-        "Load a cleansight_scans.geojson export below to explore it here — nothing is simulated in its place."
+        "Load a cleansight_scans.geojson export below to explore it here. Nothing is simulated in its place."
     );
     return;
   }
@@ -80,7 +80,7 @@ function munRender() {
     munGate(
       `Not enough real data yet (${munScans ? munScans.length : 0} located scan${munScans && munScans.length === 1 ? "" : "s"})`,
       `This dashboard draws only on real, anonymously contributed scans and needs at least ${MUN_MIN_LOCATED} ` +
-        "located observations before a pattern is worth showing. It will never substitute simulated points — " +
+        "located observations before a pattern is worth showing. It will never substitute simulated points: " +
         "an empty honest map is the correct state until a community has scanned. " +
         (munSource ? `Source checked: ${munSource}.` : "")
     );
@@ -106,7 +106,7 @@ function munRender() {
     $("munStats").insertAdjacentHTML(
       "afterend",
       `<p class="callout callout--warn" style="margin-top:12px">${munQuarantinedCount} unverified ` +
-        `web submission(s) are excluded from these statistics (source "web_unverified" — the ` +
+        `web submission(s) are excluded from these statistics (source "web_unverified": the ` +
         `server never saw those photos). They remain in the raw export, labelled.</p>`
     );
   }
@@ -183,7 +183,7 @@ function munRenderAlerts() {
 
   const out = $("munAlerts");
   if (!alerts.length) {
-    out.innerHTML = `<p class="callout">No neighbourhood cell meets the alert criteria (mean LCR ≥ ${threshold}% from ≥ ${minScans} scans). This states only what has been observed — it is not a certification of cleanliness.</p>`;
+    out.innerHTML = `<p class="callout">No neighbourhood cell meets the alert criteria (mean LCR ≥ ${threshold}% from ≥ ${minScans} scans). This states only what has been observed; it is not a certification of cleanliness.</p>`;
     return;
   }
   out.innerHTML = alerts
@@ -191,7 +191,7 @@ function munRenderAlerts() {
       (a) => `<div class="callout callout--warn" style="margin-bottom:10px">
         <strong>Observed mean litter coverage ${a.meanLcr.toFixed(2)}%</strong> across ${a.n} scan(s)
         near ${a.lat.toFixed(3)}, ${a.lon.toFixed(3)} (~550 m cell).
-        Measured from photo-verified observations only — not a health-risk score.
+        Measured from photo-verified observations only, not a health-risk score.
         <a href="#" data-mun-zoom="${a.lat},${a.lon}">View on map</a>
       </div>`
     )
@@ -233,12 +233,12 @@ async function olmRender() {
   try {
     snap = await (await fetch("assets/data/olm_global_clusters.json")).json();
   } catch {
-    $("olmMeta").textContent = "The OpenLitterMap snapshot asset is missing — run scripts/fetch_openlittermap_snapshot.py to create it.";
+    $("olmMeta").textContent = "The OpenLitterMap snapshot asset is missing. Run scripts/fetch_openlittermap_snapshot.py to create it.";
     return;
   }
   olmLoaded = true;
   $("olmMeta").textContent =
-    `~${snap.total_points_approx.toLocaleString()} geolocated litter observations worldwide — ` +
+    `~${snap.total_points_approx.toLocaleString()} geolocated litter observations worldwide, from a ` +
     `snapshot of OpenLitterMap's public cluster API, fetched ${snap.fetched_utc.slice(0, 10)}.`;
   $("olmBias").textContent = snap.bias_note;
 

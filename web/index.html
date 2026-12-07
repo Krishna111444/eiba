@@ -6,6 +6,9 @@
   <title>CleanSight</title>
   <meta name="description" content="On-device AI waste scanning with science-backed guidance. A research instrument: never a diagnosis, never a fabricated risk score." />
   <link rel="icon" type="image/png" href="assets/cleansight_icon_crop.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#156243" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
@@ -38,11 +41,11 @@
     <div class="hero">
       <div class="shell">
         <p class="hero__kicker">Behavioural waste intelligence</p>
-        <h1 class="hero__title">Measure waste where it happens — <em>without surrendering a single photo.</em></h1>
+        <h1 class="hero__title">Measure the waste around you. <em>Your photos stay on your phone.</em></h1>
         <p class="hero__lede">
-          CleanSight runs its AI detector inside your browser. Your photo is analysed on your own
-          device and never uploaded. What you choose to share — only measured indicators, never
-          images — becomes open, citable environmental data.
+          CleanSight analyses waste photographs right on your device. Nothing is uploaded.
+          If you choose to contribute, only the measurements are shared, as open environmental
+          data that anyone can check.
         </p>
         <div class="hero__badges">
           <span class="badge badge--device">On-device AI (YOLOv8, ONNX)</span>
@@ -148,7 +151,7 @@
         <p class="section__label">Municipal dashboard</p>
         <h2 class="section__title">Observed waste conditions, ward by ward</h2>
         <p class="section__sub">
-          Built only from real, anonymously contributed community scans — never self-reported
+          Built only from real, anonymously contributed community scans, never self-reported
           figures, never simulated data presented as municipal performance. Coordinates are
           rounded to ~111&nbsp;m before storage, so patterns resolve to neighbourhood scale,
           never to a doorway.
@@ -171,7 +174,7 @@
               <div class="catbar" id="munCatbar"></div>
               <div class="cat-legend" id="munCatLegend"></div>
               <p class="muted" style="font-size:12.5px; margin-top:8px">
-                Item counts by detected category — expressed in UN-Habitat WaCT-compatible terms in the
+                Item counts by detected category, expressed in UN-Habitat WaCT-compatible terms in the
                 open-data export; counts are never WaCT weight fractions.
               </p>
             </div>
@@ -187,7 +190,7 @@
             <h3 class="card__title">Attention areas</h3>
             <p class="card__hint">
               Neighbourhood cells (~550 m) where the mean observed litter-coverage ratio exceeds your
-              threshold. An alert states exactly what was observed and from how many scans — nothing more.
+              threshold. An alert states exactly what was observed and from how many scans. Nothing more.
             </p>
             <div class="scanbar">
               <div class="field">
@@ -207,7 +210,7 @@
             <h3 class="card__title">Take the data with you</h3>
             <p>
               CleanSight's own community records are open data (CC&nbsp;BY&nbsp;4.0) with a published
-              data dictionary and per-row provenance — pull them into QGIS, ArcGIS, HDX, or a
+              data dictionary and per-row provenance. Pull them into QGIS, ArcGIS, HDX, or a
               spreadsheet (the OpenLitterMap layer below keeps its own ODbL licence):
               <a id="munGeojsonLink" href="/api/open-data/geojson">GeoJSON</a> ·
               <a id="munCsvLink" href="/api/open-data/csv">CSV</a>.
@@ -222,7 +225,7 @@
           <p class="callout callout--warn" style="margin-top:14px" id="olmBias"></p>
           <p class="muted" style="font-size:12.5px; margin-top:8px">
             Data &copy; <a href="https://openlittermap.com" target="_blank" rel="noopener">OpenLitterMap</a>
-            and contributors, Open Database License (ODbL) 1.0 — an independent open project, not affiliated
+            and contributors, Open Database License (ODbL) 1.0. OpenLitterMap is an independent open project, not affiliated
             with CleanSight. Bubbles show clustered observation counts, not severity.
           </p>
         </div>
@@ -237,7 +240,7 @@
         <p class="section__label">Environmental intelligence</p>
         <h2 class="section__title">Vector-breeding risk factor, from measured components only</h2>
         <p class="section__sub">
-          An illustrative composite of up to three independently measured components — recent rainfall
+          An illustrative composite of up to three independently measured components: recent rainfall
           (NASA POWER), proximity to mapped drainage (OpenStreetMap), and observed community waste
           density. It is never a clinical or epidemiological risk score, and it says so.
         </p>
@@ -262,7 +265,7 @@
           <div style="overflow-x:auto; margin-top:18px"><table class="data" id="riskTable"></table></div>
           <p class="callout callout--warn" style="margin-top:16px">
             Scores combine only the components actually available for each location; a score built from
-            one of three components is flagged as such — never silently treated as complete.
+            one of three components is flagged as such, never silently treated as complete.
           </p>
         </div>
       </div>
@@ -284,7 +287,7 @@
         <div class="card">
           <h3 class="card__title">The detector, honestly</h3>
           <p id="modelInfoText">
-            YOLOv8n fine-tuned on the TACO litter dataset. Measured test-set mAP50: <strong>0.192</strong> —
+            YOLOv8n fine-tuned on the TACO litter dataset. Measured test-set mAP50: <strong>0.192</strong>,
             a first, modest result from one training run on ~1,500 images. Accuracy varies strongly by
             category (plastic 0.34; rare categories near zero) and has not yet been field-validated on
             independent street scenes. The field-validation protocol, with Wilson confidence intervals,
@@ -309,7 +312,7 @@
             and its stated limitations:
             <a href="https://github.com/Krishna111444/eiba/blob/main/METHODOLOGY_AND_ETHICS.md" target="_blank" rel="noopener">METHODOLOGY_AND_ETHICS.md</a>.
             Observations are expressed in UN-Habitat WaCT-compatible categories
-            (<a href="https://github.com/Krishna111444/eiba/blob/main/strategy/03_WACT_ALIGNMENT.md" target="_blank" rel="noopener">alignment note</a>) —
+            (<a href="https://github.com/Krishna111444/eiba/blob/main/strategy/03_WACT_ALIGNMENT.md" target="_blank" rel="noopener">alignment note</a>),
             with the explicit caveat that image-derived counts are never WaCT weight fractions.
           </p>
           <p class="muted" style="font-size:13px">

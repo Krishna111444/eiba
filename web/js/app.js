@@ -67,7 +67,7 @@ async function warmUpDetector() {
     });
     engineEl.classList.remove("is-loading");
     engineEl.classList.add("is-ready");
-    engineText.textContent = "On-device AI ready — photos stay on this device";
+    engineText.textContent = "On-device AI ready. Photos stay on this device.";
   } catch (err) {
     engineEl.classList.remove("is-loading");
     engineText.textContent = "On-device model failed to load";
@@ -84,7 +84,7 @@ let selectedBlob = null;
 function setSelected(blob, label) {
   selectedBlob = blob;
   scanButton.disabled = false;
-  $("dropText").innerHTML = `<strong>${escapeHtml(label)}</strong> — ready to scan`;
+  $("dropText").innerHTML = `<strong>${escapeHtml(label)}</strong> is ready to scan`;
 }
 dropzone.addEventListener("click", () => fileInput.click());
 dropzone.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); } });
@@ -199,7 +199,7 @@ function renderResult(bitmap, detections, indicators, ms) {
     detections.length === 0
       ? "No objects detected above the confidence threshold."
       : `${detections.length} object${detections.length === 1 ? "" : "s"} detected in ${ms} ms, on this device. ` +
-        "YOLOv8n fine-tuned on TACO (reference test-set mAP50 0.192 — a modest, honestly-reported first result).";
+        "YOLOv8n fine-tuned on TACO (reference test-set mAP50 0.192, a modest first result we report as it is).";
 
   // stats
   $("statGrid").innerHTML = `
@@ -252,7 +252,7 @@ async function renderEvidence(categories, lang) {
     return;
   }
   if (!API_AVAILABLE) {
-    out.innerHTML = `<p class="callout callout--warn">Evidence retrieval (semantic matching against the citation-tracked library) runs in the research pipeline, which this page cannot reach right now. No interpretation is generated on-device — CleanSight does not invent scientific text.</p>`;
+    out.innerHTML = `<p class="callout callout--warn">Evidence retrieval runs in the research pipeline, which this page cannot reach right now. No interpretation is generated on the device, because CleanSight does not invent scientific text.</p>`;
     return;
   }
   try {
@@ -264,7 +264,7 @@ async function renderEvidence(categories, lang) {
         matched
           .map((e) => `<div class="evidence-item"><strong>${escapeHtml(e.title)}</strong><p>${escapeHtml(e.text)}</p><div class="evidence-item__citation">${escapeHtml(e.citation)}</div></div>`)
           .join("")
-      : `<p class="callout">No entry in the current evidence library applies to the detected categories. No interpretation is shown — the library is small (5 sources) and says so.</p>`;
+      : `<p class="callout">No entry in the current evidence library applies to the detected categories, so no interpretation is shown. The library is small (5 sources) and says so.</p>`;
   } catch {
     out.innerHTML = `<p class="callout callout--warn">Evidence library unavailable right now.</p>`;
   }
@@ -338,7 +338,7 @@ async function checkApi() {
     API_AVAILABLE = false;
   }
   $("riskServerNote").textContent = API_AVAILABLE
-    ? "Rainfall (NASA POWER) and drainage (OpenStreetMap) are fetched live by the research API — best-effort public services, shown as unavailable when they fail."
+    ? "Rainfall (NASA POWER) and drainage (OpenStreetMap) are fetched live by the research API. Both are best-effort public services, shown as unavailable when they fail."
     : "This panel needs the research API server (uvicorn api.main:app), which is not reachable from this page right now. On-device scanning above is unaffected.";
   $("fetchRiskButton").disabled = !API_AVAILABLE;
   if (API_AVAILABLE) {
@@ -451,7 +451,7 @@ async function loadEvidenceLibrary() {
   try {
     const res = await fetch(`${API_BASE}/api/evidence`);
     const entries = await res.json();
-    $("evidenceLibHint").textContent = `${entries.length} cited entries. Small by design — an architecture demonstration, not a literature review.`;
+    $("evidenceLibHint").textContent = `${entries.length} cited entries. Small by design: an architecture demonstration, not a literature review.`;
     $("evidenceLibrary").innerHTML = entries
       .map((e) => `<details>
           <summary>${escapeHtml(e.title)}</summary>
@@ -466,6 +466,9 @@ async function loadEvidenceLibrary() {
 }
 
 /* ---------- init ---------- */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
 populateLanguages();
 renderLocationChips();
 warmUpDetector();
