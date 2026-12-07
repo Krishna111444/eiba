@@ -3,7 +3,7 @@
    is versioned by cache name, so bumping VERSION refreshes everything).
    Network requests that fail fall back to cache where one exists. */
 
-const VERSION = "cleansight-v1";
+const VERSION = "cleansight-v2";
 const CORE = [
   ".",
   "index.html",
