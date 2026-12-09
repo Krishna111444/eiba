@@ -60,7 +60,8 @@ function updateCurrent(nodes, condition, value) {
 
 function renderRoute(focusHeading) {
   const requested = location.hash.slice(1);
-  const route = requested === "scan" ? "sort" : requested;
+  const scanShortcut = requested === "scan";
+  const route = scanShortcut ? "sort" : requested;
   const panel = $("panel-" + route);
   const target = routePanels.includes(panel) ? panel : $("panel-sort");
   const targetRoute = target.id.slice("panel-".length);
@@ -70,16 +71,19 @@ function renderRoute(focusHeading) {
   updateCurrent(document.querySelectorAll("[data-workspace-link]"),
     (node) => node.dataset.workspaceLink === workspace, "location");
   updateCurrent(document.querySelectorAll("[data-route]"),
-    (node) => node.dataset.route === targetRoute, "page");
-  if (activeRoute === targetRoute) return;
+    (node) => node.dataset.route === (scanShortcut ? "scan" : targetRoute), "page");
+  const changedPanel = activeRoute !== targetRoute;
   activeRoute = targetRoute;
-  const heading = target.querySelector("h1, h2");
+  const heading = scanShortcut ? $("photo-heading") : target.querySelector("h1, h2");
   document.title = "CleanSight · " + heading.textContent;
-  if (focusHeading) {
+  if (scanShortcut) {
+    $("scan").scrollIntoView({ block: "start" });
+    if (focusHeading) heading.focus({ preventScroll: true });
+  } else if (focusHeading) {
     window.scrollTo(0, 0);
     heading.focus({ preventScroll: true });
   }
-  document.dispatchEvent(new CustomEvent("cleansight:route", { detail: targetRoute }));
+  if (changedPanel) document.dispatchEvent(new CustomEvent("cleansight:route", { detail: targetRoute }));
 }
 
 document.querySelector(".skip-link").addEventListener("click", (event) => {

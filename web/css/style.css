@@ -102,7 +102,7 @@ details[open] > summary { margin-bottom: .45rem; }
 .guidance p + p { margin-top: .25rem; }
 .guidance__stream { color: var(--forest); font-weight: 750; }
 .guidance .muted { font-size: .85rem; }
-.photo { padding: 0; border-color: #d6dcd2; overflow: hidden; }
+.photo { scroll-margin-top: .75rem; padding: 0; border-color: #d6dcd2; overflow: hidden; }
 .photo__head { display: grid; align-content: end; min-height: 10.85rem; padding: 1.22rem 1.35rem; color: #fffefa; background: var(--forest); }
 .photo__head h2 { color: white; }
 .photo__head p { margin-top: .32rem; color: #e7eee8; max-width: 19rem; }
@@ -238,7 +238,7 @@ progress { display: block; width: 100%; height: .6rem; accent-color: var(--fores
   .brand img { width: 1.97rem; height: 1.97rem; }
   .workspaces { gap: .06rem; padding: .15rem; }
   .workspaces a { padding: .35rem .48rem; font-size: .75rem; min-height: 2.36rem; }
-  .task-nav { gap: 1.05rem; }
+  .task-nav { gap: clamp(.6rem, 3vw, 1.05rem); }
   .task-nav a { font-size: .83rem; min-height: 2.9rem; }
   .page-head { align-items: start; flex-direction: column; gap: .65rem; padding: 1.28rem 0 1.17rem; }
   .page-head .scope-note { align-self: start; margin: 0; }
@@ -259,7 +259,10 @@ progress { display: block; width: 100%; height: .6rem; accent-color: var(--fores
 @media (max-width: 23rem) {
   .shell { width: calc(100% - 1.4rem); }
   .material-mark { display: none; }
-  .task-nav { gap: .85rem; }
+  .task-nav { gap: .6rem; }
+  .task-nav a { font-size: .77rem; }
+  .brand { font-size: 1.02rem; }
+  .brand img { width: 1.73rem; height: 1.73rem; }
   .workspaces a { padding-inline: .36rem; }
 }
 
