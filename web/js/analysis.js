@@ -1,4 +1,12 @@
 /* Descriptive calculations are owned by Python, not copied into browser formulas. */
+if (publicWeb) {
+  $("measurementIntro").textContent = "Review descriptive measures for completed, human-audited surveys.";
+  $("measurementStatus").hidden = false;
+  document.querySelectorAll("#panel-analysis form > :not(.caption)").forEach((element) => {
+    element.hidden = true;
+  });
+}
+
 $("auditCompare").addEventListener("change", () => {
   const compare = $("auditCompare").checked;
   $("auditFollowupFields").hidden = !compare;
@@ -25,6 +33,7 @@ async function measureRequest(form, output, path, payload, describe) {
 }
 $("auditMeasureForm").addEventListener("submit", (event) => {
   event.preventDefault();
+  if (publicWeb) return;
   const base = { site_id: $("auditSite").value.trim(), footprint_id: $("auditFootprint").value.trim(),
     protocol_id: $("auditProtocol").value.trim(), area_m2: $("auditArea").valueAsNumber };
   const baseline = { ...base, observed_at: new Date($("auditBaselineTime").value).toISOString(), items: $("auditBaselineItems").valueAsNumber };
@@ -34,6 +43,7 @@ $("auditMeasureForm").addEventListener("submit", (event) => {
 });
 $("proportionMeasureForm").addEventListener("submit", (event) => {
   event.preventDefault();
+  if (publicWeb) return;
   measureRequest(event.currentTarget, "proportionMeasureResult", "/api/v1/analysis/proportion", {
     measure: $("proportionType").value, numerator: $("proportionNumerator").valueAsNumber, denominator: $("proportionDenominator").valueAsNumber,
     independent_units: $("proportionIndependent").checked },
@@ -42,6 +52,7 @@ $("proportionMeasureForm").addEventListener("submit", (event) => {
 });
 $("massMeasureForm").addEventListener("submit", (event) => {
   event.preventDefault();
+  if (publicWeb) return;
   measureRequest(event.currentTarget, "massMeasureResult", "/api/v1/analysis/contamination", {
     incorrect_kg: $("massIncorrect").valueAsNumber, total_kg: $("massTotal").valueAsNumber },
     (data) => data.percent.toFixed(2) + "% contamination by measured mass. No count-based interval applied.");

@@ -2,6 +2,7 @@
   "name": "CleanSight",
   "short_name": "CleanSight",
   "description": "Identify everyday waste and check how to separate it before collection.",
+  "id": "./",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

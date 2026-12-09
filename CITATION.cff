@@ -1,21 +1,25 @@
 cff-version: 1.2.0
 message: "If you use CleanSight or its data, please cite it as below."
-title: "CleanSight: a behavioural waste-management measurement and evaluation platform"
+title: "CleanSight: traceable environmental observation workflows and qualitative learning"
 type: software
+version: "2.0.0-preview.20261209"
+date-released: 2026-12-09
+url: "https://krishna111444.github.io/eiba/"
 authors:
   - family-names: "Gunanathan"
     given-names: "Krishnasalini"
     orcid: "https://orcid.org/0009-0000-0363-8024"
 repository-code: "https://github.com/Krishna111444/eiba"
 abstract: >-
-  CleanSight is an open research platform for measuring waste-related
-  behaviour and evaluating behavioural interventions, built around
-  photo-verified waste observation (YOLOv8 detector with published,
-  uncertainty-quantified validation), privacy-preserving community scan
-  storage, open data export (GeoJSON/CSV, CC BY 4.0) expressed in
-  UN-Habitat WaCT-compatible taxonomy, and pre-registered field-study
-  tooling. It does not diagnose disease, fabricate risk scores, or claim
-  to compute SDG indicators.
+  CleanSight is research software for source-labelled environmental
+  observations, private drafts, user-confirmed waste identification,
+  qualitative educational pathways and descriptive field measurements.
+  The public browser edition and the local Python service have distinct
+  capabilities. Its detector has a corrected dataset-internal benchmark;
+  independent field validity and behavioural outcomes remain unmeasured.
+  Observation counts are not physical waste density, disease risk or
+  city-scale waste-management indicators. Third-party data and models
+  retain their applicable licences.
 license: MIT
 keywords:
   - waste management

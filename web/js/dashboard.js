@@ -53,6 +53,7 @@ async function renderMunicipalMap(rows) {
 }
 
 async function refreshMunicipal() {
+  if (publicWeb) return;
   const button = $("munReloadButton");
   if (button.disabled) return;
   button.disabled = true;
@@ -83,6 +84,12 @@ async function refreshMunicipal() {
   } finally {
     button.disabled = false;
   }
+}
+if (publicWeb) {
+  $("munIntro").textContent = "The project observation preview uses the local Python service.";
+  $("munReloadButton").hidden = true;
+  showMunicipalEmpty("No released project observations",
+    "The public web app has no released CleanSight observations. Viewing locally stored scans requires the local Python service.");
 }
 $("munReloadButton").addEventListener("click", refreshMunicipal);
 document.addEventListener("cleansight:route", (event) => {

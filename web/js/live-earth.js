@@ -219,6 +219,11 @@
         ["Spatial detail", (closer ? "Source zoom 6" : "Source zoom 3") + " clusters. Centres shown at 0.01° precision. Cluster footprints and fixed area are unavailable."],
         ["Reliability", "Voluntary contributor submissions. Coverage reflects participation and cannot establish litter severity. The snapshot has no measure of sampling effort."],
       ];
+    } else if (source === "project" && publicWeb) {
+      facts = [
+        ["Source", sourceLink("CleanSight public GeoJSON release", deployment.projectData)],
+        ["Release", "No CleanSight project observations have been released for the public web app."],
+      ];
     } else if (source === "project") {
       facts = [
         ["Source", sourceLink("CleanSight open-data GeoJSON · CC BY 4.0", "/api/open-data/geojson")],
@@ -418,7 +423,7 @@
       (source === "snapshot" || dateFilter === "all" || Date.parse(row.date) >= since));
     selected = visibleRows.find((row) => row.key === selected?.key) || null;
     pageIndex = Math.min(pageIndex, Math.max(0, Math.ceil(visibleRows.length / pageSize) - 1));
-    $("earthReload").hidden = source === "snapshot" && !sourceFailed;
+    $("earthReload").hidden = (source === "snapshot" || source === "project" && publicWeb) && !sourceFailed;
     $("earthReload").disabled = sourcePending;
 
     let message;
@@ -429,7 +434,8 @@
     else if (visibleRows.length) message = "";
     else if (rows.length) message = "No observations match these filters.";
     else if (source === "drafts") message = "You have no saved drafts in this browser.";
-    else if (source === "project") message = "The export has no eligible shared scans to show.";
+    else if (source === "project") message = publicWeb ? "There are no released CleanSight observations."
+      : "The export has no eligible shared scans to show.";
     else message = "The selected snapshot detail contains no usable records.";
     status("earthLayerStatus", message, sourceFailed);
     renderList();
@@ -447,7 +453,7 @@
     }
     const sourceURL = source === "snapshot"
       ? "assets/data/olm_global_clusters.json"
-      : "/api/open-data/geojson";
+      : deployment.projectData;
     if (requests.has(source) || cached.has(source) && !force) {
       renderLayer();
       return;

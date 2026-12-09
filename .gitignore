@@ -57,3 +57,6 @@ data/community/
 # contain real street scenes; only the generated metrics report under
 # experiments/field_validation_log/ is committed.
 data/field_validation/
+
+# Generated public web app
+/_site/

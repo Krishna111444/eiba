@@ -277,7 +277,7 @@ $("evidenceTier").addEventListener("toggle", async () => {
   }
   status("evidenceOutput", "Loading cited evidence…");
   try {
-    const entries = await apiJson("/api/evidence");
+    const entries = await apiJson(deployment.evidence);
     if (scanResult !== result) return;
     matchedResult = result;
     const matches = entries.filter((entry) => entry.applies_to_categories.some((category) => categories.includes(category)));
@@ -296,8 +296,10 @@ $("evidenceTier").addEventListener("toggle", async () => {
 
 const consent = $("consentCheck");
 let submittingScan = false;
+$("contributeDetails").hidden = publicWeb;
+$("publicScanNotice").hidden = !publicWeb;
 function updateContributionButton() {
-  $("contributeButton").disabled = !consent.checked || !scanResult || scanResult.shared || submittingScan;
+  $("contributeButton").disabled = publicWeb || !consent.checked || !scanResult || scanResult.shared || submittingScan;
 }
 consent.addEventListener("change", updateContributionButton);
 
@@ -311,7 +313,7 @@ function shareMeasurements(record) {
 $("contributeForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const result = scanResult;
-  if (!result || result.shared || submittingScan || !consent.checked) return;
+  if (publicWeb || !result || result.shared || submittingScan || !consent.checked) return;
   if (result.indicators.litter_coverage_ratio > 100 || result.indicators.item_count > 500) {
     status("contributeStatus", "These measurements exceed the storage limits. The scan remains available on this page.", true);
     return;
@@ -356,11 +358,13 @@ function pendingShares() {
 function renderPending(message = "") {
   const size = pendingShares().length;
   $("pendingCard").hidden = !size && !message;
-  $("pendingConsentRow").hidden = !size;
+  $("pendingConsentRow").hidden = publicWeb || !size;
   $("pendingConsent").checked = false;
+  $("pendingSend").hidden = publicWeb;
   $("pendingSend").disabled = true;
   $("pendingRemove").disabled = !size;
-  status("pendingStatus", message || size + " scan(s) from an earlier app version are waiting in this browser.");
+  const waiting = size + " scan(s) from an earlier app version are waiting in this browser.";
+  status("pendingStatus", message || (publicWeb ? waiting + " Sending requires the local Python service." : waiting));
 }
 $("pendingRemove").addEventListener("click", () => {
   try {
@@ -371,10 +375,10 @@ $("pendingRemove").addEventListener("click", () => {
   }
 });
 $("pendingConsent").addEventListener("change", () => {
-  $("pendingSend").disabled = !$("pendingConsent").checked;
+  $("pendingSend").disabled = publicWeb || !$("pendingConsent").checked;
 });
 $("pendingSend").addEventListener("click", async () => {
-  if (!$("pendingConsent").checked) return;
+  if (publicWeb || !$("pendingConsent").checked) return;
   $("pendingConsent").disabled = true;
   const pending = pendingShares();
   $("pendingSend").disabled = true;

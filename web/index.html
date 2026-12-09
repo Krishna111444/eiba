@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
   <script defer src="js/i18n.js"></script>
   <script defer src="js/detector.js"></script>
+  <script defer src="js/deployment.js" data-profile="local"></script>
   <script defer src="js/app.js"></script>
   <script defer src="js/citizen.js"></script>
   <script defer src="js/scan.js"></script>
@@ -148,6 +149,7 @@
               <summary>Related research evidence</summary>
               <div id="evidenceOutput" role="status"></div>
             </details>
+            <p class="caption" id="publicScanNotice" hidden>Photos and scan results stay on this device. Sharing scan measurements requires the local Python service.</p>
             <details id="contributeDetails">
               <summary>Share scan measurements</summary>
               <p>Share item counts, image coverage and the scan language as open data under CC BY 4.0. Shared located scans include rounded coordinates and the submission time. Avoid private or home locations. CleanSight labels browser submissions as unverified. The photo stays on this device.</p>
@@ -512,7 +514,8 @@
           <div class="workspace-content">
             <!-- BEGIN analysis -->
 <section id="panel-analysis" class="surface" data-panel hidden>
-  <div class="surface-head"><h2 tabindex="-1">Field measurement workbench</h2><p>Calculate descriptive measures from completed, human-audited surveys. Inputs are sent to this application server for calculation and are not saved. Use nonidentifying site codes.</p></div>
+  <div class="surface-head"><h2 tabindex="-1">Field measurement workbench</h2><p id="measurementIntro">Calculate descriptive measures from completed, human-audited surveys. Inputs are sent to this application server for calculation and are not saved. Use nonidentifying site codes.</p></div>
+  <p id="measurementStatus" class="inline-status" role="status" hidden>Calculators require the local Python service. The measures and their assumptions are listed below.</p>
   <details open><summary>Litter density and comparable follow-up</summary>
     <form id="auditMeasureForm" class="stack subsection">
       <div class="field-grid">
@@ -558,7 +561,7 @@
               <div id="evidenceLibrary" class="accordion"></div>
             </section>
             <section id="panel-environment" class="surface" data-panel hidden>
-              <div class="surface-head"><h2 tabindex="-1">Environmental context</h2><p>Look up recent precipitation and proximity to mapped drainage for a research location.</p></div>
+              <div class="surface-head"><h2 tabindex="-1">Environmental context</h2><p>Recent precipitation and proximity to mapped drainage provide source-specific context for a research location.</p></div>
               <form id="environmentForm" class="stack">
                 <div class="field-grid">
                   <label class="field" for="envLat"><span>Latitude</span><input required id="envLat" type="number" step="any" min="-90" max="90" inputmode="decimal" placeholder="14.1646"></label>
@@ -577,12 +580,12 @@
               </div>
             </section>
             <section id="panel-observations" class="surface" data-panel hidden>
-              <div class="surface-head"><h2 tabindex="-1">Observations &amp; exports</h2><p>Download located records from the research API for independent analysis. Filter the provenance field before pooling records.</p></div>
+              <div class="surface-head"><h2 tabindex="-1">Observations &amp; exports</h2><p id="projectExportIntro">Download located records from the research API for independent analysis. Filter the provenance field before pooling records.</p></div>
               <div class="scan-actions">
                 <a class="btn btn--secondary" href="/api/open-data/csv" download>Download CSV</a>
                 <a class="btn btn--secondary" href="/api/open-data/geojson" download>Download GeoJSON</a>
               </div>
-              <p class="caption">CleanSight exports use CC BY 4.0. Browser contributions carry the <code>web_unverified</code> label. GeoJSON includes a data dictionary. Unlocated records are excluded.</p>
+              <p id="projectExportNote" class="caption">CleanSight exports use CC BY 4.0. Browser contributions carry the <code>web_unverified</code> label. GeoJSON includes a data dictionary. Unlocated records are excluded.</p>
               <section class="subsection" aria-labelledby="atlas-heading">
                 <h3 id="atlas-heading">OpenLitterMap snapshot</h3>
                 <p id="olmMeta" role="status">A separate, voluntary observation dataset with uneven coverage.</p>
@@ -628,7 +631,7 @@
         <div class="shell municipal-body">
           <div class="split-layout municipal-layout">
             <section class="surface" id="munGateCard" aria-labelledby="municipal-observations">
-              <div class="surface-head"><h2 id="municipal-observations">Located observations</h2><p>Shows records processed from photos by the project’s own tools. These samples have no independent field verification.</p></div>
+                <div class="surface-head"><h2 id="municipal-observations">Located observations</h2><p id="munIntro">Shows records processed from photos by the project’s own tools. These samples have no independent field verification.</p></div>
               <div class="empty-state" id="munGate">
                 <div class="empty-mark" aria-hidden="true"><span></span></div>
                 <div><h3 id="munGateTitle">Checking available observations…</h3><p id="munGateText" role="status"></p></div>
@@ -659,8 +662,21 @@
   </main>
 
   <footer class="site-footer">
+    <details id="publicAppHelp" class="shell" hidden>
+      <summary>Install on your device</summary>
+      <div>
+        <p>Open CleanSight in your browser. If an Install app button appears, follow its prompts.</p>
+        <ul class="compact-list">
+          <li>iPhone or iPad in Safari. Tap Share, choose Add to Home Screen and turn on Open as Web App if offered. <a href="https://support.apple.com/guide/iphone/bookmark-a-website-iph42ab2f3a7/ios" target="_blank" rel="noopener">Apple guide</a></li>
+          <li>Android in Chrome. In the browser menu, choose Install and create shortcut, then Install. <a href="https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid" target="_blank" rel="noopener">Chrome for Android guide</a></li>
+          <li>On a computer, use the install icon in the address bar or the browser’s install menu. <a href="https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DDesktop" target="_blank" rel="noopener">Chrome guide</a> · <a href="https://support.microsoft.com/en-us/edge/install-manage-or-uninstall-apps-in-microsoft-edge" target="_blank" rel="noopener">Edge guide</a></li>
+        </ul>
+        <p>Connect once to load the app. Manual sorting, learning and private drafts work offline after the app is cached. Photo scanning and public map tiles can require an internet connection. Private observations and activity stay in this browser. Clearing browser site data removes saved drafts.</p>
+      </div>
+    </details>
     <div class="shell footer-row">
       <p><strong>CleanSight</strong><span> Independent environmental research prototype</span></p>
+      <a id="publicGuideLink" href="help.txt" target="_blank" rel="noopener" hidden>How to use and install</a>
       <a href="https://github.com/Krishna111444/eiba" target="_blank" rel="noopener">Source &amp; methods <span aria-hidden="true">↗</span></a>
     </div>
   </footer>

@@ -3,7 +3,7 @@ name: deploy-pages
 on:
   push:
     branches: [main]
-    paths: ["web/**", ".github/workflows/pages.yml"]
+    paths: ["web/**", "scripts/build_pages.py", "data/evidence_library/sources.json", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -18,10 +18,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build the explicit public release
+        run: python scripts/build_pages.py _site
       # Publishing to a gh-pages branch auto-enables GitHub Pages for the
       # repository, so no manual settings step is required.
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: web
-          force_orphan: true
+          publish_dir: _site

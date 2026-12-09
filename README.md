@@ -1,5 +1,17 @@
 # CleanSight (formerly EIBA) - Environmental Intelligence to Behavioural Action
 
+**Open and share the web app:** <https://krishna111444.github.io/eiba/>.
+See [how to use and install it](PUBLIC_WEB_APP.md) for Android, iPhone/iPad
+and desktop. GitHub Pages runs the browser edition; Python calculations and
+environmental lookups require the local service. The public release contains
+no contributed project observations or public collection endpoint.
+
+**Reproduce a calculation without a GPU or external packages:** from a clean
+checkout of the released source, run `python -m examples.reproduce_measurements`.
+The fixtures are explicitly synthetic. This command checks density, mass
+contamination, a negative descriptive reduction, Wilson arithmetic and an
+exploratory cluster; it rejects an undefined zero-baseline reduction.
+
 **CleanSight 2.0 development review:** use `./start-local.ps1` in this checkout
 and open <http://127.0.0.1:8001/>. The original integration repository is
 `D:\EIBA`; active development is on `codex/cleansight-2-audit` in the linked

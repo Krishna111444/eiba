@@ -34,6 +34,7 @@ function status(id, message, error = false) {
 }
 
 async function apiJson(path, options = {}, timeout = 7000) {
+  if (publicWeb && path.startsWith("/api/")) throw new Error("Local Python service required");
   const response = await fetch(path, {
     cache: "no-store",
     signal: AbortSignal.timeout(timeout),
@@ -92,6 +93,9 @@ document.querySelector(".skip-link").addEventListener("click", (event) => {
 });
 window.addEventListener("hashchange", () => renderRoute(true));
 document.addEventListener("DOMContentLoaded", () => renderRoute(false));
+
+$("publicAppHelp").hidden = !publicWeb;
+$("publicGuideLink").hidden = !publicWeb;
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   navigator.serviceWorker.register("sw.js").catch(() => {});

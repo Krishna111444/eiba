@@ -28,12 +28,12 @@ async function loadEvidenceLibrary() {
   $("reloadEvidence").disabled = true;
   status("evidenceLibHint", "Loading cited entries…");
   try {
-    evidenceEntries = await apiJson("/api/evidence");
+    evidenceEntries = await apiJson(deployment.evidence);
     renderEvidenceLibrary();
   } catch {
     evidenceEntries = null;
     $("evidenceLibrary").replaceChildren();
-    status("evidenceLibHint", "The evidence API is unavailable. Refresh to try again.", true);
+    status("evidenceLibHint", "The evidence library is unavailable. Refresh to try again.", true);
   } finally {
     loadingEvidence = false;
     $("reloadEvidence").disabled = false;
@@ -51,16 +51,25 @@ async function checkResearchCapabilities() {
   capabilitiesChecked = true;
   const connection = $("researchConnection");
   try {
-    const capability = await apiJson("/api/v1/capabilities");
-    connection.textContent = "Research API · version " + capability.api_version;
+    const capability = await apiJson(deployment.capabilities);
+    connection.textContent = publicWeb ? "Public web app · bundled research sources"
+      : "Research API · version " + capability.api_version;
   } catch {
     capabilitiesChecked = false;
-    connection.textContent = "Research API capabilities unavailable";
+    connection.textContent = publicWeb ? "Public web app" : "Research API capabilities unavailable";
   }
+}
+
+if (publicWeb) {
+  $("environmentForm").hidden = true;
+  status("environmentStatus", "Environmental lookups require the local Python service. See the methods register for sources and limitations.");
+  $("projectExportIntro").textContent = "No CleanSight project observations have been released for the public web app.";
+  $("projectExportNote").textContent = "These downloads contain an empty project release. Explore the separate historical OpenLitterMap snapshot below.";
 }
 
 $("environmentForm").addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (publicWeb) return;
   const button = $("fetchEnvironment");
   if (button.disabled) return;
   const lat = $("envLat").valueAsNumber;
@@ -180,7 +189,7 @@ $("olmLoad").addEventListener("click", async () => {
   }
 });
 document.addEventListener("cleansight:route", (event) => {
-  if (["evidence", "environment", "observations", "studies", "methods"].includes(event.detail)) {
+  if (["analysis", "evidence", "environment", "observations", "studies", "methods"].includes(event.detail)) {
     checkResearchCapabilities();
   }
   if (event.detail === "evidence" && !evidenceEntries) loadEvidenceLibrary();
