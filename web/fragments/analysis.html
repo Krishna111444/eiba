@@ -1,0 +1,36 @@
+<section id="panel-analysis" class="surface" data-panel hidden>
+  <div class="surface-head"><h2 tabindex="-1">Field measurement workbench</h2><p>Calculate descriptive measures from completed, human-audited surveys. Inputs are sent to this application server for calculation and are not saved. Use nonidentifying site codes.</p></div>
+  <details open><summary>Litter density and comparable follow-up</summary>
+    <form id="auditMeasureForm" class="stack subsection">
+      <div class="field-grid">
+        <label class="field">Site code<input id="auditSite" required maxlength="80"></label>
+        <label class="field">Survey footprint code<input id="auditFootprint" required maxlength="80"></label>
+        <label class="field">Protocol version<input id="auditProtocol" required maxlength="80"></label>
+        <label class="field">Measured area (m²)<input id="auditArea" required type="number" min="0.000001" step="any"></label>
+        <label class="field">Baseline visit time<input id="auditBaselineTime" required type="datetime-local"></label>
+        <label class="field">Human-counted items<input id="auditBaselineItems" required type="number" min="0" step="1"></label>
+      </div>
+      <label class="check"><input id="auditCompare" type="checkbox"><span>Compare a later visit using exactly the same footprint, area, protocol and sampling effort.</span></label>
+      <div id="auditFollowupFields" class="field-grid" hidden>
+        <label class="field">Follow-up visit time<input id="auditFollowupTime" type="datetime-local"></label>
+        <label class="field">Follow-up human-counted items<input id="auditFollowupItems" type="number" min="0" step="1"></label>
+      </div>
+      <button class="btn btn--primary" type="submit">Calculate density</button>
+      <p id="auditMeasureResult" role="status" class="inline-status"></p>
+      <p class="caption">Items ÷ measured area = items/m². Percentage reduction requires a nonzero baseline. Negative reduction means more litter. Repeat visits do not establish an intervention effect without a defensible comparison design.</p>
+    </form>
+  </details>
+  <details class="subsection"><summary>Audited count proportions</summary>
+    <form id="proportionMeasureForm" class="stack subsection">
+      <label class="field">Measure<select id="proportionType"><option value="segregation_accuracy">Correctly sorted / audited items</option><option value="behavioural_persistence">Maintaining / initial adopters</option><option value="collection_reliability">Completed / scheduled collections</option></select></label>
+      <div class="field-grid"><label class="field">Numerator<input id="proportionNumerator" required type="number" min="0" step="1"></label><label class="field">Denominator<input id="proportionDenominator" required type="number" min="1" step="1"></label></div>
+      <label class="check"><input type="checkbox" id="proportionIndependent"><span>My protocol justifies independent binary units; show a Wilson interval. Leave unchecked for repeated or clustered observations.</span></label>
+      <button class="btn btn--primary" type="submit">Calculate proportion</button><p id="proportionMeasureResult" role="status" class="inline-status"></p>
+      <p class="caption">Wilson 95% interval assumes independent binary observations. Household/site clusters and repeated observations need design-aware analysis. Define the observation unit, eligible population, period and missing-data/attrition policy before measuring.</p>
+    </form>
+  </details>
+  <details class="subsection"><summary>Waste-stream contamination by mass</summary>
+    <form id="massMeasureForm" class="stack subsection"><div class="field-grid"><label class="field">Incorrect material mass (kg)<input id="massIncorrect" required type="number" min="0" step="any"></label><label class="field">Total stream mass (kg)<input id="massTotal" required type="number" min="0.000001" step="any"></label></div><button class="btn btn--primary" type="submit">Calculate contamination</button><p id="massMeasureResult" role="status" class="inline-status"></p><p class="caption">Use measured masses in the same unit. Image area and item counts cannot substitute. A binomial count interval is inappropriate for a mass fraction.</p></form>
+  </details>
+  <p class="subsection"><a href="research-docs/SCIENTIFIC_METHOD_REGISTER.md" target="_blank" rel="noopener">Methods, assumptions and deferred spatial analyses</a></p>
+</section>

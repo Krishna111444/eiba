@@ -1,0 +1,86 @@
+.earth-atlas { display: grid; gap: 1rem; }
+.earth-toolbar, .earth-atlas-grid, .earth-inspector { display: grid; gap: 1rem; }
+.earth-toolbar { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.earth-atlas-grid { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); }
+.earth-inspector {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.earth-atlas h2 { margin-bottom: .45rem; }
+.earth-atlas :is(p[role="status"], #earthMapStatus):empty { display: none; }
+.earth-map-area { min-width: 0; }
+#earthMap {
+  isolation: isolate;
+  height: clamp(17rem, 47vw, 28rem);
+  margin-bottom: .45rem;
+  border: 1px solid #c5d2c9;
+  border-radius: .45rem;
+  background-color: var(--green-tint);
+}
+#earthMap[data-private] {
+  background-image: linear-gradient(#d8e3da 1px, transparent 1px), linear-gradient(90deg, #d8e3da 1px, transparent 1px);
+  background-size: 2rem 2rem;
+}
+.earth-source, .earth-detail {
+  min-width: 0;
+  padding: 1rem;
+  border-radius: .45rem;
+  background: var(--green-tint);
+}
+.earth-detail { background: var(--blue-tint); }
+.earth-read-note { margin-top: .75rem; }
+.earth-facts { display: grid; gap: .48rem; }
+.earth-facts > div { padding-top: .42rem; border-top: 1px solid #cbd7ce; }
+.earth-facts dt { color: var(--slate); font-weight: 700; }
+.earth-facts dd { color: var(--ink); overflow-wrap: anywhere; }
+.earth-facts :is(dd, dt) { font-size: .84rem; }
+.earth-legend { display: flex; align-items: baseline; gap: .4rem; }
+.earth-legend span {
+  display: inline-block;
+  width: .7rem;
+  height: .7rem;
+  flex: 0 0 .7rem;
+  border: 2px solid #214d40;
+  border-radius: 50%;
+  background: #a6b9a0;
+}
+.earth-legend[data-layer="project"] span { border-color: #345767; background: #a6c0cc; }
+.earth-legend[data-layer="drafts"] span { border-color: #785030; background: #e4c6aa; }
+.earth-list { display: grid; gap: .35rem; padding: 0; margin: .65rem 0 0; list-style: none; }
+.earth-list button {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .2rem .55rem;
+  align-items: center;
+  padding: .4rem .65rem;
+  border: 1px solid #cbd5cb;
+  border-radius: .35rem;
+  color: var(--ink);
+  background: var(--paper);
+  text-align: left;
+  cursor: pointer;
+}
+.earth-list button:hover, .earth-list button[aria-current] { background: var(--green-tint); border-color: var(--forest); }
+.earth-pagination, #earthMapRetry, #earthDraftMessage, .earth-unavailable { margin-top: .65rem; }
+.earth-unavailable { padding-bottom: 0; }
+.earth-history { display: grid; gap: .4rem; margin: .45rem 0; padding-left: 1.25rem; }
+.earth-history li { padding-left: .1rem; }
+.earth-history time { display: block; }
+#earthDraftHistory, #earthFollowupPanel, .earth-drafts { margin-top: 1rem; }
+.earth-drafts { margin-bottom: 1.25rem; }
+.earth-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: .5rem 0; }
+.earth-photos figure { margin: 0; }
+.earth-photos img { display: block; width: 100%; max-height: 12rem; border-radius: .35rem; object-fit: contain; background: var(--ivory); }
+.earth-remove { color: #733f2a; }
+.earth-delete { padding: .7rem; border-left: 3px solid #9f6c42; background: #f5e8dd; }
+.earth-delete p { margin-bottom: .45rem; }
+@media (max-width: 720px) {
+  .earth-atlas-grid, .earth-inspector { grid-template-columns: minmax(0, 1fr); }
+  #panel-live-earth .page-head { display: grid; justify-items: start; gap: .7rem; }
+}
+

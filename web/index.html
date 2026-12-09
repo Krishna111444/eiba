@@ -10,6 +10,8 @@
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/live-earth.css">
+  <link rel="stylesheet" href="css/learning.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
   <script defer src="js/i18n.js"></script>
   <script defer src="js/detector.js"></script>
@@ -18,6 +20,9 @@
   <script defer src="js/scan.js"></script>
   <script defer src="js/research.js"></script>
   <script defer src="js/dashboard.js"></script>
+  <script defer src="js/live-earth.js"></script>
+  <script defer src="js/learning.js"></script>
+  <script defer src="js/analysis.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -40,10 +45,13 @@
     <div class="citizen" data-workspace="citizen">
       <div class="shell">
         <nav class="task-nav" aria-label="Citizen tools">
+          <a data-route="live-earth" href="#live-earth">Live Earth</a>
           <a data-route="sort" href="#sort" aria-current="page">Sort waste</a>
           <a data-route="scan" href="#scan">Scan</a>
           <a data-route="report" href="#report">Report an issue</a>
           <a data-route="actions" href="#actions">Build a habit</a>
+          <a data-route="health" href="#health">Health Lens</a>
+          <a data-route="ecoquest" href="#ecoquest">EcoQuest</a>
         </nav>
 
         <section id="panel-sort" data-panel>
@@ -173,7 +181,259 @@
           </div>
         </section>
 
-        <section id="panel-report" data-panel hidden>
+        <!-- BEGIN live-earth -->
+<section id="panel-live-earth" data-panel hidden>
+          <div class="page-head">
+            <div><h1 tabindex="-1">CleanSight Live Earth</h1><p>Explore recorded waste observations and keep a private record of changes you see.</p></div>
+            <button class="btn btn--primary" id="earthStartDraft" type="button">New private observation</button>
+          </div>
+
+          <section class="surface earth-atlas" aria-labelledby="earth-map-heading">
+            <div class="earth-toolbar">
+              <label class="field" for="earthLayer"><span>Observation layer</span><select id="earthLayer">
+                <option value="snapshot">OpenLitterMap historical snapshot</option>
+                <option value="project">CleanSight shared scans</option>
+                <option value="drafts">My private observations</option>
+              </select></label>
+              <label class="field" for="earthResolution" id="earthResolutionField"><span>Snapshot detail</span><select id="earthResolution">
+                <option value="3">Global clusters</option>
+                <option value="6">Closer clusters</option>
+              </select></label>
+              <label class="field" for="earthTime" id="earthTimeField" hidden><span id="earthTimeLabel">Observation date</span><select id="earthTime">
+                <option value="all">All dates</option>
+                <option value="7">Past 7 days</option>
+                <option value="30">Past 30 days</option>
+                <option value="365">Past year</option>
+              </select></label>
+              <label class="field" for="earthStatusFilter" id="earthStatusField" hidden><span>Status</span><select id="earthStatusFilter"></select></label>
+            </div>
+            <p id="earthLayerStatus" class="inline-status" role="status"></p>
+            <button class="btn btn--secondary" id="earthReload" type="button" hidden>Refresh layer</button>
+            <div class="earth-atlas-grid">
+              <div class="earth-map-area">
+                <h2 id="earth-map-heading">Observation map</h2>
+                <div id="earthMap" role="region" aria-label="Map of the selected observation layer" hidden></div>
+                <p id="earthMapStatus" class="caption" role="status"></p>
+                <button class="btn btn--secondary" id="earthMapRetry" type="button" hidden>Retry map</button>
+                <p id="earthLegend" class="earth-legend caption" hidden><span aria-hidden="true"></span><b id="earthLegendText"></b></p>
+              </div>
+              <aside class="earth-source" aria-labelledby="earth-source-heading">
+                <h2 id="earth-source-heading">Layer provenance</h2>
+                <dl id="earthProvenance" class="earth-facts"></dl>
+                <p class="caption earth-read-note">Blank areas may be unobserved. Report concentration reflects participation and cannot establish waste density, pathogen presence or infection risk.</p>
+              </aside>
+            </div>
+
+            <div class="earth-inspector">
+              <section aria-labelledby="earth-list-heading">
+                <h2 id="earth-list-heading">Observation list</h2>
+                <p id="earthListRange" class="caption" role="status"></p>
+                <ol id="earthList" class="earth-list"></ol>
+                <div class="scan-actions earth-pagination" id="earthPagination" hidden>
+                  <button class="btn btn--secondary" id="earthPrevious" type="button">Previous</button>
+                  <button class="btn btn--secondary" id="earthNext" type="button">Next</button>
+                </div>
+              </section>
+              <section class="earth-detail" aria-labelledby="earth-detail-heading">
+                <h2 id="earth-detail-heading" tabindex="-1">Observation details</h2>
+                <p id="earthDetailHint" class="caption">Select a record from the list or map.</p>
+                <div id="earthSelection" hidden>
+                  <dl id="earthDetailFacts" class="earth-facts"></dl>
+                  <div id="earthDraftHistory" hidden>
+                    <h3>Before and follow-up</h3>
+                    <ol id="earthHistoryList" class="earth-history"></ol>
+                    <div id="earthPhotoPair" class="earth-photos"></div>
+                    <p class="caption">Photo previews last for this page session. Drafts and downloads contain text and rounded coordinates only.</p>
+
+                    <details id="earthFollowupPanel">
+                      <summary>Add a follow-up</summary>
+                      <form id="earthFollowupForm" class="stack" autocomplete="off">
+                        <label class="field" for="earthFollowupTime"><span>Follow-up date and time</span><input id="earthFollowupTime" type="datetime-local" required></label>
+                        <label class="field" for="earthFollowupStatus"><span>Condition observed</span><select id="earthFollowupStatus" required>
+                          <option value="">Choose the condition</option>
+                          <option value="unresolved">Issue still present</option>
+                          <option value="resolved">Issue appears resolved</option>
+                        </select></label>
+                        <label class="field" for="earthFollowupPhoto"><span>Follow-up photo preview (optional)</span><input id="earthFollowupPhoto" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="earthPhotoLimit"></label>
+                        <div class="scan-actions"><button class="btn btn--primary" id="earthSaveFollowup" type="submit">Save follow-up</button></div>
+                        <p id="earthFollowupMessage" class="inline-status" role="status"></p>
+                      </form>
+                    </details>
+                    <div class="scan-actions">
+                      <button class="btn btn--secondary" id="earthExportDraft" type="button">Download draft</button>
+                      <button class="text-button earth-remove" id="earthAskDelete" type="button">Delete draft</button>
+                    </div>
+                    <div id="earthDeletePrompt" class="earth-delete" hidden>
+                      <p>This removes the draft and its follow-ups from this browser.</p>
+                      <div class="scan-actions">
+                        <button class="btn btn--secondary" id="earthDeleteDraft" type="button">Confirm deletion</button>
+                        <button class="text-button" id="earthCancelDelete" type="button">Cancel</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <p id="earthDraftMessage" class="inline-status" role="status"></p>
+              </section>
+            </div>
+
+            <details class="earth-unavailable">
+              <summary>Layers awaiting data</summary>
+              <dl class="earth-facts">
+                <div><dt>Street litter, dumping and standing water</dt><dd>Requires field audits or independently reviewed observations with time and coverage metadata.</dd></div>
+                <div><dt>Drainage and rainfall</dt><dd>Map layers are unavailable. The <a href="#environment">research context tool</a> requests rainfall and mapped drainage context for a chosen point.</dd></div>
+                <div><dt>Bins, collection, processing facilities and cleanup outcomes</dt><dd>Requires maintained service inventories and validated resolution records from participating organisations.</dd></div>
+                <div><dt>Environmental concern hotspots</dt><dd>Requires quality-reviewed spatial observations. <a href="#analysis">Explore analysis methods and data requirements.</a></dd></div>
+                <div><dt>Public-health surveillance</dt><dd>Requires permission to use official, geographically aggregated data with documented reporting coverage.</dd></div>
+              </dl>
+            </details>
+          </section>
+
+          <section class="surface earth-drafts" id="earthDraftComposer" aria-labelledby="earth-draft-heading" hidden>
+            <div class="surface-head">
+              <h2 id="earth-draft-heading" tabindex="-1">New private observation</h2>
+              <p>Record what you can see safely from a public place. Drafts are stored in this browser and visible to anyone using this browser profile. This feature has no public submission or authority delivery.</p>
+            </div>
+            <form id="earthDraftForm" class="stack" autocomplete="off">
+              <div class="field-grid">
+                <label class="field" for="earthIssueType"><span>Observation type</span><select id="earthIssueType" required>
+                  <option value="">Choose a type</option>
+                  <option value="litter">Scattered litter</option>
+                  <option value="dumping">Dumped waste</option>
+                  <option value="overflow">Overflowing public bin</option>
+                  <option value="drainage">Debris near a drain</option>
+                  <option value="water">Standing water</option>
+                  <option value="other">Other waste concern</option>
+                </select></label>
+                <label class="field" for="earthMaterial"><span>Material (optional)</span><select id="earthMaterial">
+                  <option value="">Unknown or unspecified</option>
+                  <option value="mixed">Mixed waste</option>
+                  <option value="plastic">Plastic</option>
+                  <option value="organic">Food or organic waste</option>
+                  <option value="paper">Paper or cardboard</option>
+                  <option value="glass">Glass or metal</option>
+                  <option value="special">Possibly hazardous waste</option>
+                </select></label>
+                <label class="field" for="earthInitialTime"><span>Observation date and time</span><input id="earthInitialTime" type="datetime-local" required></label>
+                <label class="field" for="earthContext"><span>Setting (optional)</span><select id="earthContext">
+                  <option value="">Unspecified</option>
+                  <option value="road">Roadside or public path</option>
+                  <option value="waterway">Near a visible drain or waterway</option>
+                  <option value="access">Near a public collection point</option>
+                  <option value="space">Park or other public space</option>
+                </select></label>
+              </div>
+              <label class="check"><input id="earthLocationConsent" type="checkbox" aria-controls="earthLocationFields"><span>Include an approximate public location in this private draft.</span></label>
+              <div id="earthLocationFields" class="stack" hidden>
+                <div class="field-grid">
+                  <label class="field" for="earthLatitude"><span>Latitude</span><input type="number" id="earthLatitude" min="-90" max="90" step="any" inputmode="decimal" aria-describedby="earthCoordinateNote" disabled></label>
+                  <label class="field" for="earthLongitude"><span>Longitude</span><input type="number" id="earthLongitude" min="-180" max="180" step="any" inputmode="decimal" aria-describedby="earthCoordinateNote" disabled></label>
+                </div>
+                <p class="caption" id="earthCoordinateNote">Enter both coordinates. They are rounded to 0.01 degrees, about 1.1 km between steps of latitude. Avoid home locations or other private addresses.</p>
+              </div>
+              <label class="field" for="earthInitialPhoto"><span>Before photo preview (optional)</span><input id="earthInitialPhoto" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="earthPhotoLimit"></label>
+              <p class="caption" id="earthPhotoLimit">JPEG, PNG or WebP up to 10 MB. Avoid people, licence plates and addresses. Photos are used only for previews on this page.</p>
+              <label class="check"><input id="earthDraftConsent" type="checkbox" required><span>I agree to save this draft in this browser.</span></label>
+              <div id="earthDuplicate" class="earth-delete" hidden>
+                <p id="earthDuplicateText"></p>
+                <button class="btn btn--secondary" id="earthSaveSeparate" type="submit">Save as a separate draft</button>
+              </div>
+              <div class="scan-actions">
+                <button class="btn btn--primary" id="earthSaveDraft" type="submit">Save private draft</button>
+                <button class="text-button" id="earthCancelDraft" type="button">Cancel</button>
+              </div>
+              <p class="inline-status" id="earthComposerMessage" role="status"></p>
+            </form>
+          </section>
+        </section>
+<!-- END live-earth -->
+<!-- BEGIN learning -->
+<section id="panel-health" class="learning" data-panel hidden>
+          <header class="page-head">
+            <div>
+              <h1 tabindex="-1">Health Lens</h1>
+              <p>Trace how waste can contribute to environmental exposure. Change a condition to see where the pathway breaks.</p>
+            </div>
+            <p class="scope-note"><span class="scope-note__title">Illustrative scenarios</span><span>Actual exposure requires site-specific evidence.</span></p>
+          </header>
+
+          <noscript><p class="surface">Enable JavaScript to explore the scenarios.</p></noscript>
+          <div id="health-explorer" class="learning-layout" hidden>
+            <section class="surface learning-controls" aria-labelledby="health-controls-heading">
+              <h2 id="health-controls-heading">Set the conditions</h2>
+              <label class="field" for="health-pathway"><span>Explore a pathway</span><select id="health-pathway"></select></label>
+              <fieldset class="learning-fieldset">
+                <legend>In this scenario</legend>
+                <label class="learning-choice"><input id="health-condition-1" type="checkbox" autocomplete="off"><span id="health-condition-label-1"></span></label>
+                <label class="learning-choice"><input id="health-condition-2" type="checkbox" autocomplete="off"><span id="health-condition-label-2"></span></label>
+              </fieldset>
+              <fieldset class="learning-fieldset">
+                <legend>Try an intervention</legend>
+                <label class="learning-choice learning-choice--action"><input id="health-intervention" type="checkbox" autocomplete="off"><span id="health-intervention-label"></span></label>
+              </fieldset>
+              <button class="text-button learning-reset" id="health-reset" type="button">Reset this scenario</button>
+            </section>
+
+            <article class="surface learning-result" aria-labelledby="health-pathway-heading">
+              <header class="surface-head">
+                <h2 id="health-pathway-heading"></h2>
+                <p id="health-pathway-intro"></p>
+              </header>
+              <figure id="health-figure" class="learning-figure">
+                <div id="health-diagram"></div>
+                <ol id="health-stages" class="learning-stages"></ol>
+              </figure>
+              <p id="health-summary" class="learning-response" role="status"></p>
+              <details id="health-evidence" class="learning-evidence">
+                <summary>Scientific evidence and limits</summary>
+                <dl id="health-evidence-detail" class="learning-definitions"></dl>
+                <ul id="health-sources" class="learning-sources"></ul>
+              </details>
+              <a class="text-link learning-crosslink" href="#ecoquest">Try an intervention in EcoQuest <span aria-hidden="true">↗</span></a>
+            </article>
+          </div>
+        </section>
+
+        <section id="panel-ecoquest" class="learning" data-panel hidden>
+          <header class="page-head">
+            <div>
+              <h1 tabindex="-1">EcoQuest</h1>
+              <p>Practise everyday sorting and explore which actions interrupt environmental pathways.</p>
+            </div>
+            <p class="scope-note"><span class="scope-note__title">Private practice</span><span>Your answers are cleared when you reload or close the page.</span></p>
+          </header>
+          <noscript><p class="surface">Enable JavaScript to play EcoQuest.</p></noscript>
+
+          <div id="quest-games" class="learning-quest-layout" hidden>
+            <nav class="learning-game-picker" aria-label="EcoQuest games">
+              <button type="button" data-game="sort" aria-controls="quest-sort" aria-pressed="true">
+                <strong>Sort It Right</strong><span>Choose how to separate household waste.</span>
+              </button>
+              <button type="button" data-game="intervention" aria-controls="quest-intervention" aria-pressed="false">
+                <strong>Stop the Pathway</strong><span>Choose which action addresses the immediate problem.</span>
+              </button>
+            </nav>
+            <div class="learning-game-board">
+              <article id="quest-sort" class="surface learning-game" aria-labelledby="quest-sort-heading">
+                <header class="surface-head">
+                  <h2 id="quest-sort-heading" tabindex="-1">Sort It Right</h2>
+                  <p>Based on India’s national waste streams. Ask your local collector what they accept and how to hand it over.</p>
+                </header>
+                <div class="learning-round" id="quest-sort-round"></div>
+                <p class="caption learning-game-citation"><a href="https://egazette.gov.in/WriteReadData/2026/269620.pdf#page=79" target="_blank" rel="noopener">India’s Solid Waste Management Rules, 2026</a></p>
+              </article>
+              <article id="quest-intervention" class="surface learning-game" aria-labelledby="quest-intervention-heading" hidden>
+                <header class="surface-head">
+                  <h2 id="quest-intervention-heading" tabindex="-1">Stop the Pathway</h2>
+                  <p>Choose the action that directly addresses the stated condition. Each scenario is fictional.</p>
+                </header>
+                <div class="learning-round" id="quest-intervention-round"></div>
+                <a class="text-link learning-crosslink" href="#health">Explore the science in Health Lens <span aria-hidden="true">↗</span></a>
+              </article>
+            </div>
+          </div>
+        </section>
+<!-- END learning -->
+<section id="panel-report" data-panel hidden>
           <div class="page-head"><div><h1 tabindex="-1">Report an issue</h1><p>Prepare the details your local authority needs to find and assess the problem.</p></div></div>
           <div class="split-layout">
             <section class="surface" aria-labelledby="draft-heading">
@@ -244,12 +504,51 @@
           <nav class="workspace-menu" aria-label="Research tools">
             <a href="#evidence" data-route="evidence">Evidence library</a>
             <a href="#environment" data-route="environment">Environmental context</a>
+            <a href="#analysis" data-route="analysis">Field measurements</a>
             <a href="#observations" data-route="observations">Observations &amp; exports</a>
             <a href="#studies" data-route="studies">Behavioural studies</a>
             <a href="#methods" data-route="methods">Model &amp; reproducibility</a>
           </nav>
           <div class="workspace-content">
-            <section id="panel-evidence" class="surface" data-panel hidden>
+            <!-- BEGIN analysis -->
+<section id="panel-analysis" class="surface" data-panel hidden>
+  <div class="surface-head"><h2 tabindex="-1">Field measurement workbench</h2><p>Calculate descriptive measures from completed, human-audited surveys. Inputs are sent to this application server for calculation and are not saved. Use nonidentifying site codes.</p></div>
+  <details open><summary>Litter density and comparable follow-up</summary>
+    <form id="auditMeasureForm" class="stack subsection">
+      <div class="field-grid">
+        <label class="field">Site code<input id="auditSite" required maxlength="80"></label>
+        <label class="field">Survey footprint code<input id="auditFootprint" required maxlength="80"></label>
+        <label class="field">Protocol version<input id="auditProtocol" required maxlength="80"></label>
+        <label class="field">Measured area (m²)<input id="auditArea" required type="number" min="0.000001" step="any"></label>
+        <label class="field">Baseline visit time<input id="auditBaselineTime" required type="datetime-local"></label>
+        <label class="field">Human-counted items<input id="auditBaselineItems" required type="number" min="0" step="1"></label>
+      </div>
+      <label class="check"><input id="auditCompare" type="checkbox"><span>Compare a later visit using exactly the same footprint, area, protocol and sampling effort.</span></label>
+      <div id="auditFollowupFields" class="field-grid" hidden>
+        <label class="field">Follow-up visit time<input id="auditFollowupTime" type="datetime-local"></label>
+        <label class="field">Follow-up human-counted items<input id="auditFollowupItems" type="number" min="0" step="1"></label>
+      </div>
+      <button class="btn btn--primary" type="submit">Calculate density</button>
+      <p id="auditMeasureResult" role="status" class="inline-status"></p>
+      <p class="caption">Items ÷ measured area = items/m². Percentage reduction requires a nonzero baseline. Negative reduction means more litter. Repeat visits do not establish an intervention effect without a defensible comparison design.</p>
+    </form>
+  </details>
+  <details class="subsection"><summary>Audited count proportions</summary>
+    <form id="proportionMeasureForm" class="stack subsection">
+      <label class="field">Measure<select id="proportionType"><option value="segregation_accuracy">Correctly sorted / audited items</option><option value="behavioural_persistence">Maintaining / initial adopters</option><option value="collection_reliability">Completed / scheduled collections</option></select></label>
+      <div class="field-grid"><label class="field">Numerator<input id="proportionNumerator" required type="number" min="0" step="1"></label><label class="field">Denominator<input id="proportionDenominator" required type="number" min="1" step="1"></label></div>
+      <label class="check"><input type="checkbox" id="proportionIndependent"><span>My protocol justifies independent binary units; show a Wilson interval. Leave unchecked for repeated or clustered observations.</span></label>
+      <button class="btn btn--primary" type="submit">Calculate proportion</button><p id="proportionMeasureResult" role="status" class="inline-status"></p>
+      <p class="caption">Wilson 95% interval assumes independent binary observations. Household/site clusters and repeated observations need design-aware analysis. Define the observation unit, eligible population, period and missing-data/attrition policy before measuring.</p>
+    </form>
+  </details>
+  <details class="subsection"><summary>Waste-stream contamination by mass</summary>
+    <form id="massMeasureForm" class="stack subsection"><div class="field-grid"><label class="field">Incorrect material mass (kg)<input id="massIncorrect" required type="number" min="0" step="any"></label><label class="field">Total stream mass (kg)<input id="massTotal" required type="number" min="0.000001" step="any"></label></div><button class="btn btn--primary" type="submit">Calculate contamination</button><p id="massMeasureResult" role="status" class="inline-status"></p><p class="caption">Use measured masses in the same unit. Image area and item counts cannot substitute. A binomial count interval is inappropriate for a mass fraction.</p></form>
+  </details>
+  <p class="subsection"><a href="research-docs/SCIENTIFIC_METHOD_REGISTER.md" target="_blank" rel="noopener">Methods, assumptions and deferred spatial analyses</a></p>
+</section>
+<!-- END analysis -->
+<section id="panel-evidence" class="surface" data-panel hidden>
               <div class="surface-head"><h2 tabindex="-1">Evidence library</h2><p>Browse the citations and category mappings returned by the research API.</p></div>
               <form id="evidenceForm" class="filter-row">
                 <label class="field" for="evidenceSearch"><span>Search the library</span><input type="search" id="evidenceSearch" placeholder="Search a topic or citation"></label>

@@ -1,9 +1,10 @@
 /* Offline access is limited to the public application shell and manual tools. */
-const VERSION = "cleansight-v5";
+const VERSION = "cleansight-v7";
 const SHELL = [
   ".", "index.html", "css/style.css", "manifest.json",
   "js/i18n.js", "js/detector.js", "js/app.js", "js/citizen.js",
   "js/scan.js", "js/research.js", "js/dashboard.js",
+  "js/live-earth.js", "js/learning.js", "js/analysis.js", "css/live-earth.css", "css/learning.css",
   "assets/cleansight_icon_crop.png", "assets/icons/icon-192.png", "assets/icons/icon-512.png",
 ];
 const entries = SHELL.map((relative) => new URL(relative, self.registration.scope).href);
@@ -18,9 +19,13 @@ self.addEventListener("activate", (event) => {
     .then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET" || !entries.includes(event.request.url)) return;
+  // Navigation requests can retain a hash in Chromium's service-worker URL.
+  // Match the same public shell regardless of the selected workspace route.
+  const url = new URL(event.request.url);
+  url.hash = "";
+  if (event.request.method !== "GET" || !entries.includes(url.href)) return;
   event.respondWith(fetch(event.request).catch(async () => {
     const cache = await caches.open(VERSION);
-    return (await cache.match(event.request)) || Response.error();
+    return (await cache.match(url.href)) || Response.error();
   }));
 });

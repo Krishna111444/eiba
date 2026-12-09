@@ -1,0 +1,86 @@
+        <section id="panel-health" class="learning" data-panel hidden>
+          <header class="page-head">
+            <div>
+              <h1 tabindex="-1">Health Lens</h1>
+              <p>Trace how waste can contribute to environmental exposure. Change a condition to see where the pathway breaks.</p>
+            </div>
+            <p class="scope-note"><span class="scope-note__title">Illustrative scenarios</span><span>Actual exposure requires site-specific evidence.</span></p>
+          </header>
+
+          <noscript><p class="surface">Enable JavaScript to explore the scenarios.</p></noscript>
+          <div id="health-explorer" class="learning-layout" hidden>
+            <section class="surface learning-controls" aria-labelledby="health-controls-heading">
+              <h2 id="health-controls-heading">Set the conditions</h2>
+              <label class="field" for="health-pathway"><span>Explore a pathway</span><select id="health-pathway"></select></label>
+              <fieldset class="learning-fieldset">
+                <legend>In this scenario</legend>
+                <label class="learning-choice"><input id="health-condition-1" type="checkbox" autocomplete="off"><span id="health-condition-label-1"></span></label>
+                <label class="learning-choice"><input id="health-condition-2" type="checkbox" autocomplete="off"><span id="health-condition-label-2"></span></label>
+              </fieldset>
+              <fieldset class="learning-fieldset">
+                <legend>Try an intervention</legend>
+                <label class="learning-choice learning-choice--action"><input id="health-intervention" type="checkbox" autocomplete="off"><span id="health-intervention-label"></span></label>
+              </fieldset>
+              <button class="text-button learning-reset" id="health-reset" type="button">Reset this scenario</button>
+            </section>
+
+            <article class="surface learning-result" aria-labelledby="health-pathway-heading">
+              <header class="surface-head">
+                <h2 id="health-pathway-heading"></h2>
+                <p id="health-pathway-intro"></p>
+              </header>
+              <figure id="health-figure" class="learning-figure">
+                <div id="health-diagram"></div>
+                <ol id="health-stages" class="learning-stages"></ol>
+              </figure>
+              <p id="health-summary" class="learning-response" role="status"></p>
+              <details id="health-evidence" class="learning-evidence">
+                <summary>Scientific evidence and limits</summary>
+                <dl id="health-evidence-detail" class="learning-definitions"></dl>
+                <ul id="health-sources" class="learning-sources"></ul>
+              </details>
+              <a class="text-link learning-crosslink" href="#ecoquest">Try an intervention in EcoQuest <span aria-hidden="true">↗</span></a>
+            </article>
+          </div>
+        </section>
+
+        <section id="panel-ecoquest" class="learning" data-panel hidden>
+          <header class="page-head">
+            <div>
+              <h1 tabindex="-1">EcoQuest</h1>
+              <p>Practise everyday sorting and explore which actions interrupt environmental pathways.</p>
+            </div>
+            <p class="scope-note"><span class="scope-note__title">Private practice</span><span>Your answers are cleared when you reload or close the page.</span></p>
+          </header>
+          <noscript><p class="surface">Enable JavaScript to play EcoQuest.</p></noscript>
+
+          <div id="quest-games" class="learning-quest-layout" hidden>
+            <nav class="learning-game-picker" aria-label="EcoQuest games">
+              <button type="button" data-game="sort" aria-controls="quest-sort" aria-pressed="true">
+                <strong>Sort It Right</strong><span>Choose how to separate household waste.</span>
+              </button>
+              <button type="button" data-game="intervention" aria-controls="quest-intervention" aria-pressed="false">
+                <strong>Stop the Pathway</strong><span>Choose which action addresses the immediate problem.</span>
+              </button>
+            </nav>
+            <div class="learning-game-board">
+              <article id="quest-sort" class="surface learning-game" aria-labelledby="quest-sort-heading">
+                <header class="surface-head">
+                  <h2 id="quest-sort-heading" tabindex="-1">Sort It Right</h2>
+                  <p>Based on India’s national waste streams. Ask your local collector what they accept and how to hand it over.</p>
+                </header>
+                <div class="learning-round" id="quest-sort-round"></div>
+                <p class="caption learning-game-citation"><a href="https://egazette.gov.in/WriteReadData/2026/269620.pdf#page=79" target="_blank" rel="noopener">India’s Solid Waste Management Rules, 2026</a></p>
+              </article>
+              <article id="quest-intervention" class="surface learning-game" aria-labelledby="quest-intervention-heading" hidden>
+                <header class="surface-head">
+                  <h2 id="quest-intervention-heading" tabindex="-1">Stop the Pathway</h2>
+                  <p>Choose the action that directly addresses the stated condition. Each scenario is fictional.</p>
+                </header>
+                <div class="learning-round" id="quest-intervention-round"></div>
+                <a class="text-link learning-crosslink" href="#health">Explore the science in Health Lens <span aria-hidden="true">↗</span></a>
+              </article>
+            </div>
+          </div>
+        </section>
+

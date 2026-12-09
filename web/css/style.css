@@ -56,7 +56,7 @@ h3 { font-size: 1.0625rem; line-height: 1.35; }
 .workspaces a:hover { color: var(--forest); background: var(--green-tint); }
 .workspaces a[aria-current] { color: white; background: var(--forest); }
 .install-button { justify-self: end; min-height: 2.72rem; padding: .42rem .78rem; border: 1px solid var(--line); border-radius: .4rem; background: transparent; color: var(--forest); font-size: .8125rem; font-weight: 650; cursor: pointer; }
-.task-nav { display: flex; gap: clamp(1.1rem, 3vw, 2rem); border-bottom: 1px solid var(--line); }
+.task-nav { display: flex; flex-wrap: wrap; column-gap: clamp(1.1rem, 3vw, 2rem); border-bottom: 1px solid var(--line); }
 .task-nav a { display: inline-flex; align-items: center; min-height: 3.3rem; padding: .6rem 0; border-block: 2px solid transparent; color: var(--muted); font-size: .88rem; font-weight: 600; text-decoration: none; }
 .task-nav a:hover, .task-nav a[aria-current] { color: var(--forest); border-bottom-color: var(--forest); }
 .page-head { display: flex; align-items: end; justify-content: space-between; gap: 1.7rem; padding: 1.95rem 0 1.9rem; }

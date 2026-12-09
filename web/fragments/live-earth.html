@@ -1,0 +1,163 @@
+        <section id="panel-live-earth" data-panel hidden>
+          <div class="page-head">
+            <div><h1 tabindex="-1">CleanSight Live Earth</h1><p>Explore recorded waste observations and keep a private record of changes you see.</p></div>
+            <button class="btn btn--primary" id="earthStartDraft" type="button">New private observation</button>
+          </div>
+
+          <section class="surface earth-atlas" aria-labelledby="earth-map-heading">
+            <div class="earth-toolbar">
+              <label class="field" for="earthLayer"><span>Observation layer</span><select id="earthLayer">
+                <option value="snapshot">OpenLitterMap historical snapshot</option>
+                <option value="project">CleanSight shared scans</option>
+                <option value="drafts">My private observations</option>
+              </select></label>
+              <label class="field" for="earthResolution" id="earthResolutionField"><span>Snapshot detail</span><select id="earthResolution">
+                <option value="3">Global clusters</option>
+                <option value="6">Closer clusters</option>
+              </select></label>
+              <label class="field" for="earthTime" id="earthTimeField" hidden><span id="earthTimeLabel">Observation date</span><select id="earthTime">
+                <option value="all">All dates</option>
+                <option value="7">Past 7 days</option>
+                <option value="30">Past 30 days</option>
+                <option value="365">Past year</option>
+              </select></label>
+              <label class="field" for="earthStatusFilter" id="earthStatusField" hidden><span>Status</span><select id="earthStatusFilter"></select></label>
+            </div>
+            <p id="earthLayerStatus" class="inline-status" role="status"></p>
+            <button class="btn btn--secondary" id="earthReload" type="button" hidden>Refresh layer</button>
+            <div class="earth-atlas-grid">
+              <div class="earth-map-area">
+                <h2 id="earth-map-heading">Observation map</h2>
+                <div id="earthMap" role="region" aria-label="Map of the selected observation layer" hidden></div>
+                <p id="earthMapStatus" class="caption" role="status"></p>
+                <button class="btn btn--secondary" id="earthMapRetry" type="button" hidden>Retry map</button>
+                <p id="earthLegend" class="earth-legend caption" hidden><span aria-hidden="true"></span><b id="earthLegendText"></b></p>
+              </div>
+              <aside class="earth-source" aria-labelledby="earth-source-heading">
+                <h2 id="earth-source-heading">Layer provenance</h2>
+                <dl id="earthProvenance" class="earth-facts"></dl>
+                <p class="caption earth-read-note">Blank areas may be unobserved. Report concentration reflects participation and cannot establish waste density, pathogen presence or infection risk.</p>
+              </aside>
+            </div>
+
+            <div class="earth-inspector">
+              <section aria-labelledby="earth-list-heading">
+                <h2 id="earth-list-heading">Observation list</h2>
+                <p id="earthListRange" class="caption" role="status"></p>
+                <ol id="earthList" class="earth-list"></ol>
+                <div class="scan-actions earth-pagination" id="earthPagination" hidden>
+                  <button class="btn btn--secondary" id="earthPrevious" type="button">Previous</button>
+                  <button class="btn btn--secondary" id="earthNext" type="button">Next</button>
+                </div>
+              </section>
+              <section class="earth-detail" aria-labelledby="earth-detail-heading">
+                <h2 id="earth-detail-heading" tabindex="-1">Observation details</h2>
+                <p id="earthDetailHint" class="caption">Select a record from the list or map.</p>
+                <div id="earthSelection" hidden>
+                  <dl id="earthDetailFacts" class="earth-facts"></dl>
+                  <div id="earthDraftHistory" hidden>
+                    <h3>Before and follow-up</h3>
+                    <ol id="earthHistoryList" class="earth-history"></ol>
+                    <div id="earthPhotoPair" class="earth-photos"></div>
+                    <p class="caption">Photo previews last for this page session. Drafts and downloads contain text and rounded coordinates only.</p>
+
+                    <details id="earthFollowupPanel">
+                      <summary>Add a follow-up</summary>
+                      <form id="earthFollowupForm" class="stack" autocomplete="off">
+                        <label class="field" for="earthFollowupTime"><span>Follow-up date and time</span><input id="earthFollowupTime" type="datetime-local" required></label>
+                        <label class="field" for="earthFollowupStatus"><span>Condition observed</span><select id="earthFollowupStatus" required>
+                          <option value="">Choose the condition</option>
+                          <option value="unresolved">Issue still present</option>
+                          <option value="resolved">Issue appears resolved</option>
+                        </select></label>
+                        <label class="field" for="earthFollowupPhoto"><span>Follow-up photo preview (optional)</span><input id="earthFollowupPhoto" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="earthPhotoLimit"></label>
+                        <div class="scan-actions"><button class="btn btn--primary" id="earthSaveFollowup" type="submit">Save follow-up</button></div>
+                        <p id="earthFollowupMessage" class="inline-status" role="status"></p>
+                      </form>
+                    </details>
+                    <div class="scan-actions">
+                      <button class="btn btn--secondary" id="earthExportDraft" type="button">Download draft</button>
+                      <button class="text-button earth-remove" id="earthAskDelete" type="button">Delete draft</button>
+                    </div>
+                    <div id="earthDeletePrompt" class="earth-delete" hidden>
+                      <p>This removes the draft and its follow-ups from this browser.</p>
+                      <div class="scan-actions">
+                        <button class="btn btn--secondary" id="earthDeleteDraft" type="button">Confirm deletion</button>
+                        <button class="text-button" id="earthCancelDelete" type="button">Cancel</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <p id="earthDraftMessage" class="inline-status" role="status"></p>
+              </section>
+            </div>
+
+            <details class="earth-unavailable">
+              <summary>Layers awaiting data</summary>
+              <dl class="earth-facts">
+                <div><dt>Street litter, dumping and standing water</dt><dd>Requires field audits or independently reviewed observations with time and coverage metadata.</dd></div>
+                <div><dt>Drainage and rainfall</dt><dd>Map layers are unavailable. The <a href="#environment">research context tool</a> requests rainfall and mapped drainage context for a chosen point.</dd></div>
+                <div><dt>Bins, collection, processing facilities and cleanup outcomes</dt><dd>Requires maintained service inventories and validated resolution records from participating organisations.</dd></div>
+                <div><dt>Environmental concern hotspots</dt><dd>Requires quality-reviewed spatial observations. <a href="#analysis">Explore analysis methods and data requirements.</a></dd></div>
+                <div><dt>Public-health surveillance</dt><dd>Requires permission to use official, geographically aggregated data with documented reporting coverage.</dd></div>
+              </dl>
+            </details>
+          </section>
+
+          <section class="surface earth-drafts" id="earthDraftComposer" aria-labelledby="earth-draft-heading" hidden>
+            <div class="surface-head">
+              <h2 id="earth-draft-heading" tabindex="-1">New private observation</h2>
+              <p>Record what you can see safely from a public place. Drafts are stored in this browser and visible to anyone using this browser profile. This feature has no public submission or authority delivery.</p>
+            </div>
+            <form id="earthDraftForm" class="stack" autocomplete="off">
+              <div class="field-grid">
+                <label class="field" for="earthIssueType"><span>Observation type</span><select id="earthIssueType" required>
+                  <option value="">Choose a type</option>
+                  <option value="litter">Scattered litter</option>
+                  <option value="dumping">Dumped waste</option>
+                  <option value="overflow">Overflowing public bin</option>
+                  <option value="drainage">Debris near a drain</option>
+                  <option value="water">Standing water</option>
+                  <option value="other">Other waste concern</option>
+                </select></label>
+                <label class="field" for="earthMaterial"><span>Material (optional)</span><select id="earthMaterial">
+                  <option value="">Unknown or unspecified</option>
+                  <option value="mixed">Mixed waste</option>
+                  <option value="plastic">Plastic</option>
+                  <option value="organic">Food or organic waste</option>
+                  <option value="paper">Paper or cardboard</option>
+                  <option value="glass">Glass or metal</option>
+                  <option value="special">Possibly hazardous waste</option>
+                </select></label>
+                <label class="field" for="earthInitialTime"><span>Observation date and time</span><input id="earthInitialTime" type="datetime-local" required></label>
+                <label class="field" for="earthContext"><span>Setting (optional)</span><select id="earthContext">
+                  <option value="">Unspecified</option>
+                  <option value="road">Roadside or public path</option>
+                  <option value="waterway">Near a visible drain or waterway</option>
+                  <option value="access">Near a public collection point</option>
+                  <option value="space">Park or other public space</option>
+                </select></label>
+              </div>
+              <label class="check"><input id="earthLocationConsent" type="checkbox" aria-controls="earthLocationFields"><span>Include an approximate public location in this private draft.</span></label>
+              <div id="earthLocationFields" class="stack" hidden>
+                <div class="field-grid">
+                  <label class="field" for="earthLatitude"><span>Latitude</span><input type="number" id="earthLatitude" min="-90" max="90" step="any" inputmode="decimal" aria-describedby="earthCoordinateNote" disabled></label>
+                  <label class="field" for="earthLongitude"><span>Longitude</span><input type="number" id="earthLongitude" min="-180" max="180" step="any" inputmode="decimal" aria-describedby="earthCoordinateNote" disabled></label>
+                </div>
+                <p class="caption" id="earthCoordinateNote">Enter both coordinates. They are rounded to 0.01 degrees, about 1.1 km between steps of latitude. Avoid home locations or other private addresses.</p>
+              </div>
+              <label class="field" for="earthInitialPhoto"><span>Before photo preview (optional)</span><input id="earthInitialPhoto" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="earthPhotoLimit"></label>
+              <p class="caption" id="earthPhotoLimit">JPEG, PNG or WebP up to 10 MB. Avoid people, licence plates and addresses. Photos are used only for previews on this page.</p>
+              <label class="check"><input id="earthDraftConsent" type="checkbox" required><span>I agree to save this draft in this browser.</span></label>
+              <div id="earthDuplicate" class="earth-delete" hidden>
+                <p id="earthDuplicateText"></p>
+                <button class="btn btn--secondary" id="earthSaveSeparate" type="submit">Save as a separate draft</button>
+              </div>
+              <div class="scan-actions">
+                <button class="btn btn--primary" id="earthSaveDraft" type="submit">Save private draft</button>
+                <button class="text-button" id="earthCancelDraft" type="button">Cancel</button>
+              </div>
+              <p class="inline-status" id="earthComposerMessage" role="status"></p>
+            </form>
+          </section>
+        </section>
