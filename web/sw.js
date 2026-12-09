@@ -1,56 +1,26 @@
-/* CleanSight service worker: caches the app shell and detection model.
-   Offline inference also needs the external ONNX runtime and WASM assets,
-   which are not cached here; the app must not promise offline scanning yet.
-   Cache-first for the app shell and the detection model (the model file
-   is versioned by cache name, so bumping VERSION refreshes everything).
-   Network requests that fail fall back to cache where one exists. */
-
-const VERSION = "cleansight-v4";
-const CORE = [
-  ".",
-  "index.html",
-  "css/style.css",
-  "js/i18n.js",
-  "js/risk.js",
-  "js/detector.js",
-  "js/app.js",
-  "js/dashboard.js",
-  "manifest.json",
-  "assets/cleansight_icon_crop.png",
-  "assets/icons/icon-192.png",
-  "assets/icons/icon-512.png",
-  "assets/model/taco_yolov8n.onnx",
-  "assets/data/olm_global_clusters.json",
+/* Offline access is limited to the public application shell and manual tools. */
+const VERSION = "cleansight-v5";
+const SHELL = [
+  ".", "index.html", "css/style.css", "manifest.json",
+  "js/i18n.js", "js/detector.js", "js/app.js", "js/citizen.js",
+  "js/scan.js", "js/research.js", "js/dashboard.js",
+  "assets/cleansight_icon_crop.png", "assets/icons/icon-192.png", "assets/icons/icon-512.png",
 ];
+const entries = SHELL.map((relative) => new URL(relative, self.registration.scope).href);
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(VERSION).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting())
-  );
+  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(entries)).then(() => self.skipWaiting()));
 });
-
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil(caches.keys()
+    .then((keys) => Promise.all(keys.filter((key) => key.startsWith("cleansight-") && key !== VERSION)
+      .map((key) => caches.delete(key))))
+    .then(() => self.clients.claim()));
 });
-
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  event.respondWith(
-    caches.match(event.request).then(
-      (cached) =>
-        cached ||
-        fetch(event.request).then((response) => {
-          if (response.ok && new URL(event.request.url).origin === location.origin) {
-            const copy = response.clone();
-            caches.open(VERSION).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        }).catch(() => cached)
-    )
-  );
+  if (event.request.method !== "GET" || !entries.includes(event.request.url)) return;
+  event.respondWith(fetch(event.request).catch(async () => {
+    const cache = await caches.open(VERSION);
+    return (await cache.match(event.request)) || Response.error();
+  }));
 });

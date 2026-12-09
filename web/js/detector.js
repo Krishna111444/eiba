@@ -22,7 +22,7 @@ function loadDetector(onProgress) {
   if (_sessionPromise) return _sessionPromise;
   ort.env.wasm.wasmPaths = "https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.19.2/";
   _sessionPromise = (async () => {
-    const resp = await fetch(MODEL_URL);
+    const resp = await fetch(MODEL_URL, { signal: AbortSignal.timeout(45000) });
     if (!resp.ok) throw new Error(`Model download failed (${resp.status})`);
     const total = Number(resp.headers.get("Content-Length")) || 0;
     let buf;
@@ -45,7 +45,10 @@ function loadDetector(onProgress) {
     }
     _session = await ort.InferenceSession.create(buf, { executionProviders: ["wasm"] });
     return _session;
-  })();
+  })().catch((error) => {
+    _sessionPromise = null;
+    throw error;
+  });
   return _sessionPromise;
 }
 
