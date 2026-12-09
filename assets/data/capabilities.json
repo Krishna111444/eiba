@@ -1,0 +1,30 @@
+{
+  "profile": "public_web",
+  "python_service": false,
+  "citizen": {
+    "photo_processing": "on_device",
+    "disposal_guide": "india_national",
+    "scan_contributions": false,
+    "community_report": "browser_draft"
+  },
+  "research": {
+    "evidence_library": "bundled",
+    "methods_documents": "bundled",
+    "environmental_context": false,
+    "measurement_calculators": false,
+    "participant_collection": false
+  },
+  "phase2": {
+    "openlittermap": "historical_bundled_snapshot",
+    "project_observations": "no_released_records",
+    "private_observations": "browser_only",
+    "learning": "qualitative_english",
+    "gameplay_collection": false,
+    "reviewed_spatial_dataset": false
+  },
+  "municipal": {
+    "mode": "unavailable",
+    "identity_and_roles": false,
+    "authority_integration": false
+  }
+}

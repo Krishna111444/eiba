@@ -1,0 +1,9 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "feature_count": 0,
+    "release_status": "no_released_observations",
+    "note": "No CleanSight project observations have been released for the public web app."
+  },
+  "features": []
+}
