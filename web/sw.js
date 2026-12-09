@@ -14,7 +14,9 @@ const SHELL = [
 const entries = SHELL.map((relative) => new URL(relative, self.registration.scope).href);
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(entries)).then(() => self.skipWaiting()));
+  // Precache the new release even when an earlier shell is fresh in the browser's HTTP cache.
+  const requests = entries.map((url) => new Request(url, { cache: "reload" }));
+  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(requests)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (event) => {
   event.waitUntil(caches.keys()
