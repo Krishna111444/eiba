@@ -4,6 +4,8 @@ Open [CleanSight](https://krishna111444.github.io/eiba/) in a browser. The share
 
 ## What you can use
 
+- **Scan a place.** Photograph a littered area or describe it without a photo. The experimental on-device model suggests plastic, paper, metal, glass, organic waste and other waste. Confirm or correct the materials, then optionally select conditions you observed and choose **Confirm and show pathways**. Illustrated cards explain possible exposure mechanisms and practical actions. Materials alone do not trigger a disease example.
+- **Sanitation illustrations.** Choose spitting or public urination in the place review, or open [spitting](https://krishna111444.github.io/eiba/#health/spitting) and [public urination](https://krishna111444.github.io/eiba/#health/urination) in Health Lens. Change the hypothetical conditions or intervention to see the illustration change. A photo cannot establish bodily fluids, pathogens, disease or individual infection risk. Avoid photographing or identifying people.
 - **Citizen tools.** Look up India's national sorting guidance, scan a photo on your device, explore Health Lens and play EcoQuest.
 - **Private tools.** Draft a litter observation and follow-up in Live Earth, prepare text for a report and track a personal action. Saved observations and activity use browser storage. Photos picked for drafts are previews for the current page session. Download private drafts before clearing this site's data.
 - **Research.** Search 10 cited evidence summaries, read the methods documents and explore the historical OpenLitterMap snapshot. OpenLitterMap consists of voluntary submissions, and the snapshot has uneven geographic coverage.

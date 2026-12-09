@@ -1,4 +1,31 @@
 /* Health Lens and EcoQuest share the existing CleanSight typography and palette. */
+.learning-topic-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: .85rem;
+}
+.learning-topic-picker button {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.75rem;
+  padding: .25rem .7rem .25rem .45rem;
+  border: 1px solid #a7bdaf;
+  border-radius: .42rem;
+  background: var(--paper);
+  color: var(--forest);
+  cursor: pointer;
+  font-size: .9rem;
+  font-weight: 700;
+}
+.learning-topic-picker button:hover, .learning-topic-picker button[aria-pressed="true"] {
+  border-color: var(--forest);
+  background: var(--green-tint);
+}
+.learning-topic-picker button[aria-pressed="true"] { box-shadow: inset 0 -2px var(--forest); }
+.learning-topic-picker .learning-icon { flex: none; width: 1.8rem; height: 1.8rem; }
+
 .learning-layout, .learning-quest-layout {
   display: grid;
   grid-template-columns: minmax(14.8rem, .42fr) minmax(0, 1fr);

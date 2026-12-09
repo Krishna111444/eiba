@@ -1,6 +1,6 @@
 /* Offline access is limited to the public application shell and manual tools. */
-const RELEASE = "public-ed14a18601febd6a";
-const PUBLIC_SHELL = ["assets/data/olm_global_clusters.json", "assets/data/evidence.json", "assets/data/capabilities.json", "assets/data/project-observations.geojson", "assets/data/project-observations.csv", "help.txt", "research-docs/MODEL_REGISTRY.txt", "research-docs/VALIDATION_REGISTER.txt", "research-docs/METHODOLOGY_AND_ETHICS.txt", "research-docs/FIELD_VALIDATION_PROTOCOL.txt", "research-docs/SCIENTIFIC_REQUIREMENTS.txt", "research-docs/03_WACT_ALIGNMENT.txt", "research-docs/SCIENTIFIC_METHOD_REGISTER.txt", "research-docs/DATA_SOURCE_INVENTORY.txt", "research-docs/PHASE2_FEASIBILITY.txt"];
+const RELEASE = "public-73617eddf55d9933";
+const PUBLIC_SHELL = ["assets/data/olm_global_clusters.json", "assets/data/evidence.json", "assets/data/capabilities.json", "assets/data/project-observations.geojson", "assets/data/project-observations.csv", "help.txt", "research-docs/MODEL_REGISTRY.txt", "research-docs/VALIDATION_REGISTER.txt", "research-docs/METHODOLOGY_AND_ETHICS.txt", "research-docs/FIELD_VALIDATION_PROTOCOL.txt", "research-docs/SCIENTIFIC_REQUIREMENTS.txt", "research-docs/03_WACT_ALIGNMENT.txt", "research-docs/SCIENTIFIC_METHOD_REGISTER.txt", "research-docs/DATA_SOURCE_INVENTORY.txt", "research-docs/PHASE2_FEASIBILITY.txt", "research-docs/SANITATION_EVIDENCE_REVIEW.txt"];
 const CACHE_PREFIX = "cleansight:" + self.registration.scope + ":";
 const VERSION = CACHE_PREFIX + RELEASE;
 const SHELL = [
@@ -8,6 +8,7 @@ const SHELL = [
   "js/i18n.js", "js/detector.js", "js/deployment.js", "js/app.js", "js/citizen.js",
   "js/scan.js", "js/research.js", "js/dashboard.js",
   "js/live-earth.js", "js/learning.js", "js/analysis.js", "css/live-earth.css", "css/learning.css",
+  "js/scene.js", "css/scene.css",
   "assets/cleansight_icon_crop.png", "assets/icons/icon-192.png", "assets/icons/icon-512.png",
   ...PUBLIC_SHELL,
 ];
