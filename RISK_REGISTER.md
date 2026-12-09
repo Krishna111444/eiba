@@ -1,0 +1,13 @@
+# Risk register
+
+| Priority | Risk | Current control | Remaining gate |
+| --- | --- | --- | --- |
+| Critical | v1 test accuracy overstated through validation/test support mismatch | Re-evaluated frozen weights and corrected active web/API text | Correct all downstream historical citations with an erratum; independent field validation |
+| Critical | Wrong disposal advice from six-class detector or generic category mapping | First-release contract requires user confirmation and local-rule provenance | Build and test one-jurisdiction rule registry; explicit unknown response |
+| High | Unbounded image upload and malicious file content | 10 MiB and 20 MP limits; MIME/content verification | Reverse-proxy body cap, load and abuse testing |
+| High | Public webhook abuse or server-side request forgery | Operator key required; redirects disabled | Enforced outbound allowlist/network policy and DNS resolution controls |
+| High | Uncalibrated risk bands and synthetic social norms presented as real-world signals | Documented as invalid for citizen decision making | Remove from public UI and exports before release |
+| High | Public participation before consent and ethics review | No new behavioural collection added | Protocol, review, consent, retention/deletion and role access |
+| Medium | Offline scanning claim exceeds actual cached assets | Service worker comment corrected; `/index.html` served | Bundle/cache ONNX JS/WASM or explicitly label network requirement, then device test |
+| Medium | Image-level split may contain near duplicates or site overlap | Split disjointness verified | Perceptual and site-level leakage audit |
+| Medium | Evidence threshold and translation quality insufficient | Current claims scoped to research prototype | Test 0.35 threshold; native-speaker review |

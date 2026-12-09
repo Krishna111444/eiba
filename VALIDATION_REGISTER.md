@@ -1,0 +1,25 @@
+# Validation register
+
+Updated 2026-12-09. “Verified” means the stated check was actually run; it does not imply deployment readiness.
+
+| ID | Check and result | Status | Limit |
+| --- | --- | --- | --- |
+| V01 | Baseline suite in documented Conda environment: 98 passed, two Pillow deprecation warnings | Verified | Mostly unit/API checks, not field validity |
+| V02 | Raw TACO annotations and split: 1,500 images; 4,784 boxes; disjoint 1,050/225/225 image IDs; train/val/test annotations 3,215/823/746 | Verified | No perceptual duplicate or site leakage audit |
+| V03 | Original `experiments/taco_detection_metrics.json` states 823 test instances; every class support count matches validation, not test | Failed historical claim | Preserve the artifact; use V04 for the saved checkpoint's test result |
+| V04 | Saved v1 weights evaluated with Ultralytics 8.4.219, `split='test'`, `imgsz=640`, `batch=16`: 225 images, 746 instances; mAP50 0.1633848277; mAP50–95 0.1193936617; mean P 0.3467704898; mean R 0.2311521158 | Verified dataset-internal | No independent field-site validation; no confidence intervals for AP |
+| V05 | First corrected API/alerts batch: 24 focused tests passed; full suite: 103 passed, two Pillow deprecation warnings | Verified | Device workflow still required |
+| V06 | Evidence retrieval at deployed similarity threshold 0.35 | Open | Existing unrelated-query test uses 0.6 |
+| V07 | PWA install and offline scanning under FastAPI and static hosting | Partial | `/index.html` route fixed; external ONNX runtime/WASM not cached |
+| V08 | Four-language instructions reviewed by native speakers | Open | Current translations are machine-assisted |
+| V09 | Field accuracy by material and by site, including manual correction/abstention | Open | Current TACO result cannot establish citizen reliability |
+
+## Reproduction of V04
+
+The command was run from `D:\EIBA` with `D:\SAIDOCK\envs\eiba\python.exe` and the saved checkpoint; it performs evaluation only and does not retrain or replace the historical JSON:
+
+```powershell
+& 'D:\SAIDOCK\envs\eiba\python.exe' -c "from ultralytics import YOLO; r=YOLO('D:/EIBA/data/weights/taco_yolov8n.pt').val(data='D:/EIBA/data/processed/taco_yolo/data.yaml', split='test', imgsz=640, batch=16, plots=False, verbose=False); print(r.box.map50, r.box.map, r.box.mp, r.box.mr, r.nt_per_class.tolist())"
+```
+
+The output support vector was `[310, 51, 67, 23, 2, 293]` for plastic, paper, metal, glass, organic and other. The v1 weights SHA-256 is `c62237311d4146d4e5aa6666860336033583268d502f3a9`; split JSON SHA-256 is `2acdb5899f5df2d81c854fe43be369fc9593dbfda8350ef58a22a14a13d377f6`; data YAML SHA-256 is `e7e8dfd7f999ae1e64ffa2e96c5b154d155554cdd8668154470309687a6a1bdd`. The YAML points to `D:/EIBA/data/processed/taco_yolo`; that prepared data is outside this branch and must be archived with checksums for portable reproduction.
