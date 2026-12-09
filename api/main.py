@@ -22,7 +22,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from PIL import Image, UnidentifiedImageError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -86,6 +86,37 @@ def health() -> dict:
 @app.get("/api/languages")
 def languages() -> dict:
     return SUPPORTED_LANGUAGES
+
+
+@app.get("/api/v1/capabilities")
+def capabilities() -> dict:
+    return {
+        "api_version": "1",
+        "citizen": {"photo_processing": "on_device", "local_disposal_rules": False},
+        "research": {"evidence_library": True, "participant_collection": False},
+        "municipal": {"mode": "read_only_preview", "identity_and_roles": False,
+                      "authority_integration": False},
+    }
+
+
+class EnvironmentRequest(BaseModel):
+    lat: float = Field(ge=-90, le=90, allow_inf_nan=False)
+    lon: float = Field(ge=-180, le=180, allow_inf_nan=False)
+
+
+@app.post("/api/v1/environment")
+def environment(req: EnvironmentRequest) -> dict:
+    context = get_environmental_context(req.lat, req.lon)
+    return {
+        "rainfall_mm": context.rainfall_mm,
+        "nearest_drainage_m": context.nearest_drainage_m,
+        "source_notes": context.source_notes,
+        "limitations": [
+            "Rainfall is gridded NASA POWER context, not a measurement at this exact point.",
+            "Drainage distance is to a mapped way centre, not the nearest point on its geometry.",
+            "Missing source data remain null. These indicators do not establish health risk.",
+        ],
+    }
 
 
 @app.get("/api/model-info")
