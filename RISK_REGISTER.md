@@ -11,3 +11,9 @@
 | Medium | Offline scanning claim exceeds actual cached assets | Service worker comment corrected; `/index.html` served | Bundle/cache ONNX JS/WASM or explicitly label network requirement, then device test |
 | Medium | Image-level split may contain near duplicates or site overlap | Split disjointness verified | Perceptual and site-level leakage audit |
 | Medium | Evidence threshold and translation quality insufficient | Current claims scoped to research prototype | Test 0.35 threshold; native-speaker review |
+
+## Corrective batch controls
+
+The redesigned web surface no longer loads the exploratory risk map or synthetic norms. Legacy Streamlit/risk endpoints remain research artifacts. Manual material/condition selection, human correction and unknown local acceptance are implemented. The current municipal preview has no identity, authority or service-integration claim. Public sharing includes timestamp/coarse-coordinate disclosure; legacy pending shares require explicit renewed consent. Environmental non-finite/bool coordinates are rejected and public validation errors omit raw inputs. Source failures remain unavailable rather than becoming scores.
+
+The warm-cache shell/manual flow, keyboard/history and actual browser model/failure paths passed. Native-device testing, local-rule verification, screen-reader review, broad translation validation, institutional access controls, runtime supply-chain verification and public deployment controls remain release gates. External ONNX JavaScript/WASM is still a CDN dependency.

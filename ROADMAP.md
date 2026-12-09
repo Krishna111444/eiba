@@ -12,4 +12,4 @@ Progress is controlled by evidence gates, not release dates.
 | G5 — Institutional integration | Authorized aggregated municipal workflow | Named partner, role controls, data-sharing agreement and verified operational data |
 | G6 — Expansion | Native app or external API/plugin only where needed | Measured PWA/API limitation and a supported use case |
 
-The next implementation batch should complete G0 claims cleanup and the G1 local-rule data contract, then add the manual path. No synthetic outcome should be used as a public norm or evaluation result.
+The corrective development batch adds the manual item/condition path, optional on-device suggestions with correction, private practical-action tools and distinct research/municipal-preview views. Browser workflows and all four viewports were exercised; see `RUNTIME_VERIFICATION.md`. G1 remains open for a reviewed local jurisdiction, and G2 still requires physical-device, language and task-comprehension review before a citizen pilot. No synthetic outcome may be used as a public norm or evaluation result.

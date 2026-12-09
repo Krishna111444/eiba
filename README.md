@@ -1,5 +1,12 @@
 # CleanSight (formerly EIBA) - Environmental Intelligence to Behavioural Action
 
+**CleanSight 2.0 development review:** use `./start-local.ps1` in this checkout
+and open <http://127.0.0.1:8001/>. The original integration repository is
+`D:\EIBA`; active development is on `codex/cleansight-2-audit` in the linked
+Codex worktree. See [repository recovery](REPOSITORY_RECOVERY.md),
+[product audit](PRODUCT_DESIGN_AUDIT.md), and [runtime checks](RUNTIME_VERIFICATION.md).
+Opening `web/index.html` directly does not start the backend.
+
 **Live demo:** <https://eiba-waste.streamlit.app/> (free, no sign-up to view)
 
 Research-grade prototype for AI-assisted sustainable waste management and

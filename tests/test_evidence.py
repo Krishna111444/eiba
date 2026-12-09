@@ -41,7 +41,8 @@ def test_retriever_finds_relevant_evidence_for_plastic_drainage(retriever):
 
 
 def test_retriever_returns_empty_for_unrelated_query(retriever):
-    results = retriever.retrieve("quantum computing hardware architecture", similarity_threshold=0.6)
+    # Exercise the deployed default, not a stricter test-only threshold.
+    results = retriever.retrieve("quantum computing hardware architecture")
     assert results == []
 
 

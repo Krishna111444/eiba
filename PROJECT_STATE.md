@@ -2,7 +2,15 @@
 
 Updated 2026-12-09. This is the first audit and correction batch on branch `codex/cleansight-2-audit`, based on `1ce94cc`. The original working tree at `D:\EIBA` contains pre-existing manuscript edits and untracked experiments; none were reset or overwritten. The two manuscripts are historical reports, not independent verification of the current code.
 
-## Verified baseline
+## Corrective redesign batch
+
+The running review application is <http://127.0.0.1:8001/>. Start it from this checkout with `./start-local.ps1`. `REPOSITORY_RECOVERY.md` identifies the original repository, dirty artifacts, shared Git metadata and approval-gated integration/publishing path. No merge or push was performed.
+
+The web application now has distinct Citizen, Research and Municipal navigation and working hash routes. Citizen supports manual item/condition guidance, optional on-device photo suggestions and human correction, local report drafts, a voluntary unscored barrier helper, and a consented device-local action checklist with deletion. National four-stream guidance links to the official 2026 rules; local service acceptance remains explicitly unverified. Research has searchable source records, independent environmental values, real observation exports and a source-attributed snapshot map. Municipal is an explicitly public read-only preview with no claimed authorization or partner service feed.
+
+The final Python suite passes 108 tests (two existing Pillow warnings). Chrome rendering covered 16 route/viewport combinations at all four requested sizes with no horizontal overflow, page errors or failed requests. Actual browser ONNX inference, a nonempty TACO result and manual correction, controlled camera capture/denial, private activity lifecycle, report drafting, source lookup, keyboard/history, warm-cache offline manual use and deliberate network failures were exercised. Physical device, native-speaker and full assistive-technology validation remain open. Full evidence and before/after screenshot locations are in `RUNTIME_VERIFICATION.md`.
+
+## Verified baseline at audit start
 
 - The repository has one Python scientific package, a FastAPI service, a static web/PWA shell, and a Streamlit research interface. The web frontend already runs ONNX inference in the browser, but it has no manual identification or jurisdiction-specific disposal flow.
 - The documented `D:\SAIDOCK\envs\eiba` environment passed 98 tests before this batch. The focused API and alerts suite passed 24 tests; the full suite passed 103 tests after the first code corrections (two Pillow deprecation warnings).
@@ -17,10 +25,10 @@ The API now limits image uploads to 10 MiB/20 million pixels and verifies JPEG, 
 
 ## Open release gates
 
-1. Manual-first item and condition selection, human correction, and source-dated local disposal instructions with an explicit unknown state.
-2. Eliminate public-facing synthetic social comparison and uncalibrated risk bands; show source-labelled measurements separately.
-3. Verify PWA install and offline behavior on actual devices. ONNX JavaScript/WASM still load from a CDN, so offline inference is not established.
-4. Site-held-out detector validation, retrieval tests at the deployed 0.35 threshold, native review of translations, and provenance review of disposal rules.
+1. Review one jurisdiction's item-level rules and collection services; the implemented national/manual guide cannot establish local acceptance.
+2. Keep synthetic social comparison and uncalibrated risk bands out of the redesigned citizen/research web workflows. The legacy Streamlit research interface and risk API retain historical experimental functionality.
+3. Verify installation and offline behavior on physical devices. The warm-cache manual shell is tested; ONNX JavaScript/WASM still load from a CDN, so offline inference is not established.
+4. Site-held-out detector validation, broad adjudicated retrieval tests, native review of translations, and provenance review of disposal rules. The unrelated-query regression now exercises the deployed 0.35 threshold.
 5. Authentication, egress controls, infrastructure rate limits, deployment configuration, privacy review and ethics approval before public data collection or institutional use.
 
 No real behavioural outcome, municipal partnership, or independent field deployment has been demonstrated.

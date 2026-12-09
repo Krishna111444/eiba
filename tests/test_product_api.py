@@ -12,6 +12,14 @@ def test_capabilities_distinguish_preview_from_authorized_service():
     assert body['research']['participant_collection'] is False
 
 
+def test_research_documents_use_current_checkout_and_allowlist():
+    response = client.get('/research-docs/MODEL_REGISTRY.md')
+    assert response.status_code == 200
+    assert '0.1634' in response.text
+    assert client.get('/research-docs/03_WACT_ALIGNMENT.md').status_code == 200
+    assert client.get('/research-docs/.env').status_code == 404
+
+
 def test_environment_keeps_missing_values_and_source_notes(monkeypatch):
     monkeypatch.setattr('api.main.get_environmental_context', lambda lat, lon:
         EnvironmentalContext(rainfall_mm=4.2, source_notes={'rainfall_mm': 'test source',

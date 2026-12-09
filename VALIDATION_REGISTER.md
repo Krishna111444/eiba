@@ -9,11 +9,14 @@ Updated 2026-12-09. “Verified” means the stated check was actually run; it d
 | V03 | Original `experiments/taco_detection_metrics.json` states 823 test instances; every class support count matches validation, not test | Failed historical claim | Preserve the artifact; use V04 for the saved checkpoint's test result |
 | V04 | Saved v1 weights evaluated with Ultralytics 8.4.219, `split='test'`, `imgsz=640`, `batch=16`: 225 images, 746 instances; mAP50 0.1633848277; mAP50–95 0.1193936617; mean P 0.3467704898; mean R 0.2311521158 | Verified dataset-internal | No independent field-site validation; no confidence intervals for AP |
 | V05 | First corrected API/alerts batch: 24 focused tests passed; full suite: 103 passed, two Pillow deprecation warnings | Verified | Device workflow still required |
-| V06 | Evidence retrieval at deployed similarity threshold 0.35 | Open | Existing unrelated-query test uses 0.6 |
-| V07 | PWA install and offline scanning under FastAPI and static hosting | Partial | `/index.html` route fixed; external ONNX runtime/WASM not cached |
+| V06 | Related drainage and unrelated computing query tested at deployed 0.35; regression changed to use default | Focused check passed | Two queries cannot establish overall retrieval relevance |
+| V07 | PWA shell and manual guidance reload with browser offline after service worker setup | Browser verified, device gate open | Offline inference is not promised; external ONNX runtime/WASM not cached |
 | V08 | Four-language instructions reviewed by native speakers | Open | Current translations are machine-assisted |
 | V09 | Field accuracy by material and by site, including manual correction/abstention | Open | Current TACO result cannot establish citizen reliability |
 | V10 | Direct text inspection of both DOCX manuscripts: both cite 0.192 as test mAP50; the original paper states 823 test instances; LNCS reports 34 tests and labels its norm comparison synthetic | Verified manuscript discrepancy | Original DOCX files were preserved; formal errata remain open |
+| V11 | Corrective batch full Python regression: 108 passed, two Pillow deprecation warnings | Verified | Does not establish scientific field validity |
+| V12 | Actual Chrome screenshots: sort/evidence/environment/municipal at 390×844, 768×1024, 1366×768, 1920×1080 | 16 combinations passed without page overflow, JS errors or failed requests | Browser viewports, not physical devices |
+| V13 | Real browser ONNX controlled empty and TACO nonempty inference, manual correction, camera mock/denial, local report/action workflows, live environment, snapshot map, keyboard/history and offline/failure paths | Passed | See `RUNTIME_VERIFICATION.md`; controlled camera does not verify real phone hardware |
 
 ## Reproduction of V04
 

@@ -110,6 +110,17 @@ def capabilities() -> dict:
     }
 
 
+@app.get("/research-docs/{document_name}")
+def research_document(document_name: str):
+    allowed = {"MODEL_REGISTRY.md", "VALIDATION_REGISTER.md", "METHODOLOGY_AND_ETHICS.md",
+               "FIELD_VALIDATION_PROTOCOL.md", "SCIENTIFIC_REQUIREMENTS.md", "03_WACT_ALIGNMENT.md"}
+    if document_name not in allowed:
+        raise HTTPException(status_code=404, detail="Research document not found")
+    relative = Path("strategy") / document_name if document_name == "03_WACT_ALIGNMENT.md" else Path(document_name)
+    path = Path(__file__).resolve().parent.parent / relative
+    return FileResponse(path, media_type="text/plain; charset=utf-8")
+
+
 class EnvironmentRequest(BaseModel):
     lat: float = Field(ge=-90, le=90, allow_inf_nan=False, strict=True)
     lon: float = Field(ge=-180, le=180, allow_inf_nan=False, strict=True)

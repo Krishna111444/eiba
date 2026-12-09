@@ -35,15 +35,15 @@ DATA_DICTIONARY = {
     "created_at_utc": "ISO 8601 timestamp (UTC) of when the scan was recorded.",
     "lat": "Latitude, rounded to 3 decimal degrees (~111 m) before storage, by design.",
     "lon": "Longitude, rounded the same way.",
-    "litter_coverage_ratio": "Percentage of the photographed frame's area covered by detected waste (0-100).",
+    "litter_coverage_ratio": "Summed detection bounding-box area / image area x 100; overlaps double-counted. Not physical waste density, volume or mass.",
     "item_count": "Number of individual waste items detected in the photo.",
     "category_counts": "JSON object mapping a waste category (e.g. 'plastic', 'organic') to its detected item count in this scan.",
-    "rainfall_mm": "Recent rainfall at this location in millimetres (NASA POWER), if available at scan time.",
-    "nearest_drainage_m": "Distance in metres to the nearest mapped drainage feature, if available at scan time.",
+    "rainfall_mm": "Mean daily rainfall over available NASA POWER records in the requested period, mm/day; gridded context, if available at scan time.",
+    "nearest_drainage_m": "Distance in metres to a mapped drainage way centre, not the nearest geometry point, if available at scan time.",
     "language": "UI language the scan was recorded in (ISO 639-1 code), if supplied.",
     "source": (
-        "Provenance: 'app' = recorded by the project's own interfaces with the photo "
-        "verified in-process; 'web_unverified' = submitted through the public metrics-only "
+        "Provenance: 'app' = recorded by the project's own photo-processing interfaces; "
+        "not independently field-verified. 'web_unverified' = submitted through the public metrics-only "
         "API, where the server never saw the photo. Filter on this field per your "
         "integrity requirements; dashboards quarantine 'web_unverified' by default."
     ),
