@@ -35,12 +35,13 @@ from cleansight.explain.engine import generate_explanation
 from cleansight.explain.recommendations import get_recommendations
 from cleansight.i18n.translations import SUPPORTED_LANGUAGES
 from cleansight.indicators.litter_indicators import compute_litter_indicators
-from cleansight.pathways.risk_index import compute_vector_breeding_risk_factor
 from cleansight.storage.export import scans_to_csv, scans_to_geojson
 from cleansight.storage.scans import get_located_scans
 from cleansight.vision.detector import WasteDetector
 
 app = FastAPI(title="CleanSight API")
+from api.analysis import router as analysis_router
+app.include_router(analysis_router)
 MAX_SCAN_BYTES = 10 * 1024 * 1024
 MAX_SCAN_PIXELS = 20_000_000
 ALLOWED_IMAGE_TYPES = {"image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
@@ -105,6 +106,9 @@ def capabilities() -> dict:
         "api_version": "1",
         "citizen": {"photo_processing": "on_device", "local_disposal_rules": False},
         "research": {"evidence_library": True, "participant_collection": False},
+        "phase2": {"private_observations": "browser_only", "learning": "qualitative_english",
+                   "gameplay_collection": False, "reviewed_spatial_dataset": False,
+                   "public_composite_risk_index": "retired"},
         "municipal": {"mode": "read_only_preview", "identity_and_roles": False,
                       "authority_integration": False},
     }
@@ -113,7 +117,8 @@ def capabilities() -> dict:
 @app.get("/research-docs/{document_name}")
 def research_document(document_name: str):
     allowed = {"MODEL_REGISTRY.md", "VALIDATION_REGISTER.md", "METHODOLOGY_AND_ETHICS.md",
-               "FIELD_VALIDATION_PROTOCOL.md", "SCIENTIFIC_REQUIREMENTS.md", "03_WACT_ALIGNMENT.md"}
+               "FIELD_VALIDATION_PROTOCOL.md", "SCIENTIFIC_REQUIREMENTS.md", "03_WACT_ALIGNMENT.md",
+               "SCIENTIFIC_METHOD_REGISTER.md", "DATA_SOURCE_INVENTORY.md", "PHASE2_FEASIBILITY.md"}
     if document_name not in allowed:
         raise HTTPException(status_code=404, detail="Research document not found")
     relative = Path("strategy") / document_name if document_name == "03_WACT_ALIGNMENT.md" else Path(document_name)
@@ -482,29 +487,8 @@ class RiskIndexRequest(BaseModel):
 
 
 @app.post("/api/risk-index")
-def risk_index(req: RiskIndexRequest) -> list[dict]:
-    results = []
-    for loc in req.locations:
-        context = get_environmental_context(loc["lat"], loc["lon"])
-        risk = compute_vector_breeding_risk_factor(
-            rainfall_mm=context.rainfall_mm,
-            nearest_drainage_m=context.nearest_drainage_m,
-            litter_coverage_ratio_pct=None,
-        )
-        results.append(
-            {
-                "name": loc["name"],
-                "lat": loc["lat"],
-                "lon": loc["lon"],
-                "rainfall_mm": context.rainfall_mm,
-                "nearest_drainage_m": context.nearest_drainage_m,
-                "components_available": risk.components_available,
-                "composite_score_0_to_100": risk.composite_score_0_to_100,
-                "band": risk.band,
-                "disclaimer": risk.disclaimer,
-            }
-        )
-    return results
+def risk_index(req: RiskIndexRequest):
+    raise HTTPException(410, "The uncalibrated composite risk index has been retired from the public API. Use /api/v1/environment for separate source-labelled indicators.")
 
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"

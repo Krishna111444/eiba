@@ -64,6 +64,12 @@ from cleansight.storage.scans import (
 from cleansight.vision.detector import WasteDetector
 from cleansight.vision.visualize import CATEGORY_COLORS, draw_detection_boxes
 
+# This historical interface contains synthetic comparisons and an uncalibrated
+# index. Deliberate experimental launch is required before any sync or display.
+if os.getenv("CLEANSIGHT_ENABLE_LEGACY_RESEARCH") != "1":
+    st.info("This historical research interface is restricted because it contains unvalidated indices and synthetic examples. Use the current FastAPI application for public workflows. For deliberate local research review, set CLEANSIGHT_ENABLE_LEGACY_RESEARCH=1 before launch.")
+    st.stop()
+
 LOGO_DIR = Path(__file__).resolve().parent.parent / "logo"
 ICON_PATH = LOGO_DIR / "cleansight_icon_crop.png"  # tightly cropped mark, transparent background
 

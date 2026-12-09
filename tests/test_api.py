@@ -141,16 +141,16 @@ def test_monitor_endpoints_require_operator_key(monkeypatch):
     ).status_code == 200
 
 
-def test_risk_index_endpoint_shape():
+def test_risk_index_endpoint_is_retired_without_provider_calls(monkeypatch):
+    def unexpected(*args):
+        raise AssertionError("retired endpoint must not call environmental services")
+    monkeypatch.setattr("api.main.get_environmental_context", unexpected)
     r = client.post(
         "/api/risk-index",
         json={"locations": [{"name": "Test", "lat": 14.1646, "lon": 77.8107}]},
     )
-    assert r.status_code == 200
-    body = r.json()
-    assert len(body) == 1
-    assert "disclaimer" in body[0]
-    assert "not a measurement of disease" in body[0]["disclaimer"].lower()
+    assert r.status_code == 410
+    assert "retired" in r.json()["detail"]
 
 
 def test_record_scan_rejects_impossible_values():
