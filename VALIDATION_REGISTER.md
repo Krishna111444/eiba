@@ -13,6 +13,7 @@ Updated 2026-12-09. “Verified” means the stated check was actually run; it d
 | V07 | PWA install and offline scanning under FastAPI and static hosting | Partial | `/index.html` route fixed; external ONNX runtime/WASM not cached |
 | V08 | Four-language instructions reviewed by native speakers | Open | Current translations are machine-assisted |
 | V09 | Field accuracy by material and by site, including manual correction/abstention | Open | Current TACO result cannot establish citizen reliability |
+| V10 | Direct text inspection of both DOCX manuscripts: both cite 0.192 as test mAP50; the original paper states 823 test instances; LNCS reports 34 tests and labels its norm comparison synthetic | Verified manuscript discrepancy | Original DOCX files were preserved; formal errata remain open |
 
 ## Reproduction of V04
 

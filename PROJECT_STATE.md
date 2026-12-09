@@ -9,6 +9,7 @@ Updated 2026-12-09. This is the first audit and correction batch on branch `code
 - The TACO split has 1,050 training, 225 validation and 225 test images. The validation set has 823 annotations; the test set has 746. The original v1 metrics JSON labels its 823 support as test, so its 0.192 mAP50 is not a valid test-set claim.
 - A frozen-weight re-evaluation on the recorded test split measured v1 mAP50 **0.1633848277**, mAP50–95 **0.1193936617**, mean precision **0.3467704898**, and mean recall **0.2311521158**. This is dataset-internal evaluation, not field validity. See [VALIDATION_REGISTER.md](VALIDATION_REGISTER.md).
 - The v2 report says test mAP50 0.139. Its support appears consistent with the test split, but a fully matched independent comparison and an external-site evaluation remain open.
+- Both manuscript files were inspected directly. Both repeat the 0.192 figure as test performance; the original paper explicitly states 823 test instances, and the LNCS manuscript still says 34 tests. Those statements describe the historical research record and need a manuscript erratum before further submission. The LNCS manuscript also explicitly labels its social comparison as synthetic.
 
 ## First correction batch
 
