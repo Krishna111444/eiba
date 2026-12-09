@@ -4,8 +4,8 @@
 
 ## 1. Why this exists
 
-CleanSight's only currently measured accuracy figures (mAP50 0.192, and
-the per-category numbers in `experiments/taco_detection_metrics.json`) come
+CleanSight's corrected dataset-internal result (test mAP50 0.163; see
+`VALIDATION_REGISTER.md`) comes
 from a held-out split of the **same dataset** (TACO) the detector trained
 on. That number tells you how the model generalizes within TACO's own
 photo style, geography, and labeling conventions - it does **not** tell

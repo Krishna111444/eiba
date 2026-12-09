@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
 from cleansight.alerts.engine import AreaAlert, evaluate_alerts, filter_alerts_to_bbox
-from cleansight.alerts.notify import build_payload
+from cleansight.alerts.notify import build_payload, deliver
 from cleansight.alerts.subscriptions import (
     Subscription,
     create_subscription,
@@ -108,3 +108,24 @@ def test_payload_carries_measured_facts_and_the_honesty_note():
     assert payload["alerts"][0]["mean_litter_coverage_pct"] == 7.25
     assert "not clean" in payload["note"]
     assert "risk" in payload["note"]
+
+
+def test_webhook_delivery_does_not_follow_redirect(monkeypatch):
+    import cleansight.alerts.notify as notify
+
+    sub = Subscription(
+        id=1, created_at_utc=NOW.isoformat(), name="Test",
+        webhook_url="https://example.org/hook", lat_min=14.0, lat_max=14.5,
+        lon_min=77.5, lon_max=78.0, lcr_threshold=5.0, min_scans=3,
+    )
+    monkeypatch.setattr(notify, "validate_webhook_url", lambda _: None)
+    observed = {}
+
+    def fake_post(*args, **kwargs):
+        observed.update(kwargs)
+        return type("Response", (), {"ok": False, "status_code": 302})()
+
+    monkeypatch.setattr(notify.requests, "post", fake_post)
+    result = deliver(sub, [AreaAlert("threshold", 14.16, 77.81, 7.25, 4, 30)])
+    assert observed["allow_redirects"] is False
+    assert result["delivered"] is False

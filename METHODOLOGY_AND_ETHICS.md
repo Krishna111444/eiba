@@ -37,19 +37,21 @@ mistaken for this and are documented precisely here:
 ## 2. Model validation status
 
 The detector is a YOLOv8n model fine-tuned on the TACO litter-detection
-dataset. Its only measured accuracy is test-set mAP50 0.192 (v1) from one
-80-epoch training run on roughly 1,500 images; a second attempt with a
-larger backbone and longer schedule (v2) scored lower (mAP50 0.139), a
-finding attributed to dataset size rather than model capacity
-(`experiments/v2_regression_diagnosis.md`). A third line of attempts
+dataset. The original v1 metrics artifact reported mAP50 0.192 on 823
+instances labelled as test, but those support counts match validation.
+A 2026-12-09 re-evaluation of the saved v1 weights on the actual 225-image,
+746-instance test split measured mAP50 0.163 (`VALIDATION_REGISTER.md`).
+The second attempt with a larger backbone and longer schedule (v2) has a
+stored test mAP50 of 0.139. Because architecture and schedule changed
+together, the difference cannot isolate the cause. A third line of attempts
 (v3-v5, 2026-12) merged the 13,064-image pLitterStreet street-camera
 dataset into training; none beat the baseline on the TACO test split
 (best 0.125), a negative result attributed to camera-domain mismatch and
 reported in full in `experiments/merged_training_summary.md` rather than
 discarded. Per-category accuracy tracks
-training-data volume closely: plastic (1,374 annotations) reaches mAP50
-0.34, while organic (3 annotations) and glass (216 annotations) score near
-zero. This means the detector is weakest exactly where the documented
+training-data volume, but the historical per-class v1 metrics require
+re-evaluation on the test split. Organic has only two test annotations.
+This means the detector is weakest exactly where the documented
 pathogen/disease associations above are most severe - a gap stated plainly
 rather than smoothed over, because it determines where new labeled data
 would help most.

@@ -208,7 +208,7 @@ function renderResult(bitmap, detections, indicators, ms) {
     detections.length === 0
       ? "No objects detected above the confidence threshold."
       : `${detections.length} object${detections.length === 1 ? "" : "s"} detected in ${ms} ms, on this device. ` +
-        "YOLOv8n fine-tuned on TACO (reference test-set mAP50 0.192, a modest first result we report as it is).";
+        "YOLOv8n fine-tuned on TACO (saved weights re-evaluated on the recorded test split: mAP50 0.163; not field-validated).";
 
   // stats
   $("statGrid").innerHTML = `

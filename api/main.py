@@ -10,6 +10,8 @@ or reimplementing any of that logic.
 Run with: uvicorn api.main:app --reload --port 8000
 """
 
+import os
+import secrets
 import sys
 import uuid
 from dataclasses import asdict
@@ -21,6 +23,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from PIL import Image, UnidentifiedImageError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -37,6 +40,9 @@ from cleansight.storage.scans import get_located_scans
 from cleansight.vision.detector import WasteDetector
 
 app = FastAPI(title="CleanSight API")
+MAX_SCAN_BYTES = 10 * 1024 * 1024
+MAX_SCAN_PIXELS = 20_000_000
+ALLOWED_IMAGE_TYPES = {"image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
 
 # Local-first prototype: the frontend is served from the same host in
 # normal use, but CORS is opened for local development where the frontend
@@ -89,8 +95,9 @@ def model_info() -> dict:
     return {
         "detector": config.get("detector", {}),
         "note": (
-            "YOLOv8n fine-tuned on TACO. Test-set mAP50 0.192 -- a first, modest result from "
-            "one 80-epoch run on a small dataset, not a tuned or production-ready model. This "
+            "YOLOv8n fine-tuned on TACO. A 2026-12-09 audit of the saved weights on the "
+            "recorded 225-image test split measured mAP50 0.163. The original 0.192 report "
+            "used validation support counts and must not be cited as a test result. This "
             "is a research prototype, not a validated waste-detection or health-risk tool."
         ),
     }
@@ -224,10 +231,25 @@ class SubscriptionRequest(BaseModel):
     min_scans: int = 3
 
 
+def _require_monitor_admin(request: Request) -> None:
+    """Keep webhook registration and delivery unavailable without an operator key.
+
+    A reverse proxy, network egress policy, and stronger identity management are
+    still required before this prototype monitoring service is deployed.
+    """
+    configured_key = os.getenv("CLEANSIGHT_MONITOR_ADMIN_KEY")
+    if not configured_key:
+        raise HTTPException(status_code=503, detail="Monitoring is not configured")
+    supplied_key = request.headers.get("X-CleanSight-Admin-Key", "")
+    if not secrets.compare_digest(supplied_key, configured_key):
+        raise HTTPException(status_code=403, detail="Monitoring access denied")
+
+
 @app.post("/api/monitor/subscriptions")
 def create_monitor_subscription(req: SubscriptionRequest, request: Request) -> dict:
     from cleansight.alerts.subscriptions import create_subscription, validate_webhook_url
 
+    _require_monitor_admin(request)
     client_ip = request.client.host if request.client else "unknown"
     if _rate_limited(client_ip):
         raise HTTPException(status_code=429, detail="Too many requests; try again later.")
@@ -254,9 +276,10 @@ def create_monitor_subscription(req: SubscriptionRequest, request: Request) -> d
 
 
 @app.get("/api/monitor/subscriptions")
-def get_monitor_subscriptions() -> list[dict]:
+def get_monitor_subscriptions(request: Request) -> list[dict]:
     from cleansight.alerts.subscriptions import list_subscriptions
 
+    _require_monitor_admin(request)
     return [
         {
             "id": s.id,
@@ -271,7 +294,7 @@ def get_monitor_subscriptions() -> list[dict]:
 
 
 @app.post("/api/monitor/run")
-def run_monitoring() -> dict:
+def run_monitoring(request: Request) -> dict:
     """One monitoring evaluation: computes area alarms from verified
     observations and delivers each subscriber's matching alarms to their
     webhook. Schedule this (cron / Task Scheduler) on a deployment; it is
@@ -280,6 +303,7 @@ def run_monitoring() -> dict:
     from cleansight.alerts.notify import deliver
     from cleansight.alerts.subscriptions import list_subscriptions
 
+    _require_monitor_admin(request)
     scans = get_located_scans()
     deliveries = []
     total_alerts = 0
@@ -310,12 +334,28 @@ async def scan(
 ):
     if lang not in SUPPORTED_LANGUAGES:
         raise HTTPException(status_code=400, detail=f"Unsupported language: {lang}")
+    if image.content_type not in ALLOWED_IMAGE_TYPES:
+        raise HTTPException(status_code=415, detail="Upload a JPEG, PNG, or WebP image")
 
     tmp_path = Path("data") / "processed" / f"_scan_{uuid.uuid4().hex}.jpg"
     tmp_path.parent.mkdir(parents=True, exist_ok=True)
     try:
-        contents = await image.read()
-        tmp_path.write_bytes(contents)
+        total_bytes = 0
+        with tmp_path.open("wb") as output:
+            while chunk := await image.read(1024 * 1024):
+                total_bytes += len(chunk)
+                if total_bytes > MAX_SCAN_BYTES:
+                    raise HTTPException(status_code=413, detail="Image exceeds 10 MiB limit")
+                output.write(chunk)
+        try:
+            with Image.open(tmp_path) as uploaded:
+                if uploaded.format != ALLOWED_IMAGE_TYPES[image.content_type]:
+                    raise HTTPException(status_code=415, detail="Image content does not match its type")
+                if uploaded.width * uploaded.height > MAX_SCAN_PIXELS:
+                    raise HTTPException(status_code=413, detail="Image dimensions exceed limit")
+                uploaded.verify()
+        except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+            raise HTTPException(status_code=415, detail="Invalid image") from None
 
         detector = get_detector()
         result = detector.detect(tmp_path)
@@ -410,6 +450,10 @@ if WEB_DIR.exists():
 
     @app.get("/")
     def index():
+        return FileResponse(str(WEB_DIR / "index.html"))
+
+    @app.get("/index.html")
+    def index_html():
         return FileResponse(str(WEB_DIR / "index.html"))
 
     @app.get("/manifest.json")

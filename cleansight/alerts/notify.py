@@ -55,6 +55,7 @@ def deliver(subscription: Subscription, alerts: list[AreaAlert]) -> dict:
             subscription.webhook_url,
             json=build_payload(subscription, alerts),
             timeout=DELIVERY_TIMEOUT_S,
+            allow_redirects=False,
         )
         return {
             "subscription_id": subscription.id,

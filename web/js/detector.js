@@ -2,7 +2,7 @@
    research pipeline uses, exported to ONNX and run here with
    onnxruntime-web (WASM). The photo never leaves this browser.
 
-   Honest-accuracy note: the reference evaluation (test-set mAP50 0.192,
+   Honest-accuracy note: the saved weights' corrected evaluation (test-set mAP50 0.163,
    per-category breakdown) was measured on the Python pipeline. Browser
    preprocessing (canvas resampling) can shift individual confidences by a
    few points relative to that reference; thresholds are identical and

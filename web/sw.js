@@ -1,9 +1,11 @@
-/* CleanSight service worker: makes the installed app work offline.
+/* CleanSight service worker: caches the app shell and detection model.
+   Offline inference also needs the external ONNX runtime and WASM assets,
+   which are not cached here; the app must not promise offline scanning yet.
    Cache-first for the app shell and the detection model (the model file
    is versioned by cache name, so bumping VERSION refreshes everything).
    Network requests that fail fall back to cache where one exists. */
 
-const VERSION = "cleansight-v3";
+const VERSION = "cleansight-v4";
 const CORE = [
   ".",
   "index.html",

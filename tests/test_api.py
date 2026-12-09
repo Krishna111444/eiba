@@ -31,6 +31,13 @@ def test_model_info():
     body = r.json()
     assert "detector" in body
     assert "research prototype" in body["note"].lower()
+    assert "0.163" in body["note"]
+
+
+def test_index_html_is_available_for_service_worker_precache():
+    r = client.get("/index.html")
+    assert r.status_code == 200
+    assert "CleanSight" in r.text
 
 
 def test_evidence_has_entries():
@@ -98,6 +105,40 @@ def test_scan_rejects_unsupported_language():
         data={"lang": "fr"},
     )
     assert r.status_code == 400
+
+
+def test_scan_rejects_non_image_and_oversized_uploads():
+    non_image = client.post(
+        "/api/scan", files={"image": ("note.txt", b"hello", "text/plain")}
+    )
+    assert non_image.status_code == 415
+    oversized = client.post(
+        "/api/scan",
+        files={"image": ("large.jpg", b"x" * (10 * 1024 * 1024 + 1), "image/jpeg")},
+    )
+    assert oversized.status_code == 413
+
+
+def test_scan_rejects_forged_image_type():
+    forged = client.post(
+        "/api/scan", files={"image": ("fake.jpg", b"not a jpeg", "image/jpeg")}
+    )
+    assert forged.status_code == 415
+
+
+def test_monitor_endpoints_require_operator_key(monkeypatch):
+    monkeypatch.delenv("CLEANSIGHT_MONITOR_ADMIN_KEY", raising=False)
+    assert client.get("/api/monitor/subscriptions").status_code == 503
+    assert client.post("/api/monitor/run").status_code == 503
+    monkeypatch.setenv("CLEANSIGHT_MONITOR_ADMIN_KEY", "test-only-secret")
+    assert client.get("/api/monitor/subscriptions").status_code == 403
+    assert client.post(
+        "/api/monitor/run", headers={"X-CleanSight-Admin-Key": "wrong"}
+    ).status_code == 403
+    assert client.get(
+        "/api/monitor/subscriptions",
+        headers={"X-CleanSight-Admin-Key": "test-only-secret"},
+    ).status_code == 200
 
 
 def test_risk_index_endpoint_shape():
