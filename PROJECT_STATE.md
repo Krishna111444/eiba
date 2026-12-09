@@ -1,5 +1,9 @@
 # CleanSight 2.0 project state
 
+## Phase II delivery — 9 December 2026
+
+The local review app now includes `#live-earth`, `#health`, `#ecoquest` and research `#analysis`. See `PHASE2_IMPLEMENTATION.md` for delivered workflows, actual checks, remaining gates and artifact paths; `PHASE2_FEASIBILITY.md`, `SCIENTIFIC_METHOD_REGISTER.md` and `DATA_SOURCE_INVENTORY.md` contain the independent assessment and methods/source contracts. Python regression: 130 passed; four new routes passed 16 screen-size combinations. Complete draft lifecycle, all learning/game states and real measurement APIs were exercised. The legacy risk API is retired (410), and historical Streamlit content requires `CLEANSIGHT_ENABLE_LEGACY_RESEARCH=1` for a deliberate local research launch. No new public observation or participant collection was enabled, no real outcomes were fabricated, and no merge or deployment occurred.
+
 Updated 2026-12-09. This is the first audit and correction batch on branch `codex/cleansight-2-audit`, based on `1ce94cc`. The original working tree at `D:\EIBA` contains pre-existing manuscript edits and untracked experiments; none were reset or overwritten. The two manuscripts are historical reports, not independent verification of the current code.
 
 ## Corrective redesign batch
@@ -26,7 +30,7 @@ The API now limits image uploads to 10 MiB/20 million pixels and verifies JPEG, 
 ## Open release gates
 
 1. Review one jurisdiction's item-level rules and collection services; the implemented national/manual guide cannot establish local acceptance.
-2. Keep synthetic social comparison and uncalibrated risk bands out of the redesigned citizen/research web workflows. The legacy Streamlit research interface and risk API retain historical experimental functionality.
+2. Keep synthetic social comparison and uncalibrated risk bands out of public workflows. The legacy Streamlit entry is now gated behind an explicit experimental launch; the risk API returns 410.
 3. Verify installation and offline behavior on physical devices. The warm-cache manual shell is tested; ONNX JavaScript/WASM still load from a CDN, so offline inference is not established.
 4. Site-held-out detector validation, broad adjudicated retrieval tests, native review of translations, and provenance review of disposal rules. The unrelated-query regression now exercises the deployed 0.35 threshold.
 5. Authentication, egress controls, infrastructure rate limits, deployment configuration, privacy review and ethics approval before public data collection or institutional use.

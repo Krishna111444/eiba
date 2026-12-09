@@ -83,4 +83,3 @@
   .earth-atlas-grid, .earth-inspector { grid-template-columns: minmax(0, 1fr); }
   #panel-live-earth .page-head { display: grid; justify-items: start; gap: .7rem; }
 }
-

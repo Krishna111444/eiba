@@ -7,6 +7,16 @@ Codex worktree. See [repository recovery](REPOSITORY_RECOVERY.md),
 [product audit](PRODUCT_DESIGN_AUDIT.md), and [runtime checks](RUNTIME_VERIFICATION.md).
 Opening `web/index.html` directly does not start the backend.
 
+**Phase II:** open `#live-earth` for source-labelled maps and private observations,
+`#health` for interactive pathways, `#ecoquest` for educational practice, or
+research `#analysis` for audited measurement calculations. See
+[implementation and verification](PHASE2_IMPLEMENTATION.md),
+[feasibility](PHASE2_FEASIBILITY.md) and [source inventory](DATA_SOURCE_INVENTORY.md).
+The current Python suite passes 130 tests. After editing a feature HTML partial,
+run `python scripts/sync_web_fragments.py` to regenerate its managed shell block.
+The historical Streamlit interface now requires the deliberate local setting
+`CLEANSIGHT_ENABLE_LEGACY_RESEARCH=1`; the uncalibrated risk-index API returns 410.
+
 **Live demo:** <https://eiba-waste.streamlit.app/> (free, no sign-up to view)
 
 Research-grade prototype for AI-assisted sustainable waste management and
@@ -87,7 +97,7 @@ data/
   evidence_library/       Curated sources + PROVENANCE.md
   weights/                Cached model weights
 experiments/              Demo run reports + validation logs (generated)
-tests/                    Unit and API tests (103 passing in the 2026-12-09 audit branch)
+tests/                    Unit and API tests (130 passing in the 2026-12-09 Phase II branch)
 scripts/                  env_check, run_demo, run_validation, generate_demo_image
 configs/                  Model config (YAML)
 ```

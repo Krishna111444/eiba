@@ -1,5 +1,14 @@
 # Decision log
 
+## Phase II decisions — 9 December 2026
+
+- Build complete source-aware map exploration, private observation lifecycle and initial learning games on the existing stack. Retain Leaflet for this bounded snapshot instead of adding MapLibre/deck.gl without vector layers or scale evidence.
+- Implement field equations in Python and a bounded DBSCAN core, independently checked against reference implementations. Withhold public statistical clustering because the available coordinates lack suitable raw precision/review/effort metadata.
+- Use independently reviewed source-attributed qualitative mechanisms, not calibrated biological predictions. Keep practice session answers local and do not start behavioural research.
+- Use consented private drafts and self-reported follow-up rather than enabling unapproved public intake or implying municipal verification.
+- Retire the uncalibrated public risk API and gate the whole historical Streamlit entry before any automatic syncing or synthetic display.
+- Normalize route fragments in service-worker static matching after actual offline bookmark reload failures; tests now cover the corrected paths.
+
 | Date | Decision | Evidence and consequence |
 | --- | --- | --- |
 | 2026-12-09 | Use an isolated worktree and preserve the original repository's dirty state | Historical manuscripts and untracked experiments are user work; audit corrections are additive |

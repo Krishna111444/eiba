@@ -1,5 +1,7 @@
 # CleanSight 2.0 roadmap
 
+Phase II's executed A–G plan, completed workflows and external dependencies are recorded in [PHASE2_IMPLEMENTATION.md](PHASE2_IMPLEMENTATION.md). The independent [feasibility assessment](PHASE2_FEASIBILITY.md), [methods](SCIENTIFIC_METHOD_REGISTER.md) and [source inventory](DATA_SOURCE_INVENTORY.md) now guide the next pilot. The next dependency is a reviewed local jurisdiction and field-data steward, not additional simulated outcomes.
+
 Progress is controlled by evidence gates, not release dates.
 
 | Gate | Deliverable | Exit evidence |

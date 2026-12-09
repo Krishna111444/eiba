@@ -1,5 +1,7 @@
 # Runtime verification — 2026-12-09
 
+Phase II runtime/browser/scientific checks are recorded in [PHASE2_IMPLEMENTATION.md](PHASE2_IMPLEMENTATION.md), including the 130-test suite, source-aware maps, private observations, nine pathways, two games, measurements, fixed offline bookmarks, retired risk route and restricted historical Streamlit launch. The sections below preserve the earlier redesign baseline.
+
 The verified development checkout is `C:\Users\gkp11\.codex\worktrees\cleansight-2\EIBA`; the integration target remains `D:\EIBA`. See `REPOSITORY_RECOVERY.md` before merging or pushing.
 
 ## Start and open the application

@@ -531,4 +531,3 @@
   if ($("health-explorer")) initHealth();
   if ($("quest-games")) initQuest();
 })();
-

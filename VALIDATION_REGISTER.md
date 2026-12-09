@@ -17,6 +17,10 @@ Updated 2026-12-09. “Verified” means the stated check was actually run; it d
 | V11 | Corrective batch full Python regression: 108 passed, two Pillow deprecation warnings | Verified | Does not establish scientific field validity |
 | V12 | Actual Chrome screenshots: sort/evidence/environment/municipal at 390×844, 768×1024, 1366×768, 1920×1080 | 16 combinations passed without page overflow, JS errors or failed requests | Browser viewports, not physical devices |
 | V13 | Real browser ONNX controlled empty and TACO nonempty inference, manual correction, camera mock/denial, local report/action workflows, live environment, snapshot map, keyboard/history and offline/failure paths | Passed | See `RUNTIME_VERIFICATION.md`; controlled camera does not verify real phone hardware |
+| V14 | Phase II Python suite: 130 passed; targeted post-retirement API/method suite 38 passed | Verified | Existing Pillow warnings; no field outcome established |
+| V15 | Four new routes × four requested sizes, detailed draft lifecycle, 72 pathway states, complete 8/4 game rounds and measurement workflows | Browser verified | `PHASE2_IMPLEMENTATION.md` records cases and artifacts; human and physical-device validation remain open |
+| V16 | Independent DBSCAN 27 reference configurations and Wilson boundary cases agreed with scikit-learn/SciPy | Arithmetic verified | No eligible community spatial dataset; no hotspot significance/health inference |
+| V17 | Offline hash-navigation defect reproduced, fixed and retested for learning and private drafts; retired risk API no provider calls; Streamlit default restriction AppTest zero exceptions | Verified | Deliberate legacy research launch retains historical experimental artifacts |
 
 ## Reproduction of V04
 
