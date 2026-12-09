@@ -1,0 +1,53 @@
+          <section class="scene-review" aria-labelledby="scene-review-title">
+            <form id="scene-review-form" class="surface" autocomplete="off">
+              <header class="surface-head">
+                <h2 id="scene-review-title" tabindex="-1">Review this place</h2>
+                <p>Confirm the materials and add any conditions you noticed. You can do this without a photo.</p>
+              </header>
+              <div class="scene-fields">
+                <fieldset class="scene-fieldset">
+                  <legend>Waste materials you can confirm</legend>
+                  <p id="scene-model-status" class="caption" role="status">Select the materials you saw.</p>
+                  <ul id="scene-model-materials" class="scene-badges" role="list" aria-label="Model suggestions" hidden></ul>
+                  <div class="scene-materials">
+                    <label class="scene-choice"><input type="checkbox" name="material" value="plastic"><span>Plastic</span></label>
+                    <label class="scene-choice"><input type="checkbox" name="material" value="paper"><span>Paper</span></label>
+                    <label class="scene-choice"><input type="checkbox" name="material" value="metal"><span>Metal</span></label>
+                    <label class="scene-choice"><input type="checkbox" name="material" value="glass"><span>Glass</span></label>
+                    <label class="scene-choice"><input type="checkbox" name="material" value="organic"><span>Organic waste</span></label>
+                    <label class="scene-choice"><input type="checkbox" name="material" value="other"><span>Other</span></label>
+                  </div>
+                </fieldset>
+                <fieldset class="scene-fieldset" aria-describedby="scene-conditions-note">
+                  <legend>Conditions you noticed <span class="caption">(optional)</span></legend>
+                  <p id="scene-conditions-note" class="caption">Use what you observed yourself. A photo cannot identify saliva, urine, pathogens or disease.</p>
+                  <div class="scene-conditions">
+                    <label class="scene-choice"><input type="checkbox" name="condition" value="mosquito"><span>Standing water</span></label>
+                    <label class="scene-choice"><input type="checkbox" name="condition" value="flies"><span>Exposed food scraps or mixed organic waste</span></label>
+                    <label class="scene-choice"><input type="checkbox" name="condition" value="injury"><span>Sharp litter or broken glass</span></label>
+                    <label class="scene-choice"><input type="checkbox" name="condition" value="smoke"><span>Smoke or open waste burning</span></label>
+                    <label class="scene-choice"><input type="checkbox" name="condition" value="spitting"><span>Spitting observed or suspected</span></label>
+                    <label class="scene-choice"><input type="checkbox" name="condition" value="urination"><span>Public urination observed</span></label>
+                    <label class="scene-choice scene-choice--neutral"><input type="checkbox" name="condition" value="none"><span>None noticed</span></label>
+                    <label class="scene-choice scene-choice--neutral"><input type="checkbox" name="condition" value="unknown"><span>Unsure</span></label>
+                  </div>
+                </fieldset>
+              </div>
+              <div class="scene-submit">
+                <button class="btn btn--primary" type="submit">Confirm and show pathways</button>
+                <p class="caption">Your selections stay on this page.</p>
+              </div>
+            </form>
+            <section id="scene-pathways" class="scene-pathways" aria-labelledby="scene-pathways-title" hidden>
+              <header class="surface-head">
+                <h2 id="scene-pathways-title" tabindex="-1">Possible exposure pathways</h2>
+                <p>These examples show how exposure could happen. Whether it happened here requires on-site evidence.</p>
+              </header>
+              <dl class="scene-evidence">
+                <div><dt>Materials you confirmed</dt><dd id="scene-confirmed-materials"></dd></div>
+                <div><dt>Conditions you reported</dt><dd id="scene-reported-conditions"></dd></div>
+              </dl>
+              <div id="scene-pathway-cards" class="scene-pathway-cards"></div>
+              <p id="scene-pathway-empty" class="surface" hidden>No specific condition was selected. <a href="#health">Explore general examples in Health Lens</a> or <a href="#sort">check how to sort these materials</a>.</p>
+            </section>
+          </section>

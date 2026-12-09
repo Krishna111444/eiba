@@ -1,5 +1,5 @@
 /* Offline access is limited to the public application shell and manual tools. */
-const RELEASE = "local-v8";
+const RELEASE = "local-v9";
 const PUBLIC_SHELL = [];
 const CACHE_PREFIX = "cleansight:" + self.registration.scope + ":";
 const VERSION = CACHE_PREFIX + RELEASE;
@@ -8,6 +8,7 @@ const SHELL = [
   "js/i18n.js", "js/detector.js", "js/deployment.js", "js/app.js", "js/citizen.js",
   "js/scan.js", "js/research.js", "js/dashboard.js",
   "js/live-earth.js", "js/learning.js", "js/analysis.js", "css/live-earth.css", "css/learning.css",
+  "js/scene.js", "css/scene.css",
   "assets/cleansight_icon_crop.png", "assets/icons/icon-192.png", "assets/icons/icon-512.png",
   ...PUBLIC_SHELL,
 ];

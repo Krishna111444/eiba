@@ -1,0 +1,90 @@
+<section id="panel-scene" data-panel>
+  <div class="page-head"><div><h1 tabindex="-1">Scan a place. Understand what you see.</h1><p>Review possible waste materials, add conditions you noticed and explore how exposure could happen.</p></div></div>
+  <div class="scene-scan-layout">
+    <section class="photo surface" id="scan" aria-labelledby="photo-heading">
+              <div class="photo__head">
+                <div class="viewfinder" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+                <h2 id="photo-heading" tabindex="-1">Photograph a place</h2>
+                <p>Find possible waste materials in a littered area. Your photo stays on this device.</p>
+              </div>
+              <div class="photo__body">
+                <div class="scan-actions">
+                  <button class="btn btn--primary" type="button" id="cameraButton">Use camera</button>
+                  <button class="btn btn--secondary" id="dropzone" type="button"><span id="dropText">Choose a photo</span></button>
+                </div>
+                <button class="text-button" type="button" data-scene-review>Describe the place without a photo</button>
+                <input type="file" id="fileInput" accept="image/*" hidden>
+                <p class="scan-file" id="scanFile" role="status" hidden></p>
+                <button class="btn btn--primary" id="scanButton" type="button" hidden>Scan this photo</button>
+                <progress id="scanProgress" aria-label="Loading on-device scanner" hidden></progress>
+                <p class="inline-status" id="engineStatus" role="status"></p>
+                <details class="guide-note">
+                  <summary>Scan settings and limits</summary>
+                  <p>The experimental model can miss or misclassify items. Choose a manual item type to check its disposal stream.</p>
+                  <label class="field" for="langSelect"><span>Scan control and material language</span><select id="langSelect" aria-describedby="langNote"></select></label>
+                  <p class="caption" id="langNote">Translations have not been reviewed by native speakers. The disposal guide, measurements and evidence library are in English.</p>
+                </details>
+              </div>
+            </section>
+    <aside class="context-box"><h2>From a photo to a practical action</h2>
+      <ol class="scene-intro-steps"><li>Scan the area or describe it manually.</li><li>Confirm materials and conditions yourself.</li><li>Explore source-backed pathways and safe actions.</li></ol>
+      <p class="caption">The model suggests six material categories. It cannot identify saliva, urine, contamination or pathogens, or diagnose disease. Do not photograph people or private spaces.</p>
+    </aside>
+  </div>
+  <section class="surface scan-detail" id="cameraCard" hidden>
+            <h2 tabindex="-1" id="cameraHeading">Camera</h2>
+            <div class="result-media"><video id="cameraVideo" autoplay playsinline muted></video></div>
+            <div class="scan-actions">
+              <button class="btn btn--primary" id="captureButton" type="button" disabled>Capture photo</button>
+              <button class="btn btn--secondary" id="closeCameraButton" type="button">Close camera</button>
+            </div>
+          </section>
+<section class="surface scan-detail" id="resultCard" hidden>
+            <div class="surface-head"><h2 id="resultTitle" tabindex="-1">Photo scan</h2><p id="modelCaption"></p></div>
+            <div class="result-grid">
+              <div class="result-media"><canvas id="overlayCanvas" role="img" aria-label="Your photo with any model detections highlighted"></canvas></div>
+              <div>
+                <div id="catLegend" class="cat-legend"></div>
+                <p class="muted" id="scanNext"></p>
+                <a href="#sort" id="backToGuide">Choose an item in the disposal guide</a>
+                <details id="scanMetrics" class="guide-note">
+                  <summary>Scan measurements</summary>
+                  <dl class="stat-row" id="statGrid"></dl>
+                  <p class="caption">Coverage adds up detection boxes and counts overlaps. It can exceed the photographed frame’s area.</p>
+                </details>
+              </div>
+            </div>
+            <details id="evidenceTier">
+              <summary>Related research evidence</summary>
+              <div id="evidenceOutput" role="status"></div>
+            </details>
+            <p class="caption" id="publicScanNotice" hidden>Photos and scan results stay on this device. Sharing scan measurements requires the local Python service.</p>
+            <details id="contributeDetails">
+              <summary>Share scan measurements</summary>
+              <p>Share item counts, image coverage and the scan language as open data under CC BY 4.0. Shared located scans include rounded coordinates and the submission time. Avoid private or home locations. CleanSight labels browser submissions as unverified. The photo stays on this device.</p>
+              <form id="contributeForm">
+                <div class="field-grid">
+                  <label class="field" for="scanLat"><span>Latitude (optional)</span><input type="number" id="scanLat" min="-90" max="90" step="any" inputmode="decimal" aria-describedby="coordinateHint"></label>
+                  <label class="field" for="scanLon"><span>Longitude (optional)</span><input type="number" id="scanLon" min="-180" max="180" step="any" inputmode="decimal" aria-describedby="coordinateHint"></label>
+                </div>
+                <p class="caption" id="coordinateHint">Leave both blank or enter both. Shared coordinates are rounded to three decimal places before sending.</p>
+                <label class="check"><input type="checkbox" id="consentCheck"><span>I agree to share these measurements publicly.</span></label>
+                <div class="scan-actions">
+                  <button class="btn btn--secondary" id="contributeButton" disabled>Share this scan</button>
+                  <span id="contributeStatus" class="inline-status" role="status"></span>
+                </div>
+              </form>
+            </details>
+          </section>
+  <!-- scene-context -->
+  <p class="caption"><a href="research-docs/SANITATION_EVIDENCE_REVIEW.md" target="_blank" rel="noopener">Sources and limits of the sanitation guidance</a></p>
+  <section class="surface action-section" id="pendingCard" hidden>
+            <h2>Earlier pending shares</h2>
+            <p id="pendingStatus" role="status"></p>
+            <label id="pendingConsentRow" class="check" hidden><input id="pendingConsent" type="checkbox"><span>I agree to share pending measurements as open data. Located shares include submission times and coordinates rounded to three decimal places. Clear the pending shares if they contain a private location.</span></label>
+            <div class="scan-actions">
+              <button class="btn btn--secondary" type="button" id="pendingSend" disabled>Send pending shares</button>
+              <button class="btn btn--secondary" type="button" id="pendingRemove">Clear from this browser</button>
+            </div>
+          </section>
+</section>

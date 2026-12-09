@@ -20,6 +20,10 @@
     compost: ["US EPA · Composting and food waste", "https://www.epa.gov/sustainable-management-food/composting"],
     battery: ["Government of India · Battery Waste Management Rules", "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1854433&lang=2&reg=48"],
     ewaste: ["Government of India · E-waste rules and covered items", "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2155124&lang=2&reg=48"],
+    respiratoryHygiene: ["CDC · Coughing, sneezing and tissue disposal", "https://www.cdc.gov/hygiene/about/coughing-and-sneezing.html"],
+    tuberculosis: ["CDC · How tuberculosis spreads", "https://www.cdc.gov/tb/causes/"],
+    publicToilets: ["Government of India · Swachh Bharat Mission–Urban 2.0 public toilet guidance", "https://www.cma.tn.gov.in/sbm/Assets/User-manual/SBM-2.0-Guidelines.pdf#page=40"],
+    handwashing: ["CDC · Handwashing with soap and water", "https://www.cdc.gov/clean-hands/about/index.html"],
   };
 
   const pathways = {
@@ -158,6 +162,36 @@
       prevention: "Avoid littering, reduce unnecessary plastic items and use locally accepted collection routes.",
       sources: ["fragments", "plasticsEvidence"],
     },
+    spitting: {
+      title: "Public spitting",
+      intro: "Spitting onto a shared walkway leaves saliva or phlegm on a surface other people use.",
+      conditions: ["Someone needs to spit", "They are beside a shared walkway"],
+      action: "Use a tissue and put it in a bin",
+      stages: [["spit", "Need to spit"], ["walkway", "Shared walkway"], ["spit-on-paving", "Spit on the walkway"]],
+      active: "If the person spits onto the walkway, the spot may need cleaning.",
+      missing: ["There is no spit from this source in the scenario.", "The shared walkway is absent from this scenario."],
+      interrupted: "The tissue catches the spit before it reaches the walkway. Put the used tissue in a bin and wash your hands.",
+      mechanism: "Saliva or phlegm left on a walkway soils the surface. Respiratory hygiene includes covering coughs and sneezes, binning used tissues and washing hands.",
+      context: "Infectious TB in the lungs or throat spreads through the air when people breathe in bacteria released when a person with TB coughs, speaks or sings.",
+      limit: "A stain’s appearance cannot establish whether it is spit or whether anyone has an infection.",
+      prevention: "Use a tissue and bin it. If a shared surface needs cleaning, report the place without photographing or identifying anyone.",
+      sources: ["respiratoryHygiene", "tuberculosis"],
+    },
+    urination: {
+      title: "Public urination",
+      intro: "An open, accessible public toilet gives people a private place to go and helps keep urine off shared pavement.",
+      conditions: ["Someone needs a toilet in a public place", "A usable toilet is unavailable nearby"],
+      action: "Make a usable public toilet available",
+      stages: [["restroom", "Need for a toilet"], ["closed-restroom", "No usable toilet nearby"], ["pavement-puddle", "Urine on pavement"]],
+      active: "When a toilet is closed, inaccessible or too far away, people may have few options. If someone urinates on the pavement, the area may need cleaning.",
+      missing: ["No one needs a toilet in this scenario. Access still matters when people do.", "A usable toilet is available nearby. Clear signs can help people find it."],
+      interrupted: "In this scenario the person uses the public toilet, keeping urine off the pavement. Soap and water are available for washing hands afterward.",
+      mechanism: "A usable toilet contains urine and gives people privacy. Handwashing with soap and water is important after using the toilet.",
+      context: "India’s Swachh Bharat Mission–Urban guidance calls for public facilities that are within reach, clean, functional and open for use.",
+      limit: "A wet patch alone cannot tell you what the liquid is or whether harmful microbes are present.",
+      prevention: "Use a toilet when available and wash your hands afterward. Report a closed or inaccessible facility, missing soap or a spot that needs cleaning without identifying anyone.",
+      sources: ["publicToilets", "handwashing"],
+    },
   };
 
   const streamLabels = {
@@ -280,6 +314,12 @@
 
   // Each glyph lives in a 64 × 64 view box. Text and state are supplied by the figure.
   const illustrations = {
+    spit: '<path class="learn-fill" d="M12 52V27C12 16 20 10 29 11c10 1 14 8 15 17l5 6h-7v6l-7 1c2 4 1 7-6 8l-3 3z"/><path d="M35 27h.5m13 13 8 2m-9 3 6 5"/>',
+    walkway: '<path class="learn-fill" d="M11 47 21 20h22l10 27z"/><path d="M17 31h30m-35 9h40M28 20l-4 11m14 0 3 9m-13 0-2 7"/>',
+    "spit-on-paving": '<path class="learn-fill" d="M11 48h42v7H11zM31 17c-3 6-8 9-8 14a8 8 0 0 0 16 0c0-5-5-8-8-14z"/><path d="m17 36 3 3m26-4-4 4m-24 5h27"/>',
+    restroom: '<rect class="learn-fill" x="14" y="12" width="36" height="40" rx="4"/><path d="M22 28h20c0 7-5 12-10 12s-10-5-10-12zm8 12-2 5h11M23 19h10v9m12-8v3"/>',
+    "closed-restroom": '<path class="learn-fill" d="M16 53V12h32v41z"/><path d="M23 19h18v34M12 53h40"/><rect class="learn-fill" x="25" y="34" width="14" height="11" rx="2"/><path d="M28 34v-3a4 4 0 0 1 8 0v3m-4 5v2"/>',
+    "pavement-puddle": '<path d="M11 50h42m-41 5h40"/><path class="learn-fill" d="M33 17c-2 5-6 8-6 12a6 6 0 0 0 12 0c0-4-4-7-6-12zM18 43c0-3 10-4 14-4s14 1 14 4-9 3-14 3-14 0-14-3z"/>',
     container: '<path class="learn-fill" d="M18 17h28l-4 35H22z"/><path d="M17 17h30M21 23h22M27 28v17m10-17v17"/><path d="M21 13h22"/>',
     water: '<path class="learn-fill" d="M32 10c-6 11-16 20-16 30a16 16 0 0 0 32 0c0-10-10-19-16-30z"/><path d="M23 40c0 5 4 9 9 9M21 32h22"/>',
     mosquito: '<path class="learn-fill" d="M31 32C13 37 11 19 18 17c6-2 10 7 13 15zm2 0c18 5 20-13 13-15-6-2-10 7-13 15z"/><path d="m33 29-4 17m-2-12-8 9m15-9 9 10m-16-4-8 12m14-10 7 11m-7-24 5-8"/>',
@@ -337,6 +377,7 @@
 
   function initHealth() {
     const picker = $("health-pathway");
+    const topicPicker = $("health-topics");
     const source = $("health-condition-1");
     const condition = $("health-condition-2");
     const intervention = $("health-intervention");
@@ -344,6 +385,13 @@
     picker.innerHTML = Object.entries(pathways).map(([key, pathway]) =>
       `<option value="${key}">${escapeHtml(pathway.title)}</option>`
     ).join("");
+    topicPicker.innerHTML = ["spitting", "urination"].map((key) => {
+      const pathway = pathways[key];
+      return `<button type="button" data-health-pathway="${key}" aria-pressed="false">
+        ${icon(pathway.stages[0][0])}<span>${escapeHtml(pathway.title)}</span>
+      </button>`;
+    }).join("");
+    const topicButtons = [...topicPicker.querySelectorAll("button")];
 
     function renderConditions() {
       const pathway = pathways[picker.value];
@@ -375,8 +423,11 @@
       renderConditions();
     }
 
-    function renderPathway() {
+    function renderPathway(updateLocation = false) {
       const pathway = pathways[picker.value];
+      for (const button of topicButtons) {
+        button.setAttribute("aria-pressed", button.dataset.healthPathway === picker.value);
+      }
       $("health-pathway-heading").textContent = pathway.title;
       $("health-pathway-intro").textContent = pathway.intro;
       $("health-condition-label-1").textContent = pathway.conditions[0];
@@ -390,13 +441,27 @@
       ].map(([term, content]) => `<div><dt>${term}</dt><dd>${escapeHtml(content)}</dd></div>`).join("");
       $("health-sources").innerHTML = renderSources(pathway.sources);
       resetConditions();
+      if (updateLocation && /^#health(?:\/|$)/.test(location.hash)) {
+        history.replaceState(history.state, "", "#health/" + picker.value);
+      }
     }
 
-    picker.addEventListener("change", renderPathway);
+    function selectPathway(key, updateLocation = false) {
+      if (typeof key !== "string" || !Object.hasOwn(pathways, key) || key === picker.value) return;
+      picker.value = key;
+      renderPathway(updateLocation);
+    }
+
+    picker.addEventListener("change", () => renderPathway(true));
+    for (const button of topicButtons) {
+      button.addEventListener("click", () => selectPathway(button.dataset.healthPathway, true));
+    }
+    document.addEventListener("cleansight:health-pathway", (event) => selectPathway(event.detail));
     [source, condition, intervention].forEach((control) => control.addEventListener("change", renderConditions));
     $("health-reset").addEventListener("click", resetConditions);
     picker.value = Object.keys(pathways)[0];
     renderPathway();
+    topicPicker.hidden = false;
     $("health-explorer").hidden = false;
   }
 

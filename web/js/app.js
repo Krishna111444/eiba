@@ -61,10 +61,11 @@ function updateCurrent(nodes, condition, value) {
 
 function renderRoute(focusHeading) {
   const requested = location.hash.slice(1);
+  const [requestedRoute, requestedPathway] = requested.split("/");
   const scanShortcut = requested === "scan";
-  const route = scanShortcut ? "sort" : requested;
+  const route = scanShortcut ? "scene" : requestedRoute;
   const panel = $("panel-" + route);
-  const target = routePanels.includes(panel) ? panel : $("panel-sort");
+  const target = routePanels.includes(panel) ? panel : $("panel-scene");
   const targetRoute = target.id.slice("panel-".length);
   const workspace = target.closest("[data-workspace]").dataset.workspace;
   routePanels.forEach((node) => { node.hidden = node !== target; });
@@ -72,7 +73,7 @@ function renderRoute(focusHeading) {
   updateCurrent(document.querySelectorAll("[data-workspace-link]"),
     (node) => node.dataset.workspaceLink === workspace, "location");
   updateCurrent(document.querySelectorAll("[data-route]"),
-    (node) => node.dataset.route === (scanShortcut ? "scan" : targetRoute), "page");
+    (node) => node.dataset.route === targetRoute, "page");
   const changedPanel = activeRoute !== targetRoute;
   activeRoute = targetRoute;
   const heading = scanShortcut ? $("photo-heading") : target.querySelector("h1, h2");
@@ -85,6 +86,9 @@ function renderRoute(focusHeading) {
     heading.focus({ preventScroll: true });
   }
   if (changedPanel) document.dispatchEvent(new CustomEvent("cleansight:route", { detail: targetRoute }));
+  if (targetRoute === "health" && requestedPathway) {
+    document.dispatchEvent(new CustomEvent("cleansight:health-pathway", { detail: requestedPathway }));
+  }
 }
 
 document.querySelector(".skip-link").addEventListener("click", (event) => {

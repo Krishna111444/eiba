@@ -14,6 +14,8 @@ let cameraStream = null;
 let cameraRequest = 0;
 let runtimePromise;
 
+const scanRoute = scanButton.closest("[data-panel]").id.slice("panel-".length);
+
 for (const [value, label] of Object.entries(SUPPORTED_LANGUAGES)) {
   scanLanguage.add(new Option(label, value));
 }
@@ -59,7 +61,9 @@ function selectPhoto(blob, name) {
   $("evidenceTier").open = false;
   scanButton.hidden = true;
   $("scanFile").hidden = true;
-  if (blob.size > 25 * 1024 * 1024 || (blob.type && !blob.type.startsWith("image/"))) {
+  const accepted = blob.size <= 25 * 1024 * 1024 && (!blob.type || blob.type.startsWith("image/"));
+  document.dispatchEvent(new CustomEvent("cleansight:photo-selected", { detail: { accepted } }));
+  if (!accepted) {
     status("engineStatus", "Choose an image file under 25 MB.", true);
     return;
   }
@@ -95,7 +99,7 @@ function closeScanCamera(restoreFocus = false) {
   $("cameraCard").hidden = true;
   $("captureButton").disabled = true;
   cameraButton.disabled = scanning;
-  if (restoreFocus && activeRoute === "sort") cameraButton.focus();
+  if (restoreFocus && activeRoute === scanRoute) cameraButton.focus();
 }
 cameraButton.addEventListener("click", async () => {
   if (cameraStream || scanning) return;
@@ -103,7 +107,7 @@ cameraButton.addEventListener("click", async () => {
   cameraButton.disabled = true;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-    if (request !== cameraRequest || activeRoute !== "sort") {
+    if (request !== cameraRequest || activeRoute !== scanRoute) {
       stream.getTracks().forEach((track) => track.stop());
       return;
     }
@@ -144,7 +148,7 @@ $("captureButton").addEventListener("click", () => {
   }, "image/jpeg", 0.92);
 });
 document.addEventListener("cleansight:route", (event) => {
-  if (event.detail !== "sort") closeScanCamera();
+  if (event.detail !== scanRoute) closeScanCamera();
 });
 window.addEventListener("pagehide", () => closeScanCamera());
 
@@ -175,7 +179,7 @@ scanButton.addEventListener("click", async () => {
       failure = "This image is too large to scan safely. Try a smaller photo.";
       throw new Error("Image dimensions exceed supported bounds");
     }
-    failure = "The scanner is unavailable. Try again when connected or use the disposal guide.";
+    failure = "The scanner is unavailable. Try again when connected or review the materials yourself below.";
     status("engineStatus", "Loading the scanner…");
     await loadRuntime();
     scanProgress.removeAttribute("value");
@@ -188,9 +192,13 @@ scanButton.addEventListener("click", async () => {
     const indicators = computeIndicators(detections, bitmap.width, bitmap.height);
     scanResult = { indicators, language: scanLanguage.value, shared: false };
     renderScanResult(bitmap, detections, Math.round(performance.now() - start));
+    document.dispatchEvent(new CustomEvent("cleansight:scan-complete", {
+      detail: { available: true, categories: Object.keys(indicators.category_counts) },
+    }));
     status("engineStatus", "Scan complete.");
   } catch {
     status("engineStatus", failure, true);
+    if (!scanResult) document.dispatchEvent(new CustomEvent("cleansight:scan-complete", { detail: { available: false, categories: [] } }));
   } finally {
     bitmap?.close();
     scanning = false;
@@ -234,7 +242,7 @@ function renderScanResult(bitmap, detections, duration) {
   $("modelCaption").textContent = count
     ? count + (count === 1 ? " possible item detected." : " possible items detected.")
     : language === "en" ? "No item was detected. The model may miss items." : t("no_detection_message", language);
-  $("scanNext").textContent = "Check the suggested material against the item. Choose a different item if the model is wrong.";
+  $("scanNext").textContent = "Confirm or correct these suggestions in the review below.";
   $("catLegend").replaceChildren();
   for (const [category, detected] of Object.entries(indicators.category_counts)) {
     const guideItem = scanGuideItems[category];
@@ -244,7 +252,7 @@ function renderScanResult(bitmap, detections, duration) {
     if (guideItem) {
       element.type = "button";
       element.setAttribute("aria-label", "Open " + category + " disposal guidance");
-      element.addEventListener("click", () => chooseItem(guideItem, true));
+      element.addEventListener("click", () => openScanDisposalGuide(guideItem));
     }
     $("catLegend").append(element);
   }
@@ -259,11 +267,24 @@ function renderScanResult(bitmap, detections, duration) {
   $("evidenceOutput").replaceChildren();
   $("evidenceTier").open = false;
   $("resultCard").hidden = false;
-  if (activeRoute === "sort") $("resultTitle").focus();
+  if (activeRoute === scanRoute) $("resultTitle").focus();
+}
+function openScanDisposalGuide(item) {
+  function focusGuide() {
+    if (activeRoute !== "sort") return;
+    if (item) chooseItem(item, true);
+    else $("itemPicker").querySelector("button").focus();
+  }
+  if (activeRoute === "sort") focusGuide();
+  else {
+    window.addEventListener("hashchange", focusGuide, { once: true });
+    location.hash = "sort";
+  }
 }
 $("backToGuide").addEventListener("click", (event) => {
+  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  $("itemPicker").querySelector("button").focus();
+  openScanDisposalGuide();
 });
 
 let matchedResult = null;

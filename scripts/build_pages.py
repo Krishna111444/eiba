@@ -11,10 +11,10 @@ WEB = ROOT / "web"
 # Review additions explicitly. No recursive copy, local exports, photos or databases.
 WEB_FILES = (
     "index.html", "manifest.json", "sw.js",
-    "css/style.css", "css/live-earth.css", "css/learning.css",
+    "css/style.css", "css/live-earth.css", "css/learning.css", "css/scene.css",
     "js/analysis.js", "js/app.js", "js/citizen.js", "js/dashboard.js",
     "js/deployment.js", "js/detector.js", "js/i18n.js", "js/learning.js",
-    "js/live-earth.js", "js/research.js", "js/scan.js",
+    "js/live-earth.js", "js/research.js", "js/scan.js", "js/scene.js",
     "assets/cleansight_icon_crop.png", "assets/icons/icon-192.png", "assets/icons/icon-512.png",
     "assets/data/olm_global_clusters.json", "assets/model/taco_yolov8n.onnx",
 )
@@ -23,6 +23,7 @@ RESEARCH_DOCS = (
     "FIELD_VALIDATION_PROTOCOL.md", "SCIENTIFIC_REQUIREMENTS.md",
     "strategy/03_WACT_ALIGNMENT.md", "SCIENTIFIC_METHOD_REGISTER.md",
     "DATA_SOURCE_INVENTORY.md", "PHASE2_FEASIBILITY.md",
+    "SANITATION_EVIDENCE_REVIEW.md",
 )
 EVIDENCE_IDS = {
     "who_2025_waste_health", "krystosik_2020_vectors", "castro_2010_drains_dar_es_salaam",
@@ -113,7 +114,7 @@ def build(output: Path) -> None:
     page = replace_once(page, 'href="/api/open-data/geojson"', f'href="{GEOJSON}"')
     repository = "https://github.com/Krishna111444/eiba"
     page = replace_once(page, f'href="{repository}"',
-                        f'href="{repository}/tree/cleansight-2.0-preview-20261209"')
+                        f'href="{repository}/tree/cleansight-2.1-place-scan-preview-20261209"')
     documents = {}
     for filename in RESEARCH_DOCS:
         name = Path(filename)
@@ -143,7 +144,7 @@ def build(output: Path) -> None:
             page = replace_once(page, f'"{name}"', f'"{name}?v={version}"')
     files["index.html"] = page.encode("utf-8")
     worker = files["sw.js"].decode("utf-8")
-    worker = replace_once(worker, 'const RELEASE = "local-v8";',
+    worker = replace_once(worker, 'const RELEASE = "local-v9";',
                           f'const RELEASE = "public-{version}";')
     cached = [DATA_DIR + "/olm_global_clusters.json", *public_shell]
     worker = replace_once(worker, "const PUBLIC_SHELL = [];",

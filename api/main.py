@@ -118,7 +118,8 @@ def capabilities() -> dict:
 def research_document(document_name: str):
     allowed = {"MODEL_REGISTRY.md", "VALIDATION_REGISTER.md", "METHODOLOGY_AND_ETHICS.md",
                "FIELD_VALIDATION_PROTOCOL.md", "SCIENTIFIC_REQUIREMENTS.md", "03_WACT_ALIGNMENT.md",
-               "SCIENTIFIC_METHOD_REGISTER.md", "DATA_SOURCE_INVENTORY.md", "PHASE2_FEASIBILITY.md"}
+               "SCIENTIFIC_METHOD_REGISTER.md", "DATA_SOURCE_INVENTORY.md", "PHASE2_FEASIBILITY.md",
+               "SANITATION_EVIDENCE_REVIEW.md"}
     if document_name not in allowed:
         raise HTTPException(status_code=404, detail="Research document not found")
     relative = Path("strategy") / document_name if document_name == "03_WACT_ALIGNMENT.md" else Path(document_name)

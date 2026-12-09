@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use CleanSight or its data, please cite it as below."
 title: "CleanSight: traceable environmental observation workflows and qualitative learning"
 type: software
-version: "2.0.0-preview.20261209"
+version: "2.1.0-preview.20261209"
 date-released: 2026-12-09
 url: "https://krishna111444.github.io/eiba/"
 authors:

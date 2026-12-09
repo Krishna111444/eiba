@@ -1,5 +1,17 @@
 # Risk register
 
+Place-scanning extension (2026-12-09): model labels are editable six-category
+suggestions, separate from user-reported conditions. Materials alone never
+select a health example; no-condition/None/Unsure remains neutral. New photos
+clear conditions and prior pathways. Illustrations explain conditional
+mechanisms, carry citations and offer safe actions without a disease score.
+Spitting guidance separates airborne TB from deposited residue. Human public
+urination leads to cleaning and toilet-access guidance, with no automatic
+animal-urine or faecal disease attribution. Choices stay in page memory and
+users are asked to avoid photographing or identifying people. Evidence review
+is in `SANITATION_EVIDENCE_REVIEW.md`; physical-device and comprehension studies
+remain open. This release has no new field validation or behavioural outcomes.
+
 | Priority | Risk | Current control | Remaining gate |
 | --- | --- | --- | --- |
 | Critical | v1 test accuracy overstated through validation/test support mismatch | Re-evaluated frozen weights and corrected active web/API text | Correct all downstream historical citations with an erratum; independent field validation |

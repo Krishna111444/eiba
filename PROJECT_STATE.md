@@ -1,5 +1,25 @@
 # CleanSight 2.0 project state
 
+## Place scanning and sanitation extension — 9 December 2026
+
+The current extension promotes `#scene` to the opening citizen page, with the
+existing on-device detector, editable material review, optional user-reported
+conditions, six illustrated guidance cards and direct Health Lens links.
+`#scan` remains an alias; manual disposal guidance stays at `#sort`.
+Health Lens now contains 11 scenarios including spitting and public urination.
+The original sorting, private action/report, mapping and research workflows
+remain available. Photos and scene choices are not submitted to a server.
+
+Material recognition does not establish contamination or disease. Only an
+explicit condition selection opens a related educational example; None,
+Unsure and no conditions produce neutral guidance. New photos clear the
+review. An independent scientific review checked the exact UI text and
+condition branches against official sources; see `SANITATION_EVIDENCE_REVIEW.md`.
+TB is described as airborne, separately from surface cleaning. Human public
+urination does not trigger a leptospirosis or other disease diagnosis.
+Integrated browser verification and publication evidence are recorded in
+`PLACE_SCAN_RELEASE.md`; historical entries below retain their original scope.
+
 ## Phase II delivery — 9 December 2026
 
 The local review app now includes `#live-earth`, `#health`, `#ecoquest` and research `#analysis`. See `PHASE2_IMPLEMENTATION.md` for delivered workflows, actual checks, remaining gates and artifact paths; `PHASE2_FEASIBILITY.md`, `SCIENTIFIC_METHOD_REGISTER.md` and `DATA_SOURCE_INVENTORY.md` contain the independent assessment and methods/source contracts. Python regression: 130 passed; four new routes passed 16 screen-size combinations. Complete draft lifecycle, all learning/game states and real measurement APIs were exercised. The legacy risk API is retired (410), and historical Streamlit content requires `CLEANSIGHT_ENABLE_LEGACY_RESEARCH=1` for a deliberate local research launch. No new public observation or participant collection was enabled, no real outcomes were fabricated, and no merge or deployment occurred.

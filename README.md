@@ -6,6 +6,13 @@ and desktop. GitHub Pages runs the browser edition; Python calculations and
 environmental lookups require the local service. The public release contains
 no contributed project observations or public collection endpoint.
 
+**Place scanning and sanitation:** the opening `#scene` page keeps photo-based
+material suggestions at the centre. Confirm the six material categories and
+optionally describe observed conditions to explore illustrated pathways and
+safe actions. `#health/spitting` and `#health/urination` provide interactive
+sanitation examples. These are qualitative education, not photo-based disease
+identification. See [sources and limits](SANITATION_EVIDENCE_REVIEW.md).
+
 **Reproduce a calculation without a GPU or external packages:** from a clean
 checkout of the released source, run `python -m examples.reproduce_measurements`.
 The fixtures are explicitly synthetic. This command checks density, mass
