@@ -20,6 +20,7 @@ from pathlib import Path
 import yaml
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -43,6 +44,16 @@ app = FastAPI(title="CleanSight API")
 MAX_SCAN_BYTES = 10 * 1024 * 1024
 MAX_SCAN_PIXELS = 20_000_000
 ALLOWED_IMAGE_TYPES = {"image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    # Never echo untrusted payloads: non-finite numbers are not JSON-safe,
+    # and validation errors should not disclose uploaded or participant data.
+    return JSONResponse(status_code=422, content={"detail": [
+        {"loc": list(error["loc"]), "msg": error["msg"], "type": error["type"]}
+        for error in exc.errors()
+    ]})
 
 # Local-first prototype: the frontend is served from the same host in
 # normal use, but CORS is opened for local development where the frontend
@@ -100,17 +111,29 @@ def capabilities() -> dict:
 
 
 class EnvironmentRequest(BaseModel):
-    lat: float = Field(ge=-90, le=90, allow_inf_nan=False)
-    lon: float = Field(ge=-180, le=180, allow_inf_nan=False)
+    lat: float = Field(ge=-90, le=90, allow_inf_nan=False, strict=True)
+    lon: float = Field(ge=-180, le=180, allow_inf_nan=False, strict=True)
 
 
-@app.post("/api/v1/environment")
+class EnvironmentResponse(BaseModel):
+    rainfall_mm: float | None
+    nearest_drainage_m: float | None
+    source_notes: dict[str, str]
+    limitations: list[str]
+
+
+@app.post("/api/v1/environment", response_model=EnvironmentResponse)
 def environment(req: EnvironmentRequest) -> dict:
     context = get_environmental_context(req.lat, req.lon)
+    notes = dict(context.source_notes)
+    if context.rainfall_mm is None:
+        notes["rainfall_mm"] = "NASA POWER rainfall unavailable for the requested location and period."
+    if context.nearest_drainage_m is None:
+        notes["nearest_drainage_m"] = "OpenStreetMap/Overpass drainage unavailable; source returned no usable value."
     return {
         "rainfall_mm": context.rainfall_mm,
         "nearest_drainage_m": context.nearest_drainage_m,
-        "source_notes": context.source_notes,
+        "source_notes": notes,
         "limitations": [
             "Rainfall is gridded NASA POWER context, not a measurement at this exact point.",
             "Drainage distance is to a mapped way centre, not the nearest point on its geometry.",

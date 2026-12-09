@@ -21,10 +21,22 @@ def test_environment_keeps_missing_values_and_source_notes(monkeypatch):
     body = response.json()
     assert body['rainfall_mm'] == 4.2
     assert body['nearest_drainage_m'] is None
-    assert 'upstream unavailable' in body['source_notes']['nearest_drainage_m']
+    assert 'OpenStreetMap/Overpass drainage unavailable' in body['source_notes']['nearest_drainage_m']
     assert 'composite_score_0_to_100' not in body
 
 
 def test_environment_rejects_invalid_coordinates():
     assert client.post('/api/v1/environment', json={'lat': 91, 'lon': 77}).status_code == 422
     assert client.post('/api/v1/environment', json={'lat': 14, 'lon': -181}).status_code == 422
+
+
+def test_environment_nonfinite_and_boolean_coordinates_do_not_reach_providers(monkeypatch):
+    def unexpected(*args):
+        raise AssertionError('invalid coordinate reached a provider')
+    monkeypatch.setattr('api.main.get_environmental_context', unexpected)
+    for raw in ['{"lat":1e309,"lon":77}', '{"lat":NaN,"lon":77}',
+                '{"lat":true,"lon":77}']:
+        response = client.post('/api/v1/environment', content=raw,
+                               headers={'content-type': 'application/json'})
+        assert response.status_code == 422
+        assert 'input' not in response.json()['detail'][0]
